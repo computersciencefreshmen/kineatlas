@@ -1,4 +1,4 @@
--- KineAtlas / AnatoBase Supabase PostgreSQL Schema
+-- AnatoFlow (anatoflow.com) Supabase PostgreSQL Schema
 -- Run this script in the Supabase SQL Editor.
 
 create extension if not exists pgcrypto;

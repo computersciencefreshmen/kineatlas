@@ -136,8 +136,8 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
       ? `¥${activePricing.rmbOriginal}`
       : `$${activePricing.usdOriginal}`;
 
-  const groupInquiryMessage = `你好！我想申请 KineAtlas 动解图谱「高校/北体大 5 人团购」（¥49/人，共 ¥245）。
-我们的需求：5 位同学已注册 KineAtlas 账号，计划用于《运动解剖学》/ 运动康复学习与图谱导出。
+  const groupInquiryMessage = `你好！我想申请 AnatoFlow 肌动流「高校/北体大 5 人团购」（¥49/人，共 ¥245）。
+我们的需求：5 位同学已注册 AnatoFlow 账号，计划用于《运动解剖学》/ 运动康复学习与图谱导出。
 注册邮箱列表：
 1. 
 2. 
@@ -327,7 +327,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
       }}
       role="dialog"
       aria-modal="true"
-      aria-label={lang === 'zh' ? '升级 KineAtlas 专业版' : 'Upgrade KineAtlas'}
+      aria-label={lang === 'zh' ? '升级 AnatoFlow 专业版' : 'Upgrade AnatoFlow'}
     >
       <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E7E1DD] bg-[#F8F7F6] shadow-2xl">
         {/* Top Editorial Header */}
@@ -336,7 +336,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F9ECEC] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#BB4D4D]">
                 <Sparkles className="h-3 w-3" />
-                {lang === 'zh' ? 'KINEATLAS 专业授权' : 'KINEATLAS STUDIO ACCESS'}
+                {lang === 'zh' ? 'ANATOFLOW 专业授权' : 'ANATOFLOW STUDIO ACCESS'}
               </span>
               {user && (isPro || isCreator) && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2E8B57]">

@@ -14,7 +14,7 @@ import {
   type UserRole,
 } from '../types/auth';
 
-const STORAGE_KEY = 'kineatlas_store_v1';
+const STORAGE_KEY = 'anatoflow_store_v1';
 
 interface DemoUserRecord extends UserProfile {
   password: string;
@@ -46,9 +46,9 @@ function createInitialState(): DemoStoreState {
     users: [
       {
         id: 'usr-founder-01',
-        email: 'founder@kineatlas.com',
+        email: 'founder@anatoflow.com',
         password: 'kine123456',
-        nickname: 'KineAtlas Founder',
+        nickname: 'AnatoFlow Founder',
         role: 'super_admin',
         plan: 'pro',
         planExpiresAt: null,
@@ -355,7 +355,7 @@ export async function demoRegister(params: {
 
   const invite = params.adminInviteCode?.trim().toUpperCase();
   if (invite) {
-    if (invite === 'KINE-FOUNDER-ADMIN') {
+    if (invite === 'ANATOFLOW-FOUNDER-ADMIN' || invite === 'KINE-FOUNDER-ADMIN') {
       role = 'super_admin';
       plan = 'pro';
     } else if (invite === 'BSU-FANJUNHUA-ADMIN') {

@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="./public/icon.svg" width="88" height="88" alt="KineAtlas Logo" />
-  <h1>KineAtlas · 肌动图谱</h1>
+  <img src="./public/icon.svg" width="88" height="88" alt="AnatoFlow Logo" />
+  <h1>AnatoFlow · 肌动流</h1>
   <p><strong>Where muscles start, where they attach, and how human tissues move — easy to understand at a glance with real-time 60 FPS anatomical animations.</strong></p>
   <p>
     <a href="https://kineatlas.vercel.app"><strong>Explore Live Atlas</strong></a>
@@ -29,7 +29,7 @@
 > **Built for Seamless Mainland China & Global Access:** All UI, serif Latin, and monospace fonts are self-hosted via `@fontsource/*` inside the Vite bundle—zero external `fonts.googleapis.com` or `fonts.gstatic.com` dependencies. Database and billing calls proxy through same-origin `/api/*` Vercel Serverless Functions.
 
 > [!NOTE]
-> **Dual-Mode Backend (`Supabase` + Automatic `Demo` Fallback):** Configure `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `JWT_SECRET` for full multi-device PostgreSQL persistence. When environment variables are not yet configured, KineAtlas automatically runs in full-featured local Demo Mode (`src/services/demoStore.ts`) so authentication, campus discount codes (`BSU2026`), code redemption, and the Admin Dashboard work immediately out of the box.
+> **Dual-Mode Backend (`Supabase` + Automatic `Demo` Fallback):** Configure `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `JWT_SECRET` for full multi-device PostgreSQL persistence. When environment variables are not yet configured, AnatoFlow automatically runs in full-featured local Demo Mode (`src/services/demoStore.ts`) so authentication, campus discount codes (`BSU2026`), code redemption, and the Admin Dashboard work immediately out of the box.
 
 ---
 
@@ -103,7 +103,7 @@ Every animation is mathematically driven in real time (`src/utils/kinematics.ts`
 
 ### Built-in Growth & Admin Workflows
 - **Referral Attribution (`?ref=bsu-fjh`)**: Automatically captured in `localStorage` for 30 days and auto-switches campus referral traffic to `简体中文` + `CNY`.
-- **Admin Invite Codes**: Registering with `BSU-FANJUNHUA-ADMIN` (BSU partner admin) or `KINE-FOUNDER-ADMIN` (super admin) grants instant Admin Dashboard access without sharing plaintext credentials.
+- **Admin Invite Codes**: Registering with `BSU-FANJUNHUA-ADMIN` (BSU partner admin) or `ANATOFLOW-FOUNDER-ADMIN` (super admin) grants instant Admin Dashboard access without sharing plaintext credentials.
 - **Admin Dashboard (`AdminDashboardModal`)**:
   - KPI overview & per-channel **35% ambassador commission** breakdown
   - One-click referral link & WeChat/Xiaohongshu copy generator
@@ -149,7 +149,7 @@ Every animation is mathematically driven in real time (`src/utils/kinematics.ts`
 ## Repository Structure
 
 ```text
-kineatlas/
+anatoflow/
 ├── api/                         # Vercel Serverless Functions (ESM with .js imports)
 │   ├── _lib/                    # Supabase client, row mappers, bcrypt/JWT auth helpers
 │   ├── auth/                    # register, login, logout, me
@@ -160,7 +160,7 @@ kineatlas/
 ├── docs/
 │   └── DEPLOYMENT_AND_GROWTH.md # China/Global domain routing & BSU 4-week rollout guide
 ├── public/
-│   └── icon.svg                 # KineAtlas anatomical geometric emblem
+│   └── icon.svg                 # AnatoFlow anatomical geometric emblem
 ├── src/
 │   ├── components/
 │   │   ├── admin/               # AdminDashboardModal (KPIs, users, codes, orders)

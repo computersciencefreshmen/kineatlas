@@ -125,7 +125,7 @@ export function AuthModal({ lang }: AuthModalProps) {
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#BB4D4D]">
-                {isZh ? 'KINEATLAS 账户通行证' : 'KINEATLAS ACCOUNT'}
+                {isZh ? 'ANATOFLOW 账户通行证' : 'ANATOFLOW ACCOUNT'}
               </span>
               <h2
                 id="kine-auth-title"
@@ -133,11 +133,11 @@ export function AuthModal({ lang }: AuthModalProps) {
               >
                 {tab === 'login'
                   ? isZh
-                    ? '登录动解图谱'
-                    : 'Sign in to KineAtlas'
+                    ? '登录 AnatoFlow 肌动流'
+                    : 'Sign in to AnatoFlow'
                   : isZh
                     ? '创建学习档案'
-                    : 'Create your Atlas account'}
+                    : 'Create your AnatoFlow account'}
               </h2>
             </div>
 

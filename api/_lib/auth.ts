@@ -10,10 +10,10 @@ import {
   type DbUserRow,
 } from './db.js';
 
-export const SESSION_COOKIE_NAME = 'kineatlas_session';
+export const SESSION_COOKIE_NAME = 'anatoflow_session';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30; // 30 days
 const DEFAULT_ADMIN_INVITE_CODES =
-  'KINE-FOUNDER-ADMIN:super_admin:founder,BSU-FANJUNHUA-ADMIN:admin:bsu-fjh';
+  'ANATOFLOW-FOUNDER-ADMIN:super_admin:founder,KINE-FOUNDER-ADMIN:super_admin:founder,BSU-FANJUNHUA-ADMIN:admin:bsu-fjh';
 
 export interface SessionPayload {
   sub: string;
@@ -33,7 +33,7 @@ const USER_PUBLIC_COLUMNS =
 function getJwtSecret(): string {
   return (
     process.env.JWT_SECRET?.trim() ||
-    'kineatlas-dev-jwt-secret-change-in-production'
+    'anatoflow-dev-jwt-secret-change-in-production'
   );
 }
 

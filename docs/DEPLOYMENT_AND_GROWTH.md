@@ -1,4 +1,4 @@
-# KineAtlas (`KineAtlas · 动解图谱`) — Deployment, Cloud Sync & BSU Growth Playbook
+# AnatoFlow (`AnatoFlow · 肌动流`) — Deployment, Cloud Sync & BSU Growth Playbook
 
 > Bilingual Operations Manual / 中英文部署与北体大校园冷启动运营手册
 
@@ -6,7 +6,7 @@
 
 ## 1. Architecture & Dual-Mode Storage / 架构与双模式存储
 
-KineAtlas supports two runtime modes automatically:
+AnatoFlow supports two runtime modes automatically:
 
 1. **Supabase Cloud Mode (`storageMode: 'supabase'`)** — Active when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are configured in Vercel Environment Variables. All accounts, roles, referral attribution (`referred_by`), redemption codes, and payment orders persist in PostgreSQL via Vercel Serverless Functions (`/api/*`).
 2. **Demo Local Store Mode (`storageMode: 'demo'`)** — Zero-config fallback when Supabase env vars are absent. Uses deterministic browser `localStorage` persistence so local development, preview deployments, and product demos work immediately without database setup.
@@ -43,7 +43,7 @@ In **Vercel Dashboard → Project → Settings → Environment Variables**, add 
 ## 3. Mainland China + Global Access / 中国大陆与全球加速部署方案
 
 ### Option A: Vercel + Custom Domain China CNAME (Fastest Launch / 无需备案快速上线)
-The default `*.vercel.app` domain is often throttled or unreachable in Mainland China. Bind your own custom domain (e.g. `kineatlas.cn` or `atlas.yourdomain.com`):
+The default `*.vercel.app` domain is often throttled or unreachable in Mainland China. Bind your own custom domain (`anatoflow.com`):
 
 1. Add your custom domain in **Vercel → Settings → Domains**.
 2. At your DNS provider (Cloudflare / Aliyun DNS / DNSPod), point the subdomain/root CNAME record to Vercel's China-optimized edge CNAME:
@@ -98,7 +98,7 @@ Once your domain completes Mainland China **ICP 备案 (ICP Filing)**:
 ### A. 微信朋友圈 / 专业课程群话术 (WeChat Moments & Class Groups)
 
 ```text
-最近做运动解剖和康复实训，发现一个比死记硬背图文好使太多的动态解剖图谱网站 —— KineAtlas 动解图谱！
+最近做运动解剖和康复实训，发现一个比死记硬背图文好使太多的动态解剖图谱网站 —— AnatoFlow 肌动流（anatoflow.com）！
 不仅能 60 帧拖着看「肌肉起止点、力矩箭头、深层剥离、几何体块」，还能一键切换向心 / 离心 / 等长收缩（看跟腱回弹和肌小节滑行特别直观）。
 
 网页直接免费体验核心模型；如果要解锁全部 10+ 组织模型、6 大解剖图层、3 视角笔记和无水印高清图版导出（写论文/做PPT/康复宣教超省事）：
@@ -114,7 +114,7 @@ Once your domain completes Mainland China **ICP 备案 (ICP Filing)**:
 
 正文：
 背《运动解剖学》起止点、神经支配和向心离心发力的时候，看静态插画真的很容易脑补卡壳😭
-最近一直在用这个实时交互网站 **KineAtlas 动解图谱**：
+最近一直在用这个实时交互网站 **AnatoFlow 肌动流（anatoflow.com）**：
 ✅ 10 组动态模型 60fps 任意拖拽进度条（肱二头肌、胸大肌、前臂旋前旋后、三角肌、腘绳肌、脊柱核心、跟腱回弹、膈肌、心肌螺旋、肌小节滑行）
 ✅ 6 大解剖图层开关：起点(蓝) / 止点(绿) / 力学矢量(红) / 运动轨迹残影 / 几何简化体块 / 深层切面
 ✅ 支持 向心 / 离心 / 等长 模式切换 + 高清无水印 SVG/PNG 导出（做课程汇报、运动康复给客户讲解直接贴图！）
@@ -130,7 +130,7 @@ Once your domain completes Mainland China **ICP 备案 (ICP Filing)**:
 ### C. 宿舍 / 教研室 5 人拼团对接话术 (Group-Buy DM Script)
 
 ```text
-同学你好！这是 KineAtlas 动解图谱的「高校 5 人团购方案」：
+同学你好！这是 AnatoFlow 肌动流的「高校 5 人团购方案」：
 - 权益：5 个独立账号永久 Pro 权限（全部 10+ 动态组织模型、6 大图层、离心/等长模式、无水印 SVG/PNG 导出、艺用/康复/医学三重视角笔记）
 - 团购价：¥49 / 人（5 人共 ¥245，比单买 ¥99 省一半，比券后 ¥69 再省 ¥20/人）
 - 开通方式：5 位同学先在网站注册好账号，把各自注册邮箱发我（或转账备注团长邮箱），后台 5 分钟内批量激活永久 Pro！

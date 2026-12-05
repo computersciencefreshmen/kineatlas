@@ -184,8 +184,8 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
     if (!svg) return;
     exportSvgFile(
       svg,
-      `kineatlas-${selectedTissue.id}`,
-      isPro ? undefined : 'KineAtlas · kineatlas.com',
+      `anatoflow-${selectedTissue.id}`,
+      isPro ? undefined : 'AnatoFlow · anatoflow.com',
     );
   }, [
     getStageSvg,
@@ -211,9 +211,9 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
     if (!svg) return;
     void exportPngFile(
       svg,
-      `kineatlas-${selectedTissue.id}`,
+      `anatoflow-${selectedTissue.id}`,
       2,
-      isPro ? undefined : 'KineAtlas · kineatlas.com',
+      isPro ? undefined : 'AnatoFlow · anatoflow.com',
     );
   }, [
     getStageSvg,

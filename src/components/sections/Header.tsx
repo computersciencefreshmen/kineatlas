@@ -53,11 +53,11 @@ export function Header({
   return (
     <header className="sticky top-0 z-50 border-b border-[#E7E1DD] bg-[#F8F7F6]/95 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* KineAtlas Geometric Anatomical Mark + Wordmark */}
+        {/* AnatoFlow Geometric Anatomical Mark + Wordmark */}
         <a
           href="#top"
           className="group flex items-center gap-2.5 focus:outline-none"
-          aria-label="KineAtlas Home"
+          aria-label="AnatoFlow Home"
         >
           <span className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E1DD] bg-white shadow-sm transition-transform duration-200 group-hover:scale-105">
             <svg
@@ -101,10 +101,10 @@ export function Header({
           </span>
           <div className="flex items-baseline gap-2">
             <span className="text-[17px] font-extrabold tracking-tight text-[#211D1B]">
-              Kine<span className="text-[#BB4D4D]">Atlas</span>
+              Anato<span className="text-[#BB4D4D]">Flow</span>
             </span>
             <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[#8E8781] sm:inline">
-              {lang === 'zh' ? '动解图谱' : 'Living Anatomy'}
+              {lang === 'zh' ? '肌动流' : 'Living Anatomy'}
             </span>
           </div>
         </a>

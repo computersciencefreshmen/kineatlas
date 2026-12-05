@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="./public/icon.svg" width="88" height="88" alt="KineAtlas 肌动图谱图标" />
-  <h1>KineAtlas · 肌动图谱</h1>
+  <img src="./public/icon.svg" width="88" height="88" alt="AnatoFlow 肌动流图标" />
+  <h1>AnatoFlow · 肌动流</h1>
   <p><strong>肌肉从何起、止于何处、人体组织如何协同发力——60 FPS 实时交互式生物力学图谱，一眼看懂运动解剖。</strong></p>
   <p>
     <a href="https://kineatlas.vercel.app/?lang=zh"><strong>进入在线图谱</strong></a>
@@ -49,7 +49,7 @@
 
 ### 1. 10 组跨系统实时参数化组织动画（60 FPS SVG 运动学）
 
-区别于传统预录制视频，KineAtlas 由 [kinematics.ts](file:///d:/AnatoBase/src/utils/kinematics.ts) 实时计算骨骼转角、肌腹隆起与胶原形变，支持 60 帧任意拖拽、单帧步进、`0.25×–2×` 倍速与三态收缩：
+区别于传统预录制视频，AnatoFlow 由 [kinematics.ts](file:///d:/AnatoBase/src/utils/kinematics.ts) 实时计算骨骼转角、肌腹隆起与胶原形变，支持 60 帧任意拖拽、单帧步进、`0.25×–2×` 倍速与三态收缩：
 
 1. **肱二头肌 (`CH 07` · 免费)** — 屈肘旋后双功能、长短双头起点与第三类杠杆类比
 2. **胸大肌 (`CH 06` · 免费)** — 锁骨部/胸肋部/腹部三束收敛与 180° 双层肌腱扭转止点

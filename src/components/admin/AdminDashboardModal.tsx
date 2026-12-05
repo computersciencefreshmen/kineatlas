@@ -224,7 +224,7 @@ export function AdminDashboardModal({ lang }: AdminDashboardModalProps) {
       ? `${window.location.origin}/?ref=${user.referralCode}`
       : `/?ref=${user.referralCode}`;
 
-  const bsuPromoScript = `🔥 北体大同学专属《运动解剖学》动态图谱神器 —— KineAtlas 动解图谱！
+  const bsuPromoScript = `🔥 北体大同学专属《运动解剖学》动态图谱神器 —— AnatoFlow 肌动流！
 60帧交互拖拽看肌肉起止点、向心/离心/等长发力矢量、跟腱回弹与肌小节滑行，支持高清无水印 SVG/PNG 导出（做PPT/康复讲解超好用）。
 👉 专属直达链接：${referralUrl}
 🎟️ 结账输入北体优惠码【BSU2026】立减 ¥30（永久 Pro 仅 ¥69），5人宿舍拼团低至 ¥49/人！
@@ -368,7 +368,7 @@ export function AdminDashboardModal({ lang }: AdminDashboardModalProps) {
       }}
       role="dialog"
       aria-modal="true"
-      aria-label={lang === 'zh' ? 'KineAtlas 管理控制台' : 'KineAtlas Admin Console'}
+      aria-label={lang === 'zh' ? 'AnatoFlow 管理控制台' : 'AnatoFlow Admin Console'}
     >
       <div className="flex max-h-[93vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#36302B] bg-[#F8F7F6] shadow-2xl">
         {/* Dark Editorial Top Header */}
@@ -381,7 +381,7 @@ export function AdminDashboardModal({ lang }: AdminDashboardModalProps) {
               <div>
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h2 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
-                    KineAtlas 运营与校园大使控制台
+                    AnatoFlow 运营与校园大使控制台
                   </h2>
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-semibold ${

@@ -1,11 +1,11 @@
 name: Bug Report
-description: Report a rendering, kinematic, billing, or API issue in KineAtlas
+description: Report a rendering, kinematic, billing, or API issue in AnatoFlow
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
-      value: Thank you for helping refine KineAtlas. Please share the details below so we can reproduce the issue quickly.
+      value: Thank you for helping refine AnatoFlow. Please share the details below so we can reproduce the issue quickly.
   - type: input
     id: tissue
     attributes:

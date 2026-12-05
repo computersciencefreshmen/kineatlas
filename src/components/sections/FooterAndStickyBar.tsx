@@ -57,14 +57,14 @@ export function FooterAndStickyBar({
       <footer className="bg-[#F8F7F6] pb-24 pt-14 text-[#5E5853] sm:pb-24 sm:pt-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
-            {/* Col 1: KineAtlas Brand */}
+            {/* Col 1: AnatoFlow Brand */}
             <div>
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#E7E1DD] bg-white">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#BB4D4D]" />
                 </span>
                 <span className="text-base font-extrabold tracking-tight text-[#211D1B]">
-                  Kine<span className="text-[#BB4D4D]">Atlas</span>
+                  Anato<span className="text-[#BB4D4D]">Flow</span>
                 </span>
               </div>
               <p className="mt-3 text-xs leading-relaxed text-[#5E5853]">
@@ -168,9 +168,9 @@ export function FooterAndStickyBar({
 
           <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#E7E1DD] pt-6 text-[11px] text-[#8E8781] sm:flex-row sm:items-center">
             <p>
-              © {new Date().getFullYear()} KineAtlas ·{' '}
+              © {new Date().getFullYear()} AnatoFlow ·{' '}
               {lang === 'zh'
-                ? '生物力学与人体运动解剖视觉图谱'
+                ? '肌动流 · 生物力学与人体运动解剖视觉图谱'
                 : 'Living Human Anatomy & Tissue Biomechanics Atlas'}
             </p>
             <p className="font-mono">

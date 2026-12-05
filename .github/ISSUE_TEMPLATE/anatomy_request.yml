@@ -1,5 +1,5 @@
 name: Anatomy & Biomechanics Rig Request
-description: Propose a new muscle, joint, tendon, or organ animation for KineAtlas
+description: Propose a new muscle, joint, tendon, or organ animation for AnatoFlow
 title: "[Anatomy Rig]: "
 labels: ["anatomy-request", "enhancement"]
 body:

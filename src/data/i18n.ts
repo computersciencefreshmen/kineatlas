@@ -2,7 +2,7 @@ import type { ContractionMode, LayerState, TissueCategory } from '../types/anato
 
 const en = {
   brand: {
-    name: 'KineAtlas',
+    name: 'AnatoFlow',
     subtitle: 'Living Anatomy & Tissue Motion Atlas',
     badge: 'Bilingual EN / 简中',
   },
@@ -220,7 +220,7 @@ const en = {
     ],
   },
   useCases: {
-    eyebrow: 'Who Uses KineAtlas',
+    eyebrow: 'Who Uses AnatoFlow',
     title: 'Tailored workflows across art, sport, and medicine',
     cards: [
       {
@@ -304,15 +304,15 @@ const en = {
   },
   footer: {
     tagline:
-      'KineAtlas — Interactive human anatomy & tissue kinematics for artists, coaches, and clinicians.',
-    rights: '© 2026 KineAtlas Studio. Educational anatomical reference.',
+      'AnatoFlow — Interactive human anatomy & tissue kinematics for artists, coaches, and clinicians.',
+    rights: '© 2026 AnatoFlow. Educational anatomical reference.',
     langNote: 'Instant EN / 简体中文 switching',
   },
 };
 
 const zh: typeof en = {
   brand: {
-    name: 'KineAtlas 动解图谱',
+    name: 'AnatoFlow 肌动流',
     subtitle: '实时人体解剖与组织运动图谱',
     badge: '中英双语 EN / 简中',
   },
@@ -612,8 +612,8 @@ const zh: typeof en = {
     ],
   },
   footer: {
-    tagline: 'KineAtlas 动解图谱 — 为艺术造型、运动康复与医学教育打造的实时人体运动解剖图谱。',
-    rights: '© 2026 KineAtlas Studio. 仅供教育与解剖可视化参考。',
+    tagline: 'AnatoFlow 肌动流 — 为艺术造型、运动康复与医学教育打造的实时人体运动解剖图谱。',
+    rights: '© 2026 AnatoFlow. 仅供教育与解剖可视化参考。',
     langNote: '支持 EN / 简体中文 实时切换',
   },
 };

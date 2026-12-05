@@ -25,7 +25,7 @@ import {
   type UserProfile,
 } from '../types/auth';
 
-const REF_STORAGE_KEY = 'kineatlas_ref';
+const REF_STORAGE_KEY = 'anatoflow_ref';
 const REF_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 interface StoredRefPayload {
