@@ -1,0 +1,91 @@
+export type Lang = 'en' | 'zh';
+
+export type TissueCategory = 'skeletal' | 'joint' | 'tendon' | 'organ' | 'micro';
+
+export type ContractionMode = 'concentric' | 'eccentric' | 'isometric';
+
+export interface LayerState {
+  originInsertion: boolean;
+  vectors: boolean;
+  onionSkin: boolean;
+  simplifiedForm: boolean;
+  deepLayer: boolean;
+  labels: boolean;
+}
+
+export type TissueId =
+  | 'biceps-brachii'
+  | 'pectoralis-major'
+  | 'forearm-pronation'
+  | 'deltoid-shoulder'
+  | 'hamstrings'
+  | 'core-spine'
+  | 'achilles-tendon'
+  | 'diaphragm'
+  | 'cardiac-myocardium'
+  | 'sarcomere';
+
+export interface BilingualText {
+  en: string;
+  zh: string;
+}
+
+export interface TissueAnimationProps {
+  phase: number;
+  mode: ContractionMode;
+  layers: LayerState;
+  lang: Lang;
+  compact?: boolean;
+}
+
+export interface TissueTelemetry {
+  metricLabel: BilingualText;
+  metricValue: (phase: number, mode: ContractionMode) => string;
+  stateLabel: (phase: number, mode: ContractionMode) => BilingualText;
+  strainPercent: (phase: number, mode: ContractionMode) => number;
+}
+
+export interface TissueSpec {
+  id: TissueId;
+  category: TissueCategory;
+  chapterId: number;
+  name: BilingualText;
+  latinName: string;
+  tagline: BilingualText;
+  tissueTypeLabel: BilingualText;
+  supportsContractionModes: boolean;
+  origin: BilingualText[];
+  insertion: BilingualText[];
+  actions: BilingualText[];
+  innervation: BilingualText;
+  bloodSupply: BilingualText;
+  synergists: BilingualText;
+  antagonists: BilingualText;
+  mechanicalAnalogy: BilingualText;
+  notes: {
+    artist: BilingualText;
+    sports: BilingualText;
+    medical: BilingualText;
+  };
+  telemetry: TissueTelemetry;
+}
+
+export interface ChapterSpec {
+  id: number;
+  code: string;
+  title: BilingualText;
+  subtitle: BilingualText;
+  videoCount: number;
+  plateCount: number;
+  featuredTissueId: TissueId;
+  region: BilingualText;
+}
+
+export const DEFAULT_LAYERS: LayerState = {
+  originInsertion: true,
+  vectors: true,
+  onionSkin: true,
+  simplifiedForm: false,
+  deepLayer: false,
+  labels: true,
+};

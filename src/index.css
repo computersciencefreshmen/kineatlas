@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-page: #ffffff;
+  --bg-header: #f8f7f6;
+  --bg-warm: #f7f2ef;
+  --bg-cool: #eff2f3;
+  --bg-dark: #1f1b18;
+  --ink-primary: #211d1b;
+  --ink-secondary: #5e5853;
+  --ink-muted: #8e8781;
+  --border-hairline: #e7e1dd;
+  --crimson: #bb4d4d;
+  --crimson-hover: #a33d3d;
+  --origin-blue: #2e66b8;
+  --insertion-green: #2e8b57;
+  --tendon-ochre: #c99a49;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  color: var(--ink-primary);
+  background-color: var(--bg-page);
+}
+
+.blueprint-grid {
+  background-image: radial-gradient(rgba(33, 29, 27, 0.085) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.blueprint-grid-subtle {
+  background-image: radial-gradient(rgba(33, 29, 27, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom hairline range scrubber */
+input[type='range'].kine-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].kine-scrubber::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #e7e1dd;
+}
+
+input[type='range'].kine-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5px;
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: #bb4d4d;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(33, 29, 27, 0.25);
+  transition: transform 150ms ease;
+}
+
+input[type='range'].kine-scrubber::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type='range'].kine-scrubber::-moz-range-track {
+  height: 6px;
+  border-radius: 9999px;
+  background: #e7e1dd;
+}
+
+input[type='range'].kine-scrubber::-moz-range-thumb {
+  height: 16px;
+  width: 16px;
+  border-radius: 9999px;
+  background: #bb4d4d;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 4px rgba(33, 29, 27, 0.25);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
