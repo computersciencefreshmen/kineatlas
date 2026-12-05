@@ -3,10 +3,10 @@
   <h1>AnatoFlow · 肌动流</h1>
   <p><strong>肌肉从何起、止于何处、人体组织如何协同发力——60 FPS 实时交互式生物力学图谱，一眼看懂运动解剖。</strong></p>
   <p>
-    <a href="https://kineatlas.vercel.app/?lang=zh"><strong>进入在线图谱</strong></a>
-    · <a href="https://kineatlas.vercel.app/?lang=zh#studio">交互式动态工作室</a>
-    · <a href="https://kineatlas.vercel.app/?lang=zh#chapters">十五章教学目录</a>
-    · <a href="https://kineatlas.vercel.app/api/health">API 健康检查</a>
+    <a href="https://anatoflow.com/?lang=zh"><strong>进入在线图谱</strong></a>
+    · <a href="https://anatoflow.com/?lang=zh#studio">交互式动态工作室</a>
+    · <a href="https://anatoflow.com/?lang=zh#chapters">十五章教学目录</a>
+    · <a href="https://anatoflow.com/api/health">API 健康检查</a>
     · <a href="./docs/DEPLOYMENT_AND_GROWTH.md">国内加速与北体推广手册</a>
     · <a href="./supabase/schema.sql">数据库 Schema</a>
   </p>
@@ -37,9 +37,9 @@
 
 | 你的身份 | 推荐入口 | 核心价值 |
 | --- | --- | --- |
-| **艺用人体 / 绘画创作者** | [动态工作室](https://kineatlas.vercel.app/?lang=zh#studio) · [四步解剖法](https://kineatlas.vercel.app/?lang=zh#learning-path) | 简明几何体类比（杠杆、滑轮、扇面收敛）、骨骼体块透视与高清无水印 SVG / 2× PNG 导图。 |
-| **体育科学 / 体能与康复教练** | [力学到运动对照](https://kineatlas.vercel.app/?lang=zh#mechanics-motion) · [Pro 永久版](https://kineatlas.vercel.app/?lang=zh#plans) | 实时切换向心 / 离心 / 等长收缩模式、肌腱弹性储能回弹、主动肌与拮抗肌力线演示。 |
-| **医学生 / 北体考研复习** | [15 章教学大纲](https://kineatlas.vercel.app/?lang=zh#chapters) · [北体专属码 `BSU2026`](https://kineatlas.vercel.app/?lang=zh#plans) | 中英双语 + 拉丁学名对照、起点（皇家蓝）与止点（叶绿）骨骼锚区、神经支配、血供与微观肌节滑行机制。 |
+| **艺用人体 / 绘画创作者** | [动态工作室](https://anatoflow.com/?lang=zh#studio) · [四步解剖法](https://anatoflow.com/?lang=zh#learning-path) | 简明几何体类比（杠杆、滑轮、扇面收敛）、骨骼体块透视与高清无水印 SVG / 2× PNG 导图。 |
+| **体育科学 / 体能与康复教练** | [力学到运动对照](https://anatoflow.com/?lang=zh#mechanics-motion) · [Pro 永久版](https://anatoflow.com/?lang=zh#plans) | 实时切换向心 / 离心 / 等长收缩模式、肌腱弹性储能回弹、主动肌与拮抗肌力线演示。 |
+| **医学生 / 北体考研复习** | [15 章教学大纲](https://anatoflow.com/?lang=zh#chapters) · [北体专属码 `BSU2026`](https://anatoflow.com/?lang=zh#plans) | 中英双语 + 拉丁学名对照、起点（皇家蓝）与止点（叶绿）骨骼锚区、神经支配、血供与微观肌节滑行机制。 |
 | **校园主理人 / 管理员** | [国内部署与北体推广指南](./docs/DEPLOYMENT_AND_GROWTH.md) | 专属管理员邀请码（`BSU-FANJUNHUA-ADMIN`）、批量生成 7 天体验码与永久码、`35%` 渠道推广分佣（`?ref=bsu-fjh`）及微信订单一键审核。 |
 | **全栈开发者** | [API 接口文档](./README.md#api-endpoints) · [数据库建表 SQL](./supabase/schema.sql) | 前后端严格 TypeScript、Vercel Serverless ESM 函数、原子化发码与核销逻辑、GitHub Actions CI。 |
 

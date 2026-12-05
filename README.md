@@ -3,10 +3,10 @@
   <h1>AnatoFlow · 肌动流</h1>
   <p><strong>Where muscles start, where they attach, and how human tissues move — easy to understand at a glance with real-time 60 FPS anatomical animations.</strong></p>
   <p>
-    <a href="https://kineatlas.vercel.app"><strong>Explore Live Atlas</strong></a>
-    · <a href="https://kineatlas.vercel.app/#studio">Interactive Tissue Studio</a>
-    · <a href="https://kineatlas.vercel.app/#chapters">15-Chapter Curriculum</a>
-    · <a href="https://kineatlas.vercel.app/api/health">API Health</a>
+    <a href="https://anatoflow.com"><strong>Explore Live Atlas</strong></a>
+    · <a href="https://anatoflow.com/#studio">Interactive Tissue Studio</a>
+    · <a href="https://anatoflow.com/#chapters">15-Chapter Curriculum</a>
+    · <a href="https://anatoflow.com/api/health">API Health</a>
     · <a href="./docs/DEPLOYMENT_AND_GROWTH.md">China/Global &amp; BSU Growth Guide</a>
     · <a href="./supabase/schema.sql">Database Schema</a>
   </p>
@@ -37,9 +37,9 @@
 
 | Who you are | Start here | What you get |
 | --- | --- | --- |
-| **Figure & Anatomy Artist** | [Interactive Studio](https://kineatlas.vercel.app/#studio) · [4-Step Path](https://kineatlas.vercel.app/#learning-path) | Simplified geometric analogies (levers, pulleys, converging fans), 360° proportion intuition, and clean SVG / 2× PNG plates. |
-| **Sports & Rehab Specialist** | [Mechanics → Motion](https://kineatlas.vercel.app/#mechanics-motion) · [Pro Studio](https://kineatlas.vercel.app/#plans) | Real-time Concentric / Eccentric / Isometric phases, tendon elastic recoil, synergist vs. antagonist vectors, and rehab/coaching cues. |
-| **Medical & Kinesiology Student** | [15-Chapter Index](https://kineatlas.vercel.app/#chapters) · [Campus Code `BSU2026`](https://kineatlas.vercel.app/#plans) | Bilingual EN/中文 + italicized Latin nomenclature, origins (Royal Blue), insertions (Leaf Green), innervation, blood supply, and sarcomere cross-bridge physics. |
+| **Figure & Anatomy Artist** | [Interactive Studio](https://anatoflow.com/#studio) · [4-Step Path](https://anatoflow.com/#learning-path) | Simplified geometric analogies (levers, pulleys, converging fans), 360° proportion intuition, and clean SVG / 2× PNG plates. |
+| **Sports & Rehab Specialist** | [Mechanics → Motion](https://anatoflow.com/#mechanics-motion) · [Pro Studio](https://anatoflow.com/#plans) | Real-time Concentric / Eccentric / Isometric phases, tendon elastic recoil, synergist vs. antagonist vectors, and rehab/coaching cues. |
+| **Medical & Kinesiology Student** | [15-Chapter Index](https://anatoflow.com/#chapters) · [Campus Code `BSU2026`](https://anatoflow.com/#plans) | Bilingual EN/中文 + italicized Latin nomenclature, origins (Royal Blue), insertions (Leaf Green), innervation, blood supply, and sarcomere cross-bridge physics. |
 | **Campus Ambassador / Admin** | [Deployment & Growth Playbook](./docs/DEPLOYMENT_AND_GROWTH.md) | Admin invite codes (`BSU-FANJUNHUA-ADMIN`), 7-day trial & Pro code batch generator, `35%` referral attribution (`?ref=bsu-fjh`), and 1-click WeChat order approval. |
 | **Full-Stack Engineer** | [API Reference](#api-endpoints) · [Supabase Schema](./supabase/schema.sql) | TypeScript strict frontend + NodeNext ESM Vercel Serverless API + atomic SQL code redemption + CI verification workflow. |
 
