@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  typecheck-and-build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check frontend app
+        run: npx tsc -p tsconfig.app.json --noEmit
+
+      - name: Type-check Vercel Serverless API
+        run: npx tsc -p tsconfig.api.json --noEmit
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Verify zero external Google Fonts references
+        run: |
+          if grep -iE "googleapis\.com|gstatic\.com" dist/index.html; then
+            echo "Found blocked external Google Fonts reference in dist/index.html"
+            exit 1
+          fi
+          echo "Verified dist/index.html has zero external Google Fonts references."

@@ -1,11 +1,19 @@
 import { useState } from 'react';
-import { Globe, Menu, Sparkles, X } from 'lucide-react';
+import { Crown, Globe, LogOut, Menu, ShieldCheck, Sparkles, X } from 'lucide-react';
 import type { Lang, TissueId } from '../../types/anatomy';
+import type { UserProfile } from '../../types/auth';
 
 interface HeaderProps {
   lang: Lang;
   onToggleLang: () => void;
   onOpenStudio: (id?: TissueId) => void;
+  user?: UserProfile | null;
+  isPro?: boolean;
+  isAdmin?: boolean;
+  onOpenAuth?: (tab?: 'login' | 'register') => void;
+  onOpenUpgrade?: () => void;
+  onOpenAdmin?: () => void;
+  onLogout?: () => void;
 }
 
 const NAV_ITEMS = [
@@ -16,13 +24,31 @@ const NAV_ITEMS = [
   { href: '#plans', en: 'Plans', zh: '开放计划' },
 ];
 
-export function Header({ lang, onToggleLang, onOpenStudio }: HeaderProps) {
+export function Header({
+  lang,
+  onToggleLang,
+  onOpenStudio,
+  user = null,
+  isPro = false,
+  isAdmin = false,
+  onOpenAuth,
+  onOpenUpgrade,
+  onOpenAdmin,
+  onLogout,
+}: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLaunch = () => {
     setMobileOpen(false);
     onOpenStudio();
   };
+
+  const tierLabel = isAdmin ? 'ADMIN' : isPro ? 'PRO' : 'FREE';
+  const tierBadgeClass = isAdmin
+    ? 'bg-[#211D1B] text-white'
+    : isPro
+      ? 'border border-[#BB4D4D]/25 bg-[#F9ECEC] text-[#BB4D4D]'
+      : 'border border-[#E7E1DD] bg-[#F7F2EF] text-[#5E5853]';
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#E7E1DD] bg-[#F8F7F6]/95 backdrop-blur-md">
@@ -84,12 +110,12 @@ export function Header({ lang, onToggleLang, onOpenStudio }: HeaderProps) {
         </a>
 
         {/* Desktop Smooth Anchor Navigation */}
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-5 xl:gap-6 lg:flex" aria-label="Primary">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="text-[13px] font-medium text-[#5E5853] transition-colors hover:text-[#211D1B]"
+              className="whitespace-nowrap text-[13px] font-medium text-[#5E5853] transition-colors hover:text-[#211D1B]"
             >
               {lang === 'zh' ? item.zh : item.en}
             </a>
@@ -97,7 +123,7 @@ export function Header({ lang, onToggleLang, onOpenStudio }: HeaderProps) {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onToggleLang}
@@ -110,14 +136,69 @@ export function Header({ lang, onToggleLang, onOpenStudio }: HeaderProps) {
             <span className={lang === 'zh' ? 'text-[#BB4D4D]' : 'text-[#8E8781]'}>中文</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleLaunch}
-            className="hidden items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#A33D3D] active:scale-[0.98] sm:inline-flex"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>{lang === 'zh' ? '启动工作室' : 'Launch Studio'}</span>
-          </button>
+          {!user ? (
+            <>
+              <button
+                type="button"
+                onClick={() => onOpenAuth?.('login')}
+                className="hidden items-center rounded-full border border-[#E7E1DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/35 hover:bg-[#F7F2EF] sm:inline-flex"
+              >
+                {lang === 'zh' ? '登录 / 注册' : 'Sign in'}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleLaunch}
+                className="hidden items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#A33D3D] active:scale-[0.98] sm:inline-flex"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>{lang === 'zh' ? '启动工作室' : 'Launch Studio'}</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <div className="hidden items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white py-1 pl-2.5 pr-1.5 text-xs font-semibold text-[#211D1B] sm:inline-flex">
+                <span className="max-w-[96px] truncate">{user.nickname}</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider ${tierBadgeClass}`}
+                >
+                  {tierLabel}
+                </span>
+              </div>
+
+              {isAdmin && (
+                <button
+                  type="button"
+                  onClick={() => onOpenAdmin?.()}
+                  className="hidden items-center gap-1 rounded-full bg-[#211D1B] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#37312E] sm:inline-flex"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#C99A49]" />
+                  <span>{lang === 'zh' ? 'Admin 后台' : 'Admin'}</span>
+                </button>
+              )}
+
+              {!isPro && (
+                <button
+                  type="button"
+                  onClick={() => onOpenUpgrade?.()}
+                  className="hidden items-center gap-1 rounded-full bg-[#BB4D4D] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D] sm:inline-flex"
+                >
+                  <Crown className="h-3.5 w-3.5" />
+                  <span>{lang === 'zh' ? '升级 Pro ¥99' : 'Upgrade Pro'}</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => onLogout?.()}
+                title={lang === 'zh' ? '退出登录' : 'Sign out'}
+                aria-label={lang === 'zh' ? '退出登录' : 'Sign out'}
+                className="hidden h-8 w-8 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D] sm:inline-flex"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
+            </>
+          )}
 
           {/* Mobile Drawer Button */}
           <button
@@ -147,15 +228,94 @@ export function Header({ lang, onToggleLang, onOpenStudio }: HeaderProps) {
               </a>
             ))}
           </nav>
-          <div className="mt-3 flex items-center gap-2 border-t border-[#E7E1DD] pt-3">
-            <button
-              type="button"
-              onClick={handleLaunch}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>{lang === 'zh' ? '立即进入动态工作室' : 'Launch Studio'}</span>
-            </button>
+
+          <div className="mt-3 space-y-2 border-t border-[#E7E1DD] pt-3">
+            {!user ? (
+              <div className="flex flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenAuth?.('login');
+                  }}
+                  className="flex w-full items-center justify-center rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-sm font-semibold text-[#211D1B] transition-colors hover:bg-[#F7F2EF]"
+                >
+                  {lang === 'zh' ? '登录 / 注册' : 'Sign in'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleLaunch}
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  <span>{lang === 'zh' ? '立即进入动态工作室' : 'Launch Studio'}</span>
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between rounded-xl border border-[#E7E1DD] bg-white px-3.5 py-2.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="truncate text-sm font-semibold text-[#211D1B]">
+                      {user.nickname}
+                    </span>
+                    <span
+                      className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider ${tierBadgeClass}`}
+                    >
+                      {tierLabel}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onLogout?.();
+                    }}
+                    aria-label={lang === 'zh' ? '退出登录' : 'Sign out'}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#E7E1DD] px-2.5 py-1 text-xs font-medium text-[#5E5853] hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>{lang === 'zh' ? '退出' : 'Sign out'}</span>
+                  </button>
+                </div>
+
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onOpenAdmin?.();
+                    }}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#211D1B] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#37312E]"
+                  >
+                    <ShieldCheck className="h-4 w-4 text-[#C99A49]" />
+                    <span>{lang === 'zh' ? 'Admin 后台' : 'Admin'}</span>
+                  </button>
+                )}
+
+                {!isPro && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onOpenUpgrade?.();
+                    }}
+                    className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+                  >
+                    <Crown className="h-4 w-4" />
+                    <span>{lang === 'zh' ? '升级 Pro ¥99' : 'Upgrade Pro'}</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={handleLaunch}
+                  className="flex w-full items-center justify-center gap-2 rounded-full border border-[#E7E1DD] bg-white px-4 py-2.5 text-sm font-semibold text-[#211D1B] transition-colors hover:bg-[#F7F2EF]"
+                >
+                  <Sparkles className="h-4 w-4 text-[#BB4D4D]" />
+                  <span>{lang === 'zh' ? '进入动态工作室' : 'Launch Studio'}</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

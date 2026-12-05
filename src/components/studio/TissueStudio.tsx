@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Lock, Search, X } from 'lucide-react';
 import { TISSUES, TISSUE_MAP } from '../../data/tissues';
 import {
   DEFAULT_LAYERS,
@@ -9,6 +9,7 @@ import {
   type TissueCategory,
   type TissueId,
 } from '../../types/anatomy';
+import { FREE_TISSUE_IDS, PRO_ONLY_LAYERS } from '../../types/auth';
 import { exportPngFile, exportSvgFile } from '../../utils/exportSvg';
 import { TissueStageRenderer } from '../animations/TissueStageRenderer';
 import { AnatomyInspector } from './AnatomyInspector';
@@ -18,6 +19,8 @@ export interface TissueStudioProps {
   selectedTissueId: TissueId;
   onSelectTissue: (id: TissueId) => void;
   lang: Lang;
+  isPro?: boolean;
+  onRequireUpgrade?: (reason: string) => void;
 }
 
 type CategoryFilter = 'all' | TissueCategory;
@@ -50,10 +53,21 @@ const MODE_LABELS: Record<ContractionMode, { en: string; zh: string }> = {
   isometric: { en: 'Isometric', zh: '等长张力' },
 };
 
+function createInitialLayers(isPro: boolean): LayerState {
+  if (isPro) return { ...DEFAULT_LAYERS };
+  const next = { ...DEFAULT_LAYERS };
+  for (const key of PRO_ONLY_LAYERS) {
+    next[key] = false;
+  }
+  return next;
+}
+
 export const TissueStudio: React.FC<TissueStudioProps> = ({
   selectedTissueId,
   onSelectTissue,
   lang,
+  isPro = true,
+  onRequireUpgrade,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
@@ -61,18 +75,42 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   const [phase, setPhase] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [mode, setMode] = useState<ContractionMode>('concentric');
-  const [layers, setLayers] = useState<LayerState>(() => ({ ...DEFAULT_LAYERS }));
+  const [layers, setLayers] = useState<LayerState>(() => createInitialLayers(isPro));
 
   const stageWrapperRef = useRef<HTMLDivElement>(null);
 
   const selectedTissue = TISSUE_MAP[selectedTissueId] ?? TISSUES[0];
-  const effectiveMode: ContractionMode = selectedTissue.supportsContractionModes
-    ? mode
-    : 'concentric';
+  const isTissueLocked = !isPro && !FREE_TISSUE_IDS.includes(selectedTissue.id);
+  const effectiveMode: ContractionMode =
+    !selectedTissue.supportsContractionModes || !isPro ? 'concentric' : mode;
+
+  const effectiveLayers = useMemo<LayerState>(() => {
+    if (isPro) return layers;
+    const next = { ...layers };
+    for (const key of PRO_ONLY_LAYERS) {
+      next[key] = false;
+    }
+    return next;
+  }, [isPro, layers]);
+
+  // Clear locked Pro layers/modes immediately if user logs out or downgrades
+  useEffect(() => {
+    if (isPro) return;
+    setLayers((prev) => {
+      const hasLockedOn = PRO_ONLY_LAYERS.some((k) => prev[k]);
+      if (!hasLockedOn) return prev;
+      const next = { ...prev };
+      for (const key of PRO_ONLY_LAYERS) {
+        next[key] = false;
+      }
+      return next;
+    });
+    setMode((prev) => (prev === 'concentric' ? prev : 'concentric'));
+  }, [isPro]);
 
   // Smooth 60fps requestAnimationFrame loop
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || isTissueLocked) return;
 
     let rafId = 0;
     let lastTime = performance.now();
@@ -86,7 +124,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isPlaying, speed]);
+  }, [isPlaying, isTissueLocked, speed]);
 
   const filteredTissues = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -126,24 +164,67 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   }, []);
 
   const handleResetLayers = useCallback(() => {
-    setLayers({ ...DEFAULT_LAYERS });
-  }, []);
+    setLayers(createInitialLayers(isPro));
+  }, [isPro]);
 
   const getStageSvg = useCallback((): SVGSVGElement | null => {
     return stageWrapperRef.current?.querySelector('svg') ?? null;
   }, []);
 
   const handleExportSvg = useCallback(() => {
+    if (isTissueLocked) {
+      onRequireUpgrade?.(
+        lang === 'zh'
+          ? `解锁「${selectedTissue.name.zh}」后即可导出无水印矢量图`
+          : `Unlock ${selectedTissue.name.en} to export clean SVG plates`,
+      );
+      return;
+    }
     const svg = getStageSvg();
     if (!svg) return;
-    exportSvgFile(svg, `kineatlas-${selectedTissue.id}`);
-  }, [getStageSvg, selectedTissue.id]);
+    exportSvgFile(
+      svg,
+      `kineatlas-${selectedTissue.id}`,
+      isPro ? undefined : 'KineAtlas · kineatlas.com',
+    );
+  }, [
+    getStageSvg,
+    isPro,
+    isTissueLocked,
+    lang,
+    onRequireUpgrade,
+    selectedTissue.id,
+    selectedTissue.name.en,
+    selectedTissue.name.zh,
+  ]);
 
   const handleExportPng = useCallback(() => {
+    if (isTissueLocked) {
+      onRequireUpgrade?.(
+        lang === 'zh'
+          ? `解锁「${selectedTissue.name.zh}」后即可导出无水印高清 PNG`
+          : `Unlock ${selectedTissue.name.en} to export HD PNG plates`,
+      );
+      return;
+    }
     const svg = getStageSvg();
     if (!svg) return;
-    void exportPngFile(svg, `kineatlas-${selectedTissue.id}`, 2);
-  }, [getStageSvg, selectedTissue.id]);
+    void exportPngFile(
+      svg,
+      `kineatlas-${selectedTissue.id}`,
+      2,
+      isPro ? undefined : 'KineAtlas · kineatlas.com',
+    );
+  }, [
+    getStageSvg,
+    isPro,
+    isTissueLocked,
+    lang,
+    onRequireUpgrade,
+    selectedTissue.id,
+    selectedTissue.name.en,
+    selectedTissue.name.zh,
+  ]);
 
   const handleJumpChapter = useCallback(() => {
     document.getElementById('chapters')?.scrollIntoView({ behavior: 'smooth' });
@@ -247,6 +328,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
               {filteredTissues.map((item) => {
                 const isSelected = item.id === selectedTissue.id;
                 const dotColor = CATEGORY_DOT_COLORS[item.category];
+                const isItemProLocked = !isPro && !FREE_TISSUE_IDS.includes(item.id);
                 return (
                   <button
                     key={item.id}
@@ -276,6 +358,12 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                         <span className="font-mono text-[10px] text-[#8E8781]">
                           {String(item.chapterId).padStart(2, '0')}
                         </span>
+                        {isItemProLocked && (
+                          <span className="inline-flex items-center gap-0.5 rounded bg-[#F9ECEC] px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#BB4D4D]">
+                            <Lock className="h-2.5 w-2.5" />
+                            PRO
+                          </span>
+                        )}
                       </div>
                       <p className="mt-0.5 truncate font-serif text-[11px] italic text-[#5E5853] max-w-[175px]">
                         {item.latinName}
@@ -316,7 +404,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                 <div className="inline-flex items-center gap-2">
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      isPlaying ? 'animate-pulse bg-[#BB4D4D]' : 'bg-[#8E8781]'
+                      isPlaying && !isTissueLocked ? 'animate-pulse bg-[#BB4D4D]' : 'bg-[#8E8781]'
                     }`}
                   />
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#211D1B] tabular-nums">
@@ -333,16 +421,79 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                 {/* Live Animated SVG Specimen */}
                 <div
                   ref={stageWrapperRef}
-                  className="flex h-full w-full items-center justify-center p-2 sm:p-4"
+                  className={`flex h-full w-full items-center justify-center p-2 sm:p-4 transition-all duration-300 ${
+                    isTissueLocked ? 'pointer-events-none select-none opacity-35 blur-[1.5px]' : ''
+                  }`}
                 >
                   <TissueStageRenderer
                     tissueId={selectedTissue.id}
                     phase={phase}
                     mode={effectiveMode}
-                    layers={layers}
+                    layers={effectiveLayers}
                     lang={lang}
                   />
                 </div>
+
+                {isTissueLocked && (
+                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#F8F7F6]/45 p-4 backdrop-blur-[2px]">
+                    <div className="w-full max-w-md rounded-2xl border border-[#E7E1DD] bg-white/95 p-5 text-center shadow-[0_20px_50px_rgba(33,29,27,0.12)] backdrop-blur-md sm:p-6">
+                      <div className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-[#BB4D4D]/25 bg-[#F9ECEC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#BB4D4D]">
+                        <Lock className="h-3 w-3" />
+                        <span>{lang === 'zh' ? 'PRO 专属组织' : 'PRO SPECIMEN'}</span>
+                      </div>
+
+                      <h3 className="mt-3 text-lg font-extrabold tracking-tight text-[#211D1B] sm:text-xl">
+                        {lang === 'zh' ? 'Pro 专属人体组织动效' : 'Pro Anatomical Tissue Rig'}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#5E5853] sm:text-[13px]">
+                        {lang === 'zh'
+                          ? '右侧完整起止点、神经支配与三重视角专著笔记仍可免费查阅。升级 Pro 即可实时拖拽操控当前动效：'
+                          : 'Full origin, insertion, and clinical monograph notes remain open on the right. Unlock Pro to scrub this live biomechanical rig:'}
+                      </p>
+
+                      <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1.5 font-mono text-xs font-semibold text-[#211D1B]">
+                        <span>
+                          {lang === 'zh'
+                            ? '¥99 永久买断（北体/校园码 ¥69）'
+                            : '$39 Lifetime'}
+                        </span>
+                      </div>
+
+                      <div className="mt-4 flex flex-col gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onRequireUpgrade?.(
+                              lang === 'zh'
+                                ? `解锁「${selectedTissue.name.zh}」及全部 10 组动画`
+                                : `Unlock ${selectedTissue.name.en} and all 10 tissue rigs`,
+                            )
+                          }
+                          className="inline-flex w-full items-center justify-center rounded-full bg-[#BB4D4D] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D] sm:text-sm"
+                        >
+                          {lang === 'zh'
+                            ? '立即解锁全部 10 组动画 →'
+                            : 'Unlock All 10 Tissue Rigs →'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onRequireUpgrade?.(
+                              lang === 'zh'
+                                ? '输入 7天体验码或兑换码解锁 Pro 动效'
+                                : 'Enter a 7-day trial or redemption code',
+                            )
+                          }
+                          className="inline-flex w-full items-center justify-center rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F8F7F6]"
+                        >
+                          {lang === 'zh'
+                            ? '输入 7天体验码 / 兑换码'
+                            : 'Enter 7-Day Trial / Redeem Code'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Bottom Stage Legend Strip */}
@@ -384,12 +535,14 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
               mode={effectiveMode}
               onModeChange={setMode}
               supportsContractionModes={selectedTissue.supportsContractionModes}
-              layers={layers}
+              layers={effectiveLayers}
               onToggleLayer={handleToggleLayer}
               onResetLayers={handleResetLayers}
               onExportSvg={handleExportSvg}
               onExportPng={handleExportPng}
               lang={lang}
+              isPro={isPro}
+              onRequireUpgrade={onRequireUpgrade}
             />
           </div>
 

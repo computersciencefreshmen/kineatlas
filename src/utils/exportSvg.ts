@@ -29,10 +29,120 @@ function getSvgViewBoxDimensions(svg: SVGSVGElement): {
   };
 }
 
+function appendSvgWatermark(
+  clone: SVGSVGElement,
+  vb: { x: number; y: number; width: number; height: number },
+  watermarkText: string,
+): void {
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const text = watermarkText.trim();
+  if (!text) return;
+
+  const fontSize = Math.max(10, Math.round(vb.height * 0.022));
+  const pillH = Math.round(fontSize * 2.1);
+  const pillW = Math.round(text.length * fontSize * 0.58 + 26);
+  const margin = Math.max(10, Math.round(vb.width * 0.02));
+  const pillX = vb.x + vb.width - margin - pillW;
+  const pillY = vb.y + vb.height - margin - pillH;
+
+  const group = document.createElementNS(SVG_NS, 'g');
+  group.setAttribute('opacity', '0.9');
+
+  const pill = document.createElementNS(SVG_NS, 'rect');
+  pill.setAttribute('x', String(pillX));
+  pill.setAttribute('y', String(pillY));
+  pill.setAttribute('width', String(pillW));
+  pill.setAttribute('height', String(pillH));
+  pill.setAttribute('rx', String(pillH / 2));
+  pill.setAttribute('fill', '#F8F7F6');
+  pill.setAttribute('fill-opacity', '0.92');
+  pill.setAttribute('stroke', '#E7E1DD');
+  pill.setAttribute('stroke-width', '1');
+
+  const dot = document.createElementNS(SVG_NS, 'circle');
+  dot.setAttribute('cx', String(pillX + 11));
+  dot.setAttribute('cy', String(pillY + pillH / 2));
+  dot.setAttribute('r', '2.5');
+  dot.setAttribute('fill', '#BB4D4D');
+
+  const label = document.createElementNS(SVG_NS, 'text');
+  label.setAttribute('x', String(pillX + 19));
+  label.setAttribute('y', String(pillY + pillH / 2 + fontSize * 0.34));
+  label.setAttribute(
+    'font-family',
+    'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+  );
+  label.setAttribute('font-size', String(fontSize));
+  label.setAttribute('font-weight', '600');
+  label.setAttribute('fill', '#5E5853');
+  label.textContent = text;
+
+  group.appendChild(pill);
+  group.appendChild(dot);
+  group.appendChild(label);
+  clone.appendChild(group);
+}
+
+function drawCanvasWatermark(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  scale: number,
+  watermarkText: string,
+): void {
+  const text = watermarkText.trim();
+  if (!text) return;
+
+  const fontSize = Math.round(10.5 * scale);
+  ctx.save();
+  ctx.font = `600 ${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`;
+  const textWidth = ctx.measureText(text).width;
+
+  const margin = 12 * scale;
+  const pillH = Math.round(22 * scale);
+  const dotRadius = 2.5 * scale;
+  const pillW = Math.round(textWidth + 28 * scale);
+  const pillX = width - margin - pillW;
+  const pillY = height - margin - pillH;
+  const radius = pillH / 2;
+
+  ctx.beginPath();
+  ctx.moveTo(pillX + radius, pillY);
+  ctx.lineTo(pillX + pillW - radius, pillY);
+  ctx.quadraticCurveTo(pillX + pillW, pillY, pillX + pillW, pillY + radius);
+  ctx.quadraticCurveTo(
+    pillX + pillW,
+    pillY + pillH,
+    pillX + pillW - radius,
+    pillY + pillH,
+  );
+  ctx.lineTo(pillX + radius, pillY + pillH);
+  ctx.quadraticCurveTo(pillX, pillY + pillH, pillX, pillY + radius);
+  ctx.quadraticCurveTo(pillX, pillY, pillX + radius, pillY);
+  ctx.closePath();
+
+  ctx.fillStyle = 'rgba(248, 247, 246, 0.92)';
+  ctx.fill();
+  ctx.lineWidth = Math.max(1, scale);
+  ctx.strokeStyle = '#E7E1DD';
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(pillX + 11 * scale, pillY + pillH / 2, dotRadius, 0, Math.PI * 2);
+  ctx.fillStyle = '#BB4D4D';
+  ctx.fill();
+
+  ctx.fillStyle = '#5E5853';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, pillX + 19 * scale, pillY + pillH / 2 + 0.5 * scale);
+  ctx.restore();
+}
+
 function cloneSvgWithBackground(
   svg: SVGSVGElement,
   targetWidth?: number,
   targetHeight?: number,
+  watermarkText?: string,
 ): string {
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const clone = svg.cloneNode(true) as SVGSVGElement;
@@ -57,6 +167,10 @@ function cloneSvgWithBackground(
 
   clone.insertBefore(bgRect, clone.firstChild);
 
+  if (watermarkText) {
+    appendSvgWatermark(clone, vb, watermarkText);
+  }
+
   const serializer = new XMLSerializer();
   return serializer.serializeToString(clone);
 }
@@ -70,9 +184,13 @@ function triggerDownload(url: string, filename: string): void {
   document.body.removeChild(link);
 }
 
-export function exportSvgFile(svg: SVGSVGElement, filename: string): void {
+export function exportSvgFile(
+  svg: SVGSVGElement,
+  filename: string,
+  watermarkText?: string,
+): void {
   const safeName = filename.toLowerCase().endsWith('.svg') ? filename : `${filename}.svg`;
-  const serialized = cloneSvgWithBackground(svg);
+  const serialized = cloneSvgWithBackground(svg, undefined, undefined, watermarkText);
   const blob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   try {
@@ -86,6 +204,7 @@ export async function exportPngFile(
   svg: SVGSVGElement,
   filename: string,
   scale = 2,
+  watermarkText?: string,
 ): Promise<void> {
   const safeName = filename.toLowerCase().endsWith('.png') ? filename : `${filename}.png`;
   const width = Math.round(600 * scale);
@@ -114,6 +233,10 @@ export async function exportPngFile(
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, width, height);
     ctx.drawImage(img, 0, 0, width, height);
+
+    if (watermarkText) {
+      drawCanvasWatermark(ctx, width, height, scale, watermarkText);
+    }
 
     const pngBlob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob((blob) => resolve(blob), 'image/png');

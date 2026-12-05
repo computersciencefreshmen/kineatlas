@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Lang, TissueId } from './types/anatomy';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { Header } from './components/sections/Header';
 import { HeroStack } from './components/sections/HeroStack';
 import { SplitCrossroads } from './components/sections/SplitCrossroads';
@@ -11,11 +12,34 @@ import { MethodologyBand } from './components/sections/MethodologyBand';
 import { CurriculumGrid } from './components/sections/CurriculumGrid';
 import { UseCasesAndPlans } from './components/sections/UseCasesAndPlans';
 import { FooterAndStickyBar } from './components/sections/FooterAndStickyBar';
+import { AuthModal } from './components/auth/AuthModal';
+import { UpgradeModal } from './components/billing/UpgradeModal';
+import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
 
-export default function App() {
-  const [lang, setLang] = useState<Lang>('en');
+function getInitialLang(): Lang {
+  if (typeof window === 'undefined') return 'en';
+  const params = new URLSearchParams(window.location.search);
+  const langParam = params.get('lang');
+  if (langParam === 'zh' || langParam === 'en') return langParam;
+  const ref = params.get('ref');
+  if (ref && ref.toLowerCase().startsWith('bsu')) return 'zh';
+  return 'en';
+}
+
+function AppShell() {
+  const [lang, setLang] = useState<Lang>(getInitialLang);
   const [selectedTissueId, setSelectedTissueId] = useState<TissueId>('biceps-brachii');
   const [ambientPhase, setAmbientPhase] = useState(0.18);
+
+  const {
+    user,
+    isPro,
+    isAdmin,
+    openAuthModal,
+    openUpgradeModal,
+    openAdminModal,
+    logout,
+  } = useAuth();
 
   useEffect(() => {
     let rafId = 0;
@@ -46,12 +70,28 @@ export default function App() {
     }
   }, []);
 
+  const handleRequireUpgrade = useCallback(
+    (reason: string) => {
+      openUpgradeModal('pro', reason);
+    },
+    [openUpgradeModal],
+  );
+
   return (
     <div id="top" className="min-h-screen bg-white text-[#211D1B]">
       <Header
         lang={lang}
         onToggleLang={handleToggleLang}
         onOpenStudio={handleOpenStudio}
+        user={user}
+        isPro={isPro}
+        isAdmin={isAdmin}
+        onOpenAuth={openAuthModal}
+        onOpenUpgrade={() => openUpgradeModal('pro')}
+        onOpenAdmin={openAdminModal}
+        onLogout={() => {
+          void logout();
+        }}
       />
 
       <main>
@@ -71,6 +111,8 @@ export default function App() {
           selectedTissueId={selectedTissueId}
           onSelectTissue={setSelectedTissueId}
           lang={lang}
+          isPro={isPro}
+          onRequireUpgrade={handleRequireUpgrade}
         />
 
         <MotionShowcase
@@ -101,6 +143,8 @@ export default function App() {
         <UseCasesAndPlans
           lang={lang}
           onOpenStudio={handleOpenStudio}
+          isPro={isPro}
+          onOpenUpgrade={(plan) => openUpgradeModal(plan)}
         />
       </main>
 
@@ -109,6 +153,18 @@ export default function App() {
         selectedTissueId={selectedTissueId}
         onOpenStudio={handleOpenStudio}
       />
+
+      <AuthModal lang={lang} />
+      <UpgradeModal lang={lang} />
+      <AdminDashboardModal lang={lang} />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppShell />
+    </AuthProvider>
   );
 }

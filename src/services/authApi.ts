@@ -1,0 +1,309 @@
+import type {
+  AdminOverview,
+  Currency,
+  OrderRecord,
+  OrderStatus,
+  PaymentMethod,
+  PlanTier,
+  RedemptionCodeRecord,
+  StorageMode,
+  UserProfile,
+  UserRole,
+} from '../types/auth';
+import {
+  demoAdminCreateCodes,
+  demoAdminGetCodes,
+  demoAdminGetOrders,
+  demoAdminGetOverview,
+  demoAdminGetUsers,
+  demoAdminResolveOrder,
+  demoAdminToggleCode,
+  demoAdminUpdateUser,
+  demoCreateOrder,
+  demoGetMe,
+  demoLogin,
+  demoLogout,
+  demoRedeemCode,
+  demoRegister,
+  demoValidateDiscountCode,
+} from './demoStore';
+
+let storageModePromise: Promise<StorageMode> | null = null;
+
+export async function detectStorageMode(): Promise<StorageMode> {
+  if (storageModePromise) {
+    return storageModePromise;
+  }
+
+  storageModePromise = (async () => {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 2500);
+    try {
+      const res = await fetch('/api/health', {
+        method: 'GET',
+        credentials: 'include',
+        signal: controller.signal,
+      });
+      if (!res.ok) return 'demo';
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) return 'demo';
+      const data = (await res.json()) as { mode?: string };
+      return data?.mode === 'supabase' ? 'supabase' : 'demo';
+    } catch {
+      return 'demo';
+    } finally {
+      window.clearTimeout(timer);
+    }
+  })();
+
+  return storageModePromise;
+}
+
+async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, {
+    credentials: 'include',
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(init?.headers || {}),
+    },
+  });
+
+  const contentType = res.headers.get('content-type') || '';
+  const data = contentType.includes('application/json')
+    ? ((await res.json()) as Record<string, unknown>)
+    : null;
+
+  if (!res.ok) {
+    const message =
+      (typeof data?.error === 'string' && data.error) ||
+      (typeof data?.message === 'string' && data.message) ||
+      `请求失败 (${res.status})`;
+    throw new Error(message);
+  }
+
+  return data as T;
+}
+
+export async function apiLogin(
+  email: string,
+  password: string,
+): Promise<{ user: UserProfile }> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoLogin(email, password);
+  }
+  return requestJson<{ user: UserProfile }>('/api/auth/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export async function apiRegister(params: {
+  email: string;
+  password: string;
+  nickname: string;
+  referralCode?: string | null;
+  adminInviteCode?: string;
+}): Promise<{ user: UserProfile }> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoRegister(params);
+  }
+  return requestJson<{ user: UserProfile }>('/api/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+}
+
+export async function apiLogout(): Promise<void> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoLogout();
+  }
+  await requestJson<{ ok: boolean }>('/api/auth/logout', {
+    method: 'POST',
+  });
+}
+
+export async function apiGetMe(): Promise<{ user: UserProfile | null }> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoGetMe();
+  }
+  try {
+    return await requestJson<{ user: UserProfile | null }>('/api/auth/me', {
+      method: 'GET',
+    });
+  } catch {
+    return { user: null };
+  }
+}
+
+export async function apiRedeemCode(
+  code: string,
+): Promise<{ user: UserProfile; code: RedemptionCodeRecord }> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoRedeemCode(code);
+  }
+  return requestJson<{ user: UserProfile; code: RedemptionCodeRecord }>(
+    '/api/codes/redeem',
+    {
+      method: 'POST',
+      body: JSON.stringify({ code }),
+    },
+  );
+}
+
+export async function apiValidateDiscountCode(code: string): Promise<{
+  valid: boolean;
+  code?: RedemptionCodeRecord;
+  message?: string;
+}> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoValidateDiscountCode(code);
+  }
+  return requestJson<{
+    valid: boolean;
+    code?: RedemptionCodeRecord;
+    message?: string;
+  }>('/api/codes/validate', {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  });
+}
+
+export async function apiCreateOrder(params: {
+  plan: Exclude<PlanTier, 'free'>;
+  currency: Currency;
+  paymentMethod: PaymentMethod;
+  discountCode?: string;
+  note?: string;
+}): Promise<{ order: OrderRecord; user?: UserProfile }> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoCreateOrder(params);
+  }
+  return requestJson<{ order: OrderRecord; user?: UserProfile }>(
+    '/api/orders/create',
+    {
+      method: 'POST',
+      body: JSON.stringify(params),
+    },
+  );
+}
+
+export async function apiAdminGetOverview(): Promise<AdminOverview> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoAdminGetOverview();
+  }
+  return requestJson<AdminOverview>('/api/admin/overview', {
+    method: 'GET',
+  });
+}
+
+export async function apiAdminGetUsers(
+  query?: string,
+): Promise<{ users: UserProfile[] }> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoAdminGetUsers(query);
+  }
+  const search = query?.trim()
+    ? `?query=${encodeURIComponent(query.trim())}`
+    : '';
+  return requestJson<{ users: UserProfile[] }>(`/api/admin/users${search}`, {
+    method: 'GET',
+  });
+}
+
+export async function apiAdminUpdateUser(
+  userId: string,
+  patch: { role?: UserRole; plan?: PlanTier; planExpiresAt?: string | null },
+): Promise<{ user: UserProfile }> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoAdminUpdateUser(userId, patch);
+  }
+  return requestJson<{ user: UserProfile }>('/api/admin/users', {
+    method: 'PATCH',
+    body: JSON.stringify({ userId, ...patch }),
+  });
+}
+
+export async function apiAdminGetCodes(): Promise<{
+  codes: RedemptionCodeRecord[];
+}> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoAdminGetCodes();
+  }
+  return requestJson<{ codes: RedemptionCodeRecord[] }>('/api/admin/codes', {
+    method: 'GET',
+  });
+}
+
+export async function apiAdminCreateCodes(params: {
+  prefix: string;
+  count: number;
+  codeType: 'activate' | 'discount';
+  plan: PlanTier;
+  durationDays: number | null;
+  discountRmb: number;
+  maxUses: number;
+  channelTag: string;
+}): Promise<{ codes: RedemptionCodeRecord[] }> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoAdminCreateCodes(params);
+  }
+  return requestJson<{ codes: RedemptionCodeRecord[] }>('/api/admin/codes', {
+    method: 'POST',
+    body: JSON.stringify(params),
+  });
+}
+
+export async function apiAdminToggleCode(
+  codeId: string,
+  isActive: boolean,
+): Promise<{ code: RedemptionCodeRecord }> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoAdminToggleCode(codeId, isActive);
+  }
+  return requestJson<{ code: RedemptionCodeRecord }>('/api/admin/codes', {
+    method: 'PATCH',
+    body: JSON.stringify({ codeId, isActive }),
+  });
+}
+
+export async function apiAdminGetOrders(
+  status?: OrderStatus | 'all',
+): Promise<{ orders: OrderRecord[] }> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoAdminGetOrders(status);
+  }
+  const search =
+    status && status !== 'all' ? `?status=${encodeURIComponent(status)}` : '';
+  return requestJson<{ orders: OrderRecord[] }>(`/api/admin/orders${search}`, {
+    method: 'GET',
+  });
+}
+
+export async function apiAdminResolveOrder(
+  orderId: string,
+  action: 'approve' | 'reject',
+): Promise<{ order: OrderRecord }> {
+  const mode = await detectStorageMode();
+  if (mode === 'demo') {
+    return demoAdminResolveOrder(orderId, action);
+  }
+  return requestJson<{ order: OrderRecord }>('/api/admin/orders', {
+    method: 'PATCH',
+    body: JSON.stringify({ orderId, action }),
+  });
+}

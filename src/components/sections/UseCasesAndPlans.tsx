@@ -1,17 +1,23 @@
+import { useEffect, useState } from 'react';
 import {
   Activity,
   ArrowRight,
   Building2,
   Check,
+  Crown,
   GraduationCap,
   Palette,
   Sparkles,
+  Tag,
 } from 'lucide-react';
 import type { Lang, TissueId } from '../../types/anatomy';
+import { PLAN_PRICING, type Currency, type PlanTier } from '../../types/auth';
 
 interface UseCasesAndPlansProps {
   lang: Lang;
   onOpenStudio: (id?: TissueId) => void;
+  isPro?: boolean;
+  onOpenUpgrade?: (plan?: Exclude<PlanTier, 'free'>) => void;
 }
 
 const AUDIENCES: Array<{
@@ -73,7 +79,29 @@ const AUDIENCES: Array<{
 export function UseCasesAndPlans({
   lang,
   onOpenStudio,
+  isPro = false,
+  onOpenUpgrade,
 }: UseCasesAndPlansProps) {
+  const [currency, setCurrency] = useState<Currency>(lang === 'zh' ? 'CNY' : 'USD');
+
+  useEffect(() => {
+    setCurrency(lang === 'zh' ? 'CNY' : 'USD');
+  }, [lang]);
+
+  const proPrice =
+    currency === 'CNY' ? `¥${PLAN_PRICING.pro.rmb}` : `$${PLAN_PRICING.pro.usd}`;
+  const proOriginal =
+    currency === 'CNY'
+      ? `¥${PLAN_PRICING.pro.rmbOriginal}`
+      : `$${PLAN_PRICING.pro.usdOriginal} AnatoBase`;
+
+  const creatorPrice =
+    currency === 'CNY' ? `¥${PLAN_PRICING.creator.rmb}` : `$${PLAN_PRICING.creator.usd}`;
+  const creatorOriginal =
+    currency === 'CNY'
+      ? `¥${PLAN_PRICING.creator.rmbOriginal}`
+      : `$${PLAN_PRICING.creator.usdOriginal}`;
+
   return (
     <section id="use-cases" className="border-b border-[#E7E1DD] bg-white">
       {/* Audience Use Cases */}
@@ -133,63 +161,89 @@ export function UseCasesAndPlans({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BB4D4D]">
-              {lang === 'zh' ? '开放获取与专业方案' : 'OPEN ACCESS & STUDIO PLANS'}
+              {lang === 'zh' ? '开放体验与专业买断方案' : 'FREEMIUM ACCESS & LIFETIME PLANS'}
             </span>
             <h2 className="mt-2.5 text-3xl font-extrabold tracking-tight text-[#211D1B] sm:text-4xl">
               {lang === 'zh'
-                ? '核心互动图谱永久免费，无登录门槛'
-                : 'Zero-paywall interactive web atlas, transparent studio plans'}
+                ? '3 组核心肌肉免费体验，一次买断永久解锁全库'
+                : 'Start free with 3 core muscles, unlock the full atlas for life'}
             </h2>
             <p className="mt-3 text-sm text-[#5E5853] sm:text-base">
               {lang === 'zh'
-                ? '所有 10 组实时生物力学模型与 15 章图谱均可直接在浏览器中免费交互体验。'
-                : 'All 10 live biomechanical rigs and 15 curriculum chapters are open directly in your browser—no account required.'}
+                ? '无月费订阅绑架，支持兑换码试用、校园立减与高校 5 人团购方案。'
+                : 'No recurring subscription lock-in. Redeem trial codes, campus discounts, or group licenses.'}
             </p>
+
+            {/* RMB ¥ / USD $ Currency Switcher */}
+            <div className="mt-6 inline-flex items-center rounded-full border border-[#E7E1DD] bg-white p-1 shadow-sm">
+              <button
+                type="button"
+                onClick={() => setCurrency('CNY')}
+                className={`rounded-full px-3.5 py-1 font-mono text-xs font-semibold transition-colors ${
+                  currency === 'CNY'
+                    ? 'bg-[#211D1B] text-white'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                RMB ¥
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrency('USD')}
+                className={`rounded-full px-3.5 py-1 font-mono text-xs font-semibold transition-colors ${
+                  currency === 'USD'
+                    ? 'bg-[#211D1B] text-white'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                USD $
+              </button>
+            </div>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {/* Plan 1: Open Web Atlas — Free */}
-            <div className="relative flex flex-col justify-between rounded-2xl border-2 border-[#BB4D4D] bg-white p-6 shadow-[0_16px_38px_rgba(187,77,77,0.1)]">
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {/* Plan 1: Free 免费体验版 */}
+            <div className="flex flex-col justify-between rounded-2xl border border-[#E7E1DD] bg-white p-6">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F9ECEC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#BB4D4D]">
-                    <Sparkles className="h-3 w-3" />
-                    {lang === 'zh' ? '零门槛开放' : 'ZERO PAYWALL'}
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8F7F6] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5853]">
+                    <Sparkles className="h-3 w-3 text-[#BB4D4D]" />
+                    {lang === 'zh' ? '免登录体验' : 'ZERO LOGIN'}
                   </span>
                   <span className="font-mono text-xs font-semibold text-[#2E8B57]">
-                    {lang === 'zh' ? '立即可用' : 'ACTIVE NOW'}
+                    {lang === 'zh' ? '立即可用' : 'OPEN ACCESS'}
                   </span>
                 </div>
 
                 <h3 className="mt-4 text-xl font-extrabold text-[#211D1B]">
-                  {lang === 'zh' ? 'Open Web Atlas 开放版' : 'Open Web Atlas'}
+                  {lang === 'zh' ? 'Free 免费体验版' : 'Free Starter'}
                 </h3>
-                <div className="mt-2 flex items-baseline gap-1.5">
+                <div className="mt-2 flex items-baseline gap-2">
                   <span className="font-mono text-3xl font-extrabold text-[#211D1B]">
-                    {lang === 'zh' ? '¥0 / 免费' : 'Free'}
+                    {currency === 'CNY' ? '¥0' : '$0'}
                   </span>
                   <span className="text-xs text-[#8E8781]">
-                    {lang === 'zh' ? '无需注册即可使用' : 'forever on the web'}
+                    {lang === 'zh' ? '永久免费 · 无需注册' : 'forever · no login needed'}
                   </span>
                 </div>
 
                 <ul className="mt-5 space-y-2.5 text-xs text-[#5E5853] sm:text-[13px]">
                   {[
                     lang === 'zh'
-                      ? '全部 10 组实时可拖拽生物力学模型'
-                      : 'All 10 live scrubbable tissue rigs',
+                      ? '3 组核心肌肉实时动画免登录体验（肱二头肌 / 胸大肌 / 旋前圆肌）'
+                      : '3 core muscle rigs live in browser (Biceps, Pectoralis, Pronator)',
                     lang === 'zh'
-                      ? '6 大解剖图层自由开关与向心/离心/等长切换'
-                      : 'All 6 dissection layers & contraction modes',
+                      ? '基础起止点与力矢量图层实时交互'
+                      : 'Origin/Insertion anchors & Force Vector layers',
                     lang === 'zh'
-                      ? '完整中英双语解剖学参数与三重视角笔记'
-                      : 'Full EN/中文 notes for artists, rehab & med',
+                      ? '60 帧逐帧拖拽与向心收缩生物力学指标'
+                      : '60-frame scrubbing & concentric telemetry',
                     lang === 'zh'
-                      ? '实时导出当前视角 SVG 矢量图版'
-                      : 'Instant single-frame SVG plate export',
+                      ? '全站 10 组标本双语解剖学参数完整查阅'
+                      : 'Full EN/中文 monograph notes across all 10 specimens',
                   ].map((feat) => (
                     <li key={feat} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#BB4D4D]" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2E8B57]" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -202,105 +256,137 @@ export function UseCasesAndPlans({
                   e.preventDefault();
                   onOpenStudio();
                 }}
-                className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+                className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-5 py-3 text-sm font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-white"
               >
-                <span>
-                  {lang === 'zh'
-                    ? '立即免费进入工作室'
-                    : 'Open Web Atlas — Free'}
-                </span>
-                <ArrowRight className="h-4 w-4" />
+                <span>{lang === 'zh' ? '免费开始体验 →' : 'Start Free in Studio →'}</span>
               </a>
             </div>
 
-            {/* Plan 2: Pro Export Studio */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#E7E1DD] bg-white p-6">
+            {/* Plan 2: Pro 永久买断版 (Highlighted Recommended) */}
+            <div className="relative flex flex-col justify-between rounded-2xl border-2 border-[#BB4D4D] bg-white p-6 shadow-[0_16px_38px_rgba(187,77,77,0.12)]">
               <div>
-                <span className="inline-flex rounded-full bg-[#F8F7F6] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5853]">
-                  {lang === 'zh' ? '创作者与临床讲师' : 'CREATORS & EDUCATORS'}
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F9ECEC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#BB4D4D]">
+                    <Crown className="h-3 w-3" />
+                    {lang === 'zh' ? '推荐 · 永久买断' : 'RECOMMENDED · LIFETIME'}
+                  </span>
+                  {isPro && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF7F2] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#2E8B57]">
+                      <Check className="h-3 w-3" />
+                      {lang === 'zh' ? '已开通 Pro' : 'PRO ACTIVE'}
+                    </span>
+                  )}
+                </div>
+
                 <h3 className="mt-4 text-xl font-extrabold text-[#211D1B]">
-                  {lang === 'zh'
-                    ? 'Pro Export Studio 专业版'
-                    : 'Pro Export Studio'}
+                  {lang === 'zh' ? 'Pro 永久买断版' : 'Pro Lifetime'}
                 </h3>
-                <div className="mt-2 flex items-baseline gap-1.5">
+                <div className="mt-2 flex flex-wrap items-baseline gap-2">
                   <span className="font-mono text-3xl font-extrabold text-[#211D1B]">
-                    $19
+                    {proPrice}
+                  </span>
+                  <span className="font-mono text-sm text-[#8E8781] line-through">
+                    {proOriginal}
                   </span>
                   <span className="text-xs text-[#8E8781]">
-                    {lang === 'zh' ? '/ 月 · 或 $149 买断' : '/mo or Lifetime $149'}
+                    {lang === 'zh' ? '一次买断 · 永久有效' : 'one-time payment'}
+                  </span>
+                </div>
+
+                <div className="mt-3 inline-flex w-full items-center gap-1.5 rounded-xl border border-[#BB4D4D]/25 bg-[#F9ECEC]/80 px-3 py-2 text-[11px] font-semibold text-[#BB4D4D]">
+                  <Tag className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {lang === 'zh'
+                      ? '输入校园码 BSU2026 立减 ¥30 → 到手 ¥69'
+                      : 'Campus code BSU2026: ¥30 off → ¥69 (~$29)'}
                   </span>
                 </div>
 
                 <ul className="mt-5 space-y-2.5 text-xs text-[#5E5853] sm:text-[13px]">
                   {[
                     lang === 'zh'
-                      ? '包含 Open Web Atlas 全部交互功能'
-                      : 'Everything in Open Web Atlas',
+                      ? '全部 10+ 组组织动画（肩、髋膝、脊柱、跟腱、膈肌、心肌、肌节）'
+                      : 'All 10+ live biomechanical tissue rigs unlocked',
                     lang === 'zh'
-                      ? '多帧动画序列导出（SVG / Lottie / 透明 PNG）'
-                      : 'Multi-frame sequence export (SVG / PNG / Lottie)',
+                      ? '6 大解剖图层全开（运动残影、简明几何体、深层结构）'
+                      : 'All 6 dissection layers (Onion-Skin, Simplified Form, Deep Layer)',
                     lang === 'zh'
-                      ? '自定义临床患者宣教标注与配色预设'
-                      : 'Custom clinical annotations & brand presets',
+                      ? '向心 / 离心 / 等长三种收缩模式随时对比'
+                      : 'Concentric, Eccentric & Isometric contraction modes',
                     lang === 'zh'
-                      ? '离线桌面打包与高分辨率讲义排版'
-                      : 'Offline lecture bundle & high-DPI handouts',
+                      ? '无水印高清 PNG & 纯净 SVG 矢量图导出'
+                      : 'Watermark-free HD PNG & clean SVG plate export',
                   ].map((feat) => (
                     <li key={feat} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2E8B57]" />
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#BB4D4D]" />
                       <span>{feat}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onOpenStudio()}
-                className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-5 py-3 text-sm font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-white"
-              >
-                <span>
-                  {lang === 'zh'
-                    ? '先在工作室体验导出'
-                    : 'Preview Export in Studio'}
-                </span>
-              </button>
+              {isPro ? (
+                <div className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#2E8B57]/30 bg-[#EEF7F2] px-5 py-3 text-sm font-semibold text-[#2E8B57]">
+                  <Check className="h-4 w-4" />
+                  <span>{lang === 'zh' ? '已开通 Pro' : 'Pro Active'}</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenUpgrade?.('pro')}
+                  className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+                >
+                  <span>{lang === 'zh' ? '立即开通 Pro →' : 'Unlock Pro Lifetime →'}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              )}
             </div>
 
-            {/* Plan 3: University & Clinic License */}
+            {/* Plan 3: Creator 创作者 / 高校团购 */}
             <div className="flex flex-col justify-between rounded-2xl border border-[#E7E1DD] bg-white p-6">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF2F3] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2E66B8]">
-                  <Building2 className="h-3 w-3" />
-                  {lang === 'zh' ? '高校与医疗机构' : 'INSTITUTIONAL'}
-                </span>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF2F3] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2E66B8]">
+                    <Building2 className="h-3 w-3" />
+                    {lang === 'zh' ? '创作者与高校团购' : 'CREATOR & CAMPUS PACK'}
+                  </span>
+                </div>
+
                 <h3 className="mt-4 text-xl font-extrabold text-[#211D1B]">
-                  {lang === 'zh'
-                    ? 'University & Clinic 机构授权'
-                    : 'University & Clinic License'}
+                  {lang === 'zh' ? 'Creator 创作者 / 高校团购' : 'Creator & Campus Pack'}
                 </h3>
-                <div className="mt-2 flex items-baseline gap-1.5">
-                  <span className="font-mono text-2xl font-extrabold text-[#211D1B]">
-                    {lang === 'zh' ? '按院系定制' : 'Custom Seat Pack'}
+                <div className="mt-2 flex flex-wrap items-baseline gap-2">
+                  <span className="font-mono text-3xl font-extrabold text-[#211D1B]">
+                    {creatorPrice}
+                  </span>
+                  <span className="font-mono text-sm text-[#8E8781] line-through">
+                    {creatorOriginal}
+                  </span>
+                </div>
+
+                <div className="mt-3 inline-flex w-full items-center gap-1.5 rounded-xl border border-[#2E66B8]/25 bg-[#EFF2F3] px-3 py-2 text-[11px] font-semibold text-[#2E66B8]">
+                  <GraduationCap className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {lang === 'zh'
+                      ? '5人高校团购 ¥49/人 · 支持教研室拼团'
+                      : '5-Seat Campus Group Pack: ¥49/person'}
                   </span>
                 </div>
 
                 <ul className="mt-5 space-y-2.5 text-xs text-[#5E5853] sm:text-[13px]">
                   {[
                     lang === 'zh'
-                      ? '全院系 / 物理治疗中心多席位统一部署'
-                      : 'Campus-wide & clinic multi-seat deployment',
+                      ? '包含 Pro 永久买断版全部 10+ 组动效与图层'
+                      : 'Everything in Pro Lifetime included',
                     lang === 'zh'
-                      ? '支持 Canvas / Moodle 课程页面内嵌'
-                      : 'Direct LMS / Canvas / Moodle iframe embeds',
+                      ? '课堂投屏教学、网课与短视频商用授权'
+                      : 'Classroom projection & commercial video/course license',
                     lang === 'zh'
-                      ? '定制化肌骨病例与考核测验包'
-                      : 'Custom pathology modules & lab assessments',
+                      ? '新肌群与关节病例动效优先点单制作'
+                      : 'Priority custom muscle & joint pathology rig requests',
                     lang === 'zh'
-                      ? '纯静态内网部署包（零外部追踪）'
-                      : 'Self-hosted static intranet bundle',
+                      ? '支持 5 人高校团购席位开通与批量兑换码'
+                      : '5-seat campus group activation & batch code support',
                   ].map((feat) => (
                     <li key={feat} className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2E66B8]" />
@@ -310,14 +396,17 @@ export function UseCasesAndPlans({
                 </ul>
               </div>
 
-              <a
-                href="#chapters"
-                className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#E7E1DD] bg-white px-5 py-3 text-sm font-semibold text-[#211D1B] transition-colors hover:border-[#2E66B8] hover:text-[#2E66B8]"
+              <button
+                type="button"
+                onClick={() => onOpenUpgrade?.('creator')}
+                className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#211D1B] bg-[#211D1B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#37312E]"
               >
                 <span>
-                  {lang === 'zh' ? '浏览 15 章教学大纲' : 'Browse 15-Chapter Syllabus'}
+                  {lang === 'zh'
+                    ? '开通创作者版 / 校园团购 →'
+                    : 'Get Creator / Campus Pack →'}
                 </span>
-              </a>
+              </button>
             </div>
           </div>
         </div>

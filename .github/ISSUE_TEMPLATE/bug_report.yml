@@ -1,0 +1,28 @@
+name: Bug Report
+description: Report a rendering, kinematic, billing, or API issue in KineAtlas
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for helping refine KineAtlas. Please share the details below so we can reproduce the issue quickly.
+  - type: input
+    id: tissue
+    attributes:
+      label: Affected Tissue / Section
+      description: e.g., Biceps Brachii, Sarcomere, Tissue Studio, AuthModal, Admin Dashboard
+      placeholder: e.g., Sarcomere Cross-Bridge Engine
+  - type: dropdown
+    id: viewport
+    attributes:
+      label: Environment
+      options:
+        - Desktop (Chrome / Edge / Safari)
+        - Mobile (WeChat In-App Browser / iOS Safari / Android)
+        - Vercel API (/api/*)
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce & Expected Behavior
+    validations:
+      required: true

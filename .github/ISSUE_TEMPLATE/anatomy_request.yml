@@ -1,0 +1,31 @@
+name: Anatomy & Biomechanics Rig Request
+description: Propose a new muscle, joint, tendon, or organ animation for KineAtlas
+title: "[Anatomy Rig]: "
+labels: ["anatomy-request", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Help prioritize the next anatomical plates (especially for Beijing Sport University / 运动人体科学, figure drawing, and clinical rehab cohorts).
+  - type: input
+    id: structure
+    attributes:
+      label: Anatomical Structure (English / 中文 / Latin)
+      placeholder: e.g., Rotator Cuff (Supraspinatus) / 肩袖冈上肌 / Musculus supraspinatus
+    validations:
+      required: true
+  - type: textarea
+    id: mechanics
+    attributes:
+      label: Key Movement, Origin & Insertion Focus
+      description: Which movement phase, bony landmark, or mechanical analogy would help learners most?
+      placeholder: e.g., 0°–30° glenohumeral abduction initiation beneath the acromial arch, subacromial impingement clearance.
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Primary Use Case
+      options:
+        - Sports Science & Rehabilitation (运动人体科学 / 体能康复)
+        - Figure & Artistic Anatomy (艺用人体结构)
+        - Medical & Kinesiology Study (医学 / 解剖考试)

@@ -9,6 +9,7 @@ import {
   Lock,
 } from 'lucide-react';
 import type { ContractionMode, Lang, LayerState } from '../../types/anatomy';
+import { PRO_ONLY_LAYERS } from '../../types/auth';
 
 export interface StudioControlsProps {
   isPlaying: boolean;
@@ -27,6 +28,8 @@ export interface StudioControlsProps {
   onExportSvg: () => void;
   onExportPng: () => void;
   lang: Lang;
+  isPro?: boolean;
+  onRequireUpgrade?: (reason: string) => void;
 }
 
 const SPEED_OPTIONS = [0.25, 0.5, 1, 2] as const;
@@ -104,6 +107,8 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
   onExportSvg,
   onExportPng,
   lang,
+  isPro = true,
+  onRequireUpgrade,
 }) => {
   const normalizedPhase = ((phase % 1) + 1) % 1;
   const frameIndex = Math.min(59, Math.max(0, Math.floor(normalizedPhase * 60)));
@@ -218,22 +223,39 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
 
           <div className="flex items-center rounded-lg border border-[#E7E1DD] bg-white p-0.5">
             {MODE_OPTIONS.map((item) => {
-              const active = supportsContractionModes && mode === item.id;
+              const isModeLocked =
+                !isPro &&
+                supportsContractionModes &&
+                (item.id === 'eccentric' || item.id === 'isometric');
+              const active = supportsContractionModes && !isModeLocked && mode === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   disabled={!supportsContractionModes}
-                  onClick={() => onModeChange(item.id)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  onClick={() => {
+                    if (isModeLocked) {
+                      onRequireUpgrade?.(
+                        lang === 'zh'
+                          ? `${item.zh}模式为 Pro 专属功能`
+                          : `${item.en} contraction mode is a Pro feature`,
+                      );
+                      return;
+                    }
+                    onModeChange(item.id);
+                  }}
+                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                     !supportsContractionModes
                       ? 'cursor-not-allowed text-[#8E8781]/60'
-                      : active
-                        ? 'bg-[#BB4D4D] text-white shadow-sm'
-                        : 'text-[#5E5853] hover:bg-[#F7F2EF] hover:text-[#211D1B]'
+                      : isModeLocked
+                        ? 'text-[#8E8781] hover:bg-[#F7F2EF] hover:text-[#211D1B]'
+                        : active
+                          ? 'bg-[#BB4D4D] text-white shadow-sm'
+                          : 'text-[#5E5853] hover:bg-[#F7F2EF] hover:text-[#211D1B]'
                   }`}
                 >
-                  {lang === 'zh' ? item.zh : item.en}
+                  {isModeLocked && <Lock className="h-3 w-3 text-[#8E8781]" />}
+                  <span>{lang === 'zh' ? item.zh : item.en}</span>
                 </button>
               );
             })}
@@ -250,7 +272,23 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
         </div>
 
         {/* Export actions */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {!isPro && (
+            <button
+              type="button"
+              onClick={() =>
+                onRequireUpgrade?.(
+                  lang === 'zh'
+                    ? '升级 Pro 解锁无水印高清 PNG / SVG 导出'
+                    : 'Upgrade to Pro for watermark-free PNG / SVG export',
+                )
+              }
+              className="inline-flex items-center gap-1 rounded-md border border-[#BB4D4D]/25 bg-[#F9ECEC] px-2 py-1 text-[10px] font-semibold text-[#BB4D4D] transition-colors hover:bg-[#F5DFDF]"
+            >
+              <Lock className="h-2.5 w-2.5" />
+              <span>{lang === 'zh' ? 'Pro 无水印' : 'Pro Clean'}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onExportPng}
@@ -277,17 +315,30 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
             {lang === 'zh' ? '图层' : 'Layers'}
           </span>
           {LAYER_CHIPS.map((chip) => {
-            const active = layers[chip.key];
+            const isLayerLocked = !isPro && PRO_ONLY_LAYERS.includes(chip.key);
+            const active = !isLayerLocked && layers[chip.key];
             return (
               <button
                 key={chip.key}
                 type="button"
                 aria-pressed={active}
-                onClick={() => onToggleLayer(chip.key)}
+                onClick={() => {
+                  if (isLayerLocked) {
+                    onRequireUpgrade?.(
+                      lang === 'zh'
+                        ? `「${chip.zh}」解剖图层为 Pro 专属功能`
+                        : `${chip.en} dissection layer is a Pro feature`,
+                    );
+                    return;
+                  }
+                  onToggleLayer(chip.key);
+                }}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
-                  active
-                    ? 'border-[#211D1B]/25 bg-white text-[#211D1B] shadow-sm'
-                    : 'border-[#E7E1DD] bg-transparent text-[#8E8781] hover:bg-white/60 hover:text-[#5E5853]'
+                  isLayerLocked
+                    ? 'border-[#E7E1DD] bg-[#F8F7F6] text-[#8E8781] hover:border-[#BB4D4D]/35 hover:text-[#211D1B]'
+                    : active
+                      ? 'border-[#211D1B]/25 bg-white text-[#211D1B] shadow-sm'
+                      : 'border-[#E7E1DD] bg-transparent text-[#8E8781] hover:bg-white/60 hover:text-[#5E5853]'
                 }`}
               >
                 <span className="inline-flex items-center -space-x-1">
@@ -303,6 +354,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
                   ))}
                 </span>
                 <span>{lang === 'zh' ? chip.zh : chip.en}</span>
+                {isLayerLocked && <Lock className="h-3 w-3 text-[#8E8781]" />}
               </button>
             );
           })}

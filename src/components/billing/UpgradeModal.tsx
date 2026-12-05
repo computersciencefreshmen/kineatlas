@@ -1,0 +1,1023 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Award,
+  Check,
+  Copy,
+  Crown,
+  Gift,
+  KeyRound,
+  LogIn,
+  QrCode,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  Users,
+  X,
+} from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
+import { apiCreateOrder, apiValidateDiscountCode } from '../../services/authApi';
+import type { Lang } from '../../types/anatomy';
+import {
+  PLAN_PRICING,
+  type Currency,
+  type OrderRecord,
+  type PlanTier,
+  type RedemptionCodeRecord,
+} from '../../types/auth';
+
+interface UpgradeModalProps {
+  lang: Lang;
+}
+
+type ActionTab = 'wechat' | 'redeem' | 'group';
+type PaidPlan = Exclude<PlanTier, 'free'>;
+
+export function UpgradeModal({ lang }: UpgradeModalProps) {
+  const {
+    user,
+    isPro,
+    isCreator,
+    upgradeModalOpen,
+    upgradeInitialPlan,
+    upgradeReason,
+    closeUpgradeModal,
+    openAuthModal,
+    redeemCode,
+    refreshUser,
+  } = useAuth();
+
+  const [currency, setCurrency] = useState<Currency>(lang === 'zh' ? 'CNY' : 'USD');
+  const [selectedPlan, setSelectedPlan] = useState<PaidPlan>('pro');
+  const [activeTab, setActiveTab] = useState<ActionTab>('wechat');
+
+  // Discount code state
+  const [discountInput, setDiscountInput] = useState('');
+  const [appliedDiscount, setAppliedDiscount] =
+    useState<RedemptionCodeRecord | null>(null);
+  const [discountFeedback, setDiscountFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [validatingDiscount, setValidatingDiscount] = useState(false);
+
+  // WeChat manual checkout state
+  const [payerNote, setPayerNote] = useState('');
+  const [submittingOrder, setSubmittingOrder] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [createdOrder, setCreatedOrder] = useState<OrderRecord | null>(null);
+
+  // Redeem code state
+  const [redeemInput, setRedeemInput] = useState('');
+  const [redeeming, setRedeeming] = useState(false);
+  const [redeemError, setRedeemError] = useState<string | null>(null);
+  const [redeemSuccess, setRedeemSuccess] = useState<{
+    plan: PlanTier;
+    durationDays: number | null;
+    code: string;
+  } | null>(null);
+
+  // Group buy copy state
+  const [copiedGroupMsg, setCopiedGroupMsg] = useState(false);
+
+  useEffect(() => {
+    if (upgradeModalOpen) {
+      setSelectedPlan(upgradeInitialPlan);
+      setCurrency(lang === 'zh' ? 'CNY' : 'USD');
+      setOrderError(null);
+      setRedeemError(null);
+      setRedeemSuccess(null);
+    }
+  }, [upgradeModalOpen, upgradeInitialPlan, lang]);
+
+  useEffect(() => {
+    if (!upgradeModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeUpgradeModal();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [upgradeModalOpen, closeUpgradeModal]);
+
+  const pricingSummary = useMemo(() => {
+    const discountRmb = appliedDiscount?.discountRmb ?? 0;
+    const computePlan = (plan: PaidPlan) => {
+      const base = PLAN_PRICING[plan];
+      const finalRmb = Math.max(0, base.rmb - discountRmb);
+      const usdDiscount =
+        discountRmb > 0 ? Math.max(1, Math.round(discountRmb / 7.2)) : 0;
+      const finalUsd = Math.max(0, base.usd - usdDiscount);
+      return {
+        ...base,
+        finalRmb,
+        finalUsd,
+        hasDiscount: discountRmb > 0,
+      };
+    };
+
+    return {
+      pro: computePlan('pro'),
+      creator: computePlan('creator'),
+    };
+  }, [appliedDiscount]);
+
+  if (!upgradeModalOpen) {
+    return null;
+  }
+
+  const activePricing = pricingSummary[selectedPlan];
+  const displayPrice =
+    currency === 'CNY'
+      ? `¥${activePricing.finalRmb}`
+      : `$${activePricing.finalUsd}`;
+  const displayOriginal =
+    currency === 'CNY'
+      ? `¥${activePricing.rmbOriginal}`
+      : `$${activePricing.usdOriginal}`;
+
+  const groupInquiryMessage = `你好！我想申请 KineAtlas 动解图谱「高校/北体大 5 人团购」（¥49/人，共 ¥245）。
+我们的需求：5 位同学已注册 KineAtlas 账号，计划用于《运动解剖学》/ 运动康复学习与图谱导出。
+注册邮箱列表：
+1. 
+2. 
+3. 
+4. 
+5. 
+请帮忙安排批量开通永久 Pro 权限，谢谢！`;
+
+  const handleApplyDiscount = async (overrideCode?: string) => {
+    const targetCode = (overrideCode ?? discountInput).trim().toUpperCase();
+    if (!targetCode) {
+      setDiscountFeedback({
+        type: 'error',
+        text:
+          lang === 'zh'
+            ? '请输入优惠码（如 BSU2026）'
+            : 'Please enter a promo code (e.g. BSU2026)',
+      });
+      return;
+    }
+
+    setValidatingDiscount(true);
+    setDiscountFeedback(null);
+    try {
+      const res = await apiValidateDiscountCode(targetCode);
+      if (res.valid && res.code) {
+        setAppliedDiscount(res.code);
+        setDiscountInput(res.code.code);
+        setDiscountFeedback({
+          type: 'success',
+          text:
+            res.message ||
+            (lang === 'zh'
+              ? `已抵扣 ¥${res.code.discountRmb}`
+              : `Saved ¥${res.code.discountRmb}`),
+        });
+      } else {
+        setAppliedDiscount(null);
+        setDiscountFeedback({
+          type: 'error',
+          text:
+            res.message ||
+            (lang === 'zh' ? '优惠码无效或已过期' : 'Invalid or expired code'),
+        });
+      }
+    } catch (err) {
+      setAppliedDiscount(null);
+      setDiscountFeedback({
+        type: 'error',
+        text:
+          err instanceof Error
+            ? err.message
+            : lang === 'zh'
+              ? '校验失败，请重试'
+              : 'Validation failed',
+      });
+    } finally {
+      setValidatingDiscount(false);
+    }
+  };
+
+  const handleClearDiscount = () => {
+    setAppliedDiscount(null);
+    setDiscountInput('');
+    setDiscountFeedback(null);
+  };
+
+  const handleSubmitWechatOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      openAuthModal('register');
+      return;
+    }
+
+    setSubmittingOrder(true);
+    setOrderError(null);
+    try {
+      const res = await apiCreateOrder({
+        plan: selectedPlan,
+        currency,
+        paymentMethod: 'wechat_manual',
+        discountCode: appliedDiscount?.code,
+        note: payerNote.trim() || undefined,
+      });
+      setCreatedOrder(res.order);
+      setPayerNote('');
+      if (res.user) {
+        await refreshUser();
+      }
+    } catch (err) {
+      setOrderError(
+        err instanceof Error
+          ? err.message
+          : lang === 'zh'
+            ? '提交订单失败，请重试'
+            : 'Failed to create order',
+      );
+    } finally {
+      setSubmittingOrder(false);
+    }
+  };
+
+  const handleRedeemSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      openAuthModal('register');
+      return;
+    }
+
+    const code = redeemInput.trim().toUpperCase();
+    if (!code) {
+      setRedeemError(
+        lang === 'zh' ? '请输入兑换码或 7 天体验码' : 'Please enter a code',
+      );
+      return;
+    }
+
+    setRedeeming(true);
+    setRedeemError(null);
+    setRedeemSuccess(null);
+    try {
+      const res = await redeemCode(code);
+      setRedeemSuccess({
+        plan: res.code.plan,
+        durationDays: res.code.durationDays,
+        code: res.code.code,
+      });
+      setRedeemInput('');
+    } catch (err) {
+      setRedeemError(
+        err instanceof Error
+          ? err.message
+          : lang === 'zh'
+            ? '兑换失败，请检查兑换码'
+            : 'Failed to redeem code',
+      );
+    } finally {
+      setRedeeming(false);
+    }
+  };
+
+  const handleCopyGroupMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(groupInquiryMessage);
+      setCopiedGroupMsg(true);
+      window.setTimeout(() => setCopiedGroupMsg(false), 2000);
+    } catch {
+      // Fallback ignored if clipboard blocked
+    }
+  };
+
+  const proFeatures =
+    lang === 'zh'
+      ? [
+          '解锁全部 10+ 实时肌骨/内脏/肌小节动态模型',
+          '完整 6 大解剖图层开关（含轨迹残影 / 简化体块 / 深层切面）',
+          '向心 / 离心 / 等长收缩模式自由切换',
+          '无水印 2× 高清 PNG 与矢量 SVG 图版导出',
+          '艺用造型 / 运动康复 / 医学教学三重视角笔记',
+        ]
+      : [
+          'Unlock all 10+ live musculoskeletal & visceral tissue rigs',
+          'All 6 dissection layers (onion-skin, simplified form, deep cutaway)',
+          'Concentric, eccentric & isometric contraction modes',
+          'Watermark-free 2× PNG & vector SVG plate export',
+          '3-discipline study notes (Artist, Rehab, Medical)',
+        ];
+
+  const creatorFeatures =
+    lang === 'zh'
+      ? [
+          '包含 Pro 永久买断版全部功能与后续模型更新',
+          '课堂教学 PPT、课程视频与自媒体内容商用授权',
+          '优先响应新肌肉与新解剖系统模型定制需求',
+        ]
+      : [
+          'Everything in Pro lifetime + future rig updates',
+          'Commercial license for classroom decks, courses & videos',
+          'Priority queue for new anatomical rig requests',
+        ];
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#1F1B18]/65 p-3 backdrop-blur-sm sm:p-6"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeUpgradeModal();
+      }}
+      role="dialog"
+      aria-modal="true"
+      aria-label={lang === 'zh' ? '升级 KineAtlas 专业版' : 'Upgrade KineAtlas'}
+    >
+      <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E7E1DD] bg-[#F8F7F6] shadow-2xl">
+        {/* Top Editorial Header */}
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E7E1DD] bg-white px-5 py-4 sm:px-7">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F9ECEC] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#BB4D4D]">
+                <Sparkles className="h-3 w-3" />
+                {lang === 'zh' ? 'KINEATLAS 专业授权' : 'KINEATLAS STUDIO ACCESS'}
+              </span>
+              {user && (isPro || isCreator) && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2E8B57]">
+                  <ShieldCheck className="h-3 w-3" />
+                  {isCreator
+                    ? lang === 'zh'
+                      ? '当前：Creator 创作者版'
+                      : 'Active: Creator'
+                    : lang === 'zh'
+                      ? '当前：Pro 权限生效中'
+                      : 'Active: Pro'}
+                </span>
+              )}
+            </div>
+            <h2 className="mt-1.5 text-lg font-extrabold tracking-tight text-[#211D1B] sm:text-xl">
+              {lang === 'zh'
+                ? '一次性买断完整动态解剖工作室'
+                : 'Unlock the Full Living Biomechanics Studio'}
+            </h2>
+            {upgradeReason && (
+              <p className="mt-1 rounded-lg border border-[#BB4D4D]/25 bg-[#F9ECEC]/70 px-3 py-1.5 text-xs font-medium text-[#A33D3D]">
+                {upgradeReason}
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {/* Currency Switcher */}
+            <div
+              className="inline-flex rounded-full border border-[#E7E1DD] bg-[#F8F7F6] p-0.5"
+              role="group"
+              aria-label="Currency switcher"
+            >
+              <button
+                type="button"
+                onClick={() => setCurrency('CNY')}
+                className={`rounded-full px-3 py-1 font-mono text-xs font-semibold transition-colors ${
+                  currency === 'CNY'
+                    ? 'bg-[#211D1B] text-white shadow-sm'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                CNY ¥
+              </button>
+              <button
+                type="button"
+                onClick={() => setCurrency('USD')}
+                className={`rounded-full px-3 py-1 font-mono text-xs font-semibold transition-colors ${
+                  currency === 'USD'
+                    ? 'bg-[#211D1B] text-white shadow-sm'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                USD $
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={closeUpgradeModal}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] transition-colors hover:border-[#211D1B]/30 hover:text-[#211D1B]"
+              aria-label={lang === 'zh' ? '关闭弹窗' : 'Close'}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Scrollable Body */}
+        <div className="overflow-y-auto px-5 py-5 sm:px-7">
+          {/* Plan Cards */}
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {/* Pro Plan */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPlan('pro');
+                setCreatedOrder(null);
+              }}
+              className={`relative flex flex-col justify-between rounded-2xl border-2 p-5 text-left transition-all ${
+                selectedPlan === 'pro'
+                  ? 'border-[#BB4D4D] bg-white shadow-[0_12px_30px_rgba(187,77,77,0.12)]'
+                  : 'border-[#E7E1DD] bg-white/80 hover:border-[#BB4D4D]/45'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F9ECEC] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#BB4D4D]">
+                    <Award className="h-3 w-3" />
+                    {lang === 'zh' ? '最受欢迎 · 个人买断' : 'MOST POPULAR · LIFETIME'}
+                  </span>
+                  {appliedDiscount && (
+                    <span className="rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
+                      已抵扣 ¥{appliedDiscount.discountRmb}
+                    </span>
+                  )}
+                </div>
+
+                <h3 className="mt-3 text-lg font-extrabold text-[#211D1B]">
+                  {lang === 'zh' ? 'Pro 永久买断' : 'Pro Lifetime'}
+                </h3>
+
+                <div className="mt-2 flex items-baseline gap-2.5">
+                  <span className="font-mono text-3xl font-extrabold tabular-nums text-[#211D1B]">
+                    {currency === 'CNY'
+                      ? `¥${pricingSummary.pro.finalRmb}`
+                      : `$${pricingSummary.pro.finalUsd}`}
+                  </span>
+                  {pricingSummary.pro.hasDiscount && currency === 'CNY' && (
+                    <span className="font-mono text-sm text-[#8E8781] line-through tabular-nums">
+                      ¥{pricingSummary.pro.rmb}
+                    </span>
+                  )}
+                  <span className="font-mono text-sm text-[#8E8781] line-through tabular-nums">
+                    {currency === 'CNY'
+                      ? `¥${pricingSummary.pro.rmbOriginal}`
+                      : `$${pricingSummary.pro.usdOriginal}`}
+                  </span>
+                </div>
+
+                <ul className="mt-4 space-y-2 text-xs text-[#5E5853]">
+                  {proFeatures.map((feat) => (
+                    <li key={feat} className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#BB4D4D]" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-[#E7E1DD]/80 pt-3 text-[11px] font-semibold">
+                <span
+                  className={
+                    selectedPlan === 'pro' ? 'text-[#BB4D4D]' : 'text-[#8E8781]'
+                  }
+                >
+                  {selectedPlan === 'pro'
+                    ? lang === 'zh'
+                      ? '● 已选择此方案'
+                      : '● Selected'
+                    : lang === 'zh'
+                      ? '点击选择 Pro 买断'
+                      : 'Click to select Pro'}
+                </span>
+                <span className="font-mono text-[#8E8781]">
+                  {lang === 'zh' ? '一次付费 永久有效' : 'One-time payment'}
+                </span>
+              </div>
+            </button>
+
+            {/* Creator Plan */}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPlan('creator');
+                setCreatedOrder(null);
+              }}
+              className={`relative flex flex-col justify-between rounded-2xl border-2 p-5 text-left transition-all ${
+                selectedPlan === 'creator'
+                  ? 'border-[#211D1B] bg-white shadow-[0_12px_30px_rgba(33,29,27,0.12)]'
+                  : 'border-[#E7E1DD] bg-white/80 hover:border-[#211D1B]/35'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF4E6] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#9A6F24]">
+                    <Crown className="h-3 w-3" />
+                    {lang === 'zh' ? '讲师 · 商用授权' : 'COMMERCIAL · EDUCATORS'}
+                  </span>
+                  {appliedDiscount && (
+                    <span className="rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
+                      已抵扣 ¥{appliedDiscount.discountRmb}
+                    </span>
+                  )}
+                </div>
+
+                <h3 className="mt-3 text-lg font-extrabold text-[#211D1B]">
+                  {lang === 'zh' ? 'Creator 创作者版' : 'Creator Studio'}
+                </h3>
+
+                <div className="mt-2 flex items-baseline gap-2.5">
+                  <span className="font-mono text-3xl font-extrabold tabular-nums text-[#211D1B]">
+                    {currency === 'CNY'
+                      ? `¥${pricingSummary.creator.finalRmb}`
+                      : `$${pricingSummary.creator.finalUsd}`}
+                  </span>
+                  {pricingSummary.creator.hasDiscount && currency === 'CNY' && (
+                    <span className="font-mono text-sm text-[#8E8781] line-through tabular-nums">
+                      ¥{pricingSummary.creator.rmb}
+                    </span>
+                  )}
+                  <span className="font-mono text-sm text-[#8E8781] line-through tabular-nums">
+                    {currency === 'CNY'
+                      ? `¥${pricingSummary.creator.rmbOriginal}`
+                      : `$${pricingSummary.creator.usdOriginal}`}
+                  </span>
+                </div>
+
+                <ul className="mt-4 space-y-2 text-xs text-[#5E5853]">
+                  {creatorFeatures.map((feat) => (
+                    <li key={feat} className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2E8B57]" />
+                      <span>{feat}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-[#E7E1DD]/80 pt-3 text-[11px] font-semibold">
+                <span
+                  className={
+                    selectedPlan === 'creator'
+                      ? 'text-[#211D1B]'
+                      : 'text-[#8E8781]'
+                  }
+                >
+                  {selectedPlan === 'creator'
+                    ? lang === 'zh'
+                      ? '● 已选择此方案'
+                      : '● Selected'
+                    : lang === 'zh'
+                      ? '点击选择 Creator 商用版'
+                      : 'Click to select Creator'}
+                </span>
+                <span className="font-mono text-[#8E8781]">
+                  {lang === 'zh' ? '含教学/视频商用许可' : 'Commercial rights'}
+                </span>
+              </div>
+            </button>
+          </div>
+
+          {/* Campus / Promo Discount Code Bar */}
+          <div className="mt-4 rounded-xl border border-[#E7E1DD] bg-white p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-2.5">
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EAF6EF] text-[#2E8B57]">
+                  <Tag className="h-4 w-4" />
+                </div>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-bold text-[#211D1B]">
+                      {lang === 'zh'
+                        ? '校园 / 推广折扣码'
+                        : 'Campus / Promo Discount Code'}
+                    </span>
+                    {appliedDiscount && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF6EF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
+                        ✓ 已抵扣 ¥{appliedDiscount.discountRmb}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-[#5E5853]">
+                    北体大同学可输入专属码{' '}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDiscountInput('BSU2026');
+                        void handleApplyDiscount('BSU2026');
+                      }}
+                      className="rounded bg-[#F9ECEC] px-1.5 py-0.5 font-mono font-bold text-[#BB4D4D] underline-offset-2 hover:underline"
+                    >
+                      BSU2026
+                    </button>{' '}
+                    立减 ¥30（Pro 仅需 ¥69）
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  value={discountInput}
+                  onChange={(e) => setDiscountInput(e.target.value.toUpperCase())}
+                  placeholder="BSU2026"
+                  className="w-36 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1.5 font-mono text-xs font-semibold uppercase text-[#211D1B] placeholder:text-[#8E8781] focus:border-[#BB4D4D] focus:bg-white focus:outline-none sm:w-40"
+                />
+                <button
+                  type="button"
+                  disabled={validatingDiscount}
+                  onClick={() => void handleApplyDiscount()}
+                  className="rounded-lg bg-[#211D1B] px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#3A3431] disabled:opacity-50"
+                >
+                  {validatingDiscount
+                    ? lang === 'zh'
+                      ? '校验中...'
+                      : 'Checking...'
+                    : '应用折扣'}
+                </button>
+                {appliedDiscount && (
+                  <button
+                    type="button"
+                    onClick={handleClearDiscount}
+                    className="rounded-lg border border-[#E7E1DD] px-2.5 py-1.5 text-xs text-[#5E5853] hover:text-[#211D1B]"
+                  >
+                    {lang === 'zh' ? '清除' : 'Clear'}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {discountFeedback && (
+              <p
+                className={`mt-2 text-xs font-medium ${
+                  discountFeedback.type === 'success'
+                    ? 'text-[#2E8B57]'
+                    : 'text-[#BB4D4D]'
+                }`}
+              >
+                {discountFeedback.text}
+              </p>
+            )}
+          </div>
+
+          {/* 3 Action Tabs */}
+          <div className="mt-5 overflow-hidden rounded-2xl border border-[#E7E1DD] bg-white">
+            <div className="grid grid-cols-3 border-b border-[#E7E1DD] bg-[#F8F7F6]">
+              <button
+                type="button"
+                onClick={() => setActiveTab('wechat')}
+                className={`flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
+                  activeTab === 'wechat'
+                    ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                <QrCode className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">微信支付 / 扫码开通</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('redeem')}
+                className={`flex items-center justify-center gap-1.5 border-x border-[#E7E1DD] px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
+                  activeTab === 'redeem'
+                    ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                <KeyRound className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">兑换码 / 7天体验码激活</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('group')}
+                className={`flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
+                  activeTab === 'group'
+                    ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                <Users className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">高校 / 北体团购 (5人 ¥49/人)</span>
+              </button>
+            </div>
+
+            <div className="p-5">
+              {/* Tab 1: WeChat Pay / Manual Verification */}
+              {activeTab === 'wechat' && (
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+                  {/* Left: QR / Afdian Placeholder & Steps */}
+                  <div className="rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-4 md:col-span-5">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8E8781]">
+                        {lang === 'zh' ? '扫码支付通道' : 'WECHAT / AFDIAN'}
+                      </span>
+                      <span className="rounded-full bg-[#EAF6EF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
+                        {displayPrice}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#D2CBC6] bg-white p-4 text-center">
+                      <div className="flex h-28 w-28 flex-col items-center justify-center rounded-xl border border-[#E7E1DD] bg-[#F7F2EF] text-[#211D1B]">
+                        <QrCode className="h-12 w-12 text-[#2E8B57]" />
+                        <span className="mt-1 font-mono text-[10px] font-semibold text-[#5E5853]">
+                          WeChat / 爱发电
+                        </span>
+                      </div>
+                      <p className="mt-2.5 text-[11px] leading-relaxed text-[#5E5853]">
+                        {lang === 'zh'
+                          ? `微信扫一扫或前往爱发电赞赏 ${displayPrice}，转账时请备注您的注册邮箱或微信号后4位。`
+                          : `Scan WeChat Pay or Afdian for ${displayPrice} and include your account email in the payment memo.`}
+                      </p>
+                    </div>
+
+                    <ol className="mt-3 space-y-1.5 text-[11px] text-[#5E5853]">
+                      <li>1. 确认右侧订单金额（支持 BSU2026 立减 ¥30）</li>
+                      <li>2. 完成微信扫码或爱发电支付 {displayPrice}</li>
+                      <li>3. 填写付款备注并提交，管理员核验后立即开通</li>
+                    </ol>
+                  </div>
+
+                  {/* Right: Order Summary & Proof Submission */}
+                  <div className="flex flex-col justify-between md:col-span-7">
+                    <div className="rounded-xl border border-[#E7E1DD] bg-[#F7F2EF]/60 p-4">
+                      <div className="flex items-center justify-between text-xs text-[#5E5853]">
+                        <span>{lang === 'zh' ? '当前选择方案' : 'Selected Plan'}</span>
+                        <span className="font-bold text-[#211D1B]">
+                          {selectedPlan === 'pro'
+                            ? 'Pro 永久买断'
+                            : 'Creator 创作者版'}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between text-xs text-[#5E5853]">
+                        <span>{lang === 'zh' ? '优惠抵扣' : 'Promo Discount'}</span>
+                        <span className="font-mono font-semibold text-[#2E8B57]">
+                          {appliedDiscount
+                            ? `${appliedDiscount.code} (-¥${appliedDiscount.discountRmb})`
+                            : lang === 'zh'
+                              ? '未使用'
+                              : 'None'}
+                        </span>
+                      </div>
+                      <div className="mt-2.5 flex items-baseline justify-between border-t border-[#E7E1DD] pt-2.5">
+                        <span className="text-xs font-bold text-[#211D1B]">
+                          {lang === 'zh' ? '应付总额' : 'Order Total'}
+                        </span>
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-mono text-2xl font-extrabold tabular-nums text-[#BB4D4D]">
+                            {displayPrice}
+                          </span>
+                          <span className="font-mono text-xs text-[#8E8781] line-through">
+                            {displayOriginal}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {!user ? (
+                      <div className="mt-4 rounded-xl border border-[#BB4D4D]/30 bg-[#F9ECEC]/70 p-4">
+                        <p className="text-xs font-semibold text-[#211D1B]">
+                          {lang === 'zh'
+                            ? '请先注册或登录账号，以便将 Pro 权益绑定到您的个人账户：'
+                            : 'Create or sign in to an account first so Pro access binds to your profile:'}
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openAuthModal('register')}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#A33D3D]"
+                          >
+                            <LogIn className="h-3.5 w-3.5" />
+                            <span>
+                              {lang === 'zh'
+                                ? '立即注册并绑定推荐关系'
+                                : 'Register Account'}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openAuthModal('login')}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#211D1B] hover:border-[#211D1B]/40"
+                          >
+                            {lang === 'zh' ? '已有账号去登录' : 'Sign In'}
+                          </button>
+                        </div>
+                      </div>
+                    ) : createdOrder ? (
+                      <div className="mt-4 rounded-xl border border-[#2E8B57]/35 bg-[#EAF6EF] p-4">
+                        <div className="flex items-center gap-2 text-sm font-bold text-[#2E8B57]">
+                          <ShieldCheck className="h-4 w-4" />
+                          <span>付款凭证已提交，进入极速审核队列</span>
+                        </div>
+                        <div className="mt-2 space-y-1 font-mono text-[11px] text-[#211D1B]">
+                          <div>订单号：{createdOrder.outTradeNo}</div>
+                          <div>
+                            金额：¥{createdOrder.amountRmb} · 状态：
+                            {createdOrder.status === 'paid'
+                              ? '已开通'
+                              : '待管理员确认收款'}
+                          </div>
+                          {createdOrder.note && <div>备注：{createdOrder.note}</div>}
+                        </div>
+                        <p className="mt-2 text-[11px] text-[#5E5853]">
+                          管理员（或校园大使）在后台点击「确认收款并开通」后，您的账号将自动升级。
+                        </p>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleSubmitWechatOrder} className="mt-4 space-y-3">
+                        <div>
+                          <label className="block text-xs font-semibold text-[#211D1B]">
+                            微信昵称 / 单号备注
+                          </label>
+                          <input
+                            type="text"
+                            value={payerNote}
+                            onChange={(e) => setPayerNote(e.target.value)}
+                            placeholder="例如：微信昵称张三 / 付款单号后4位 8832"
+                            className="mt-1.5 w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] px-3.5 py-2.5 text-xs text-[#211D1B] placeholder:text-[#8E8781] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
+                          />
+                        </div>
+
+                        {orderError && (
+                          <p className="text-xs font-medium text-[#BB4D4D]">
+                            {orderError}
+                          </p>
+                        )}
+
+                        <button
+                          type="submit"
+                          disabled={submittingOrder}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#A33D3D] disabled:opacity-50 sm:text-sm"
+                        >
+                          <span>
+                            {submittingOrder
+                              ? lang === 'zh'
+                                ? '提交中...'
+                                : 'Submitting...'
+                              : '提交付款凭证（立即入账审核）'}
+                          </span>
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Tab 2: Redeem / 7-Day Trial Code */}
+              {activeTab === 'redeem' && (
+                <div className="mx-auto max-w-xl">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F9ECEC] text-[#BB4D4D]">
+                      <Gift className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-sm font-bold text-[#211D1B]">
+                        输入兑换码或 7 天体验码，秒级解锁权限
+                      </h4>
+                      <p className="mt-1 text-xs leading-relaxed text-[#5E5853]">
+                        适用于北体大校园大使发放的 7 天 Pro 体验码（如{' '}
+                        <code className="rounded bg-[#F8F7F6] px-1.5 py-0.5 font-mono text-[#211D1B]">
+                          BSU-TRY7-2026
+                        </code>
+                        ）、Pro 永久激活码或 Creator 创作者激活码。
+                      </p>
+                    </div>
+                  </div>
+
+                  {!user ? (
+                    <div className="mt-4 rounded-xl border border-[#BB4D4D]/30 bg-[#F9ECEC]/70 p-4">
+                      <p className="text-xs font-semibold text-[#211D1B]">
+                        请先注册或登录账号，再使用兑换码激活：
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => openAuthModal('register')}
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A33D3D]"
+                      >
+                        <LogIn className="h-3.5 w-3.5" />
+                        <span>立即注册 / 登录</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleRedeemSubmit} className="mt-4 space-y-3">
+                      <div className="flex flex-col gap-2 sm:flex-row">
+                        <input
+                          type="text"
+                          value={redeemInput}
+                          onChange={(e) =>
+                            setRedeemInput(e.target.value.toUpperCase())
+                          }
+                          placeholder="输入激活码，例如 BSU-TRY7-2026"
+                          className="flex-1 rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] px-4 py-2.5 font-mono text-xs font-semibold uppercase text-[#211D1B] placeholder:text-[#8E8781] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          disabled={redeeming}
+                          className="rounded-xl bg-[#211D1B] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#3A3431] disabled:opacity-50"
+                        >
+                          {redeeming ? '激活中...' : '立即激活'}
+                        </button>
+                      </div>
+
+                      {redeemError && (
+                        <p className="text-xs font-medium text-[#BB4D4D]">
+                          {redeemError}
+                        </p>
+                      )}
+
+                      {redeemSuccess && (
+                        <div className="rounded-xl border border-[#2E8B57]/35 bg-[#EAF6EF] p-4">
+                          <div className="flex items-center gap-2 text-sm font-bold text-[#2E8B57]">
+                            <ShieldCheck className="h-4 w-4" />
+                            <span>
+                              兑换成功！已为您解锁{' '}
+                              {redeemSuccess.plan === 'creator'
+                                ? 'Creator 创作者版'
+                                : 'Pro 专业版'}
+                              （
+                              {redeemSuccess.durationDays
+                                ? `${redeemSuccess.durationDays} 天体验`
+                                : '永久买断'}
+                              ）
+                            </span>
+                          </div>
+                          <p className="mt-1 font-mono text-[11px] text-[#5E5853]">
+                            激活码：{redeemSuccess.code} · 全部图层与无水印导出已立即可用
+                          </p>
+                        </div>
+                      )}
+                    </form>
+                  )}
+                </div>
+              )}
+
+              {/* Tab 3: Campus / BSU 5-Person Group Buy */}
+              {activeTab === 'group' && (
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+                  <div className="space-y-3 md:col-span-6">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF1FB] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2E66B8]">
+                      BSU & UNIVERSITY GROUP BUY
+                    </span>
+                    <h4 className="text-base font-extrabold text-[#211D1B]">
+                      宿舍 / 教研室 / 运动康复工作室 5 人拼团
+                    </h4>
+                    <div className="grid grid-cols-3 gap-2 rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-3 text-center">
+                      <div>
+                        <div className="font-mono text-lg font-extrabold text-[#BB4D4D]">
+                          ¥49
+                        </div>
+                        <div className="text-[10px] text-[#5E5853]">
+                          每人永久 Pro
+                        </div>
+                      </div>
+                      <div className="border-x border-[#E7E1DD]">
+                        <div className="font-mono text-lg font-extrabold text-[#211D1B]">
+                          5 人
+                        </div>
+                        <div className="text-[10px] text-[#5E5853]">
+                          成团门槛
+                        </div>
+                      </div>
+                      <div>
+                        <div className="font-mono text-lg font-extrabold text-[#2E8B57]">
+                          ¥245
+                        </div>
+                        <div className="text-[10px] text-[#5E5853]">
+                          总价立省 ¥250
+                        </div>
+                      </div>
+                    </div>
+                    <ul className="space-y-1.5 text-xs text-[#5E5853]">
+                      <li>• 5 个独立个人账号永久激活 Pro 全部功能</li>
+                      <li>• 适合北京体育大学宿舍合买、解剖实训小组、康复导师带教</li>
+                      <li>• 收集 5 位成员注册邮箱后统一由校园大使 / 管理员批量开通</li>
+                    </ul>
+                  </div>
+
+                  <div className="flex flex-col justify-between rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-4 md:col-span-6">
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-[#211D1B]">
+                          一键复制团购申请模板
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void handleCopyGroupMessage()}
+                          className="inline-flex items-center gap-1 rounded-full bg-[#211D1B] px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#3A3431]"
+                        >
+                          {copiedGroupMsg ? (
+                            <>
+                              <Check className="h-3 w-3 text-[#4ADE80]" />
+                              <span>已复制</span>
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" />
+                              <span>复制申请话术</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                      <pre className="mt-2.5 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg border border-[#E7E1DD] bg-white p-3 font-mono text-[11px] leading-relaxed text-[#5E5853]">
+                        {groupInquiryMessage}
+                      </pre>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
