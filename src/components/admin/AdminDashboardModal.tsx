@@ -31,6 +31,7 @@ import {
   apiAdminUpdateUser,
 } from '../../services/authApi';
 import type { Lang } from '../../types/anatomy';
+import { PromoPosterGenerator } from './PromoPosterGenerator';
 import {
   AMBASSADOR_COMMISSION_RATE,
   type AdminOverview,
@@ -224,11 +225,10 @@ export function AdminDashboardModal({ lang }: AdminDashboardModalProps) {
       ? `${window.location.origin}/?ref=${user.referralCode}`
       : `/?ref=${user.referralCode}`;
 
-  const bsuPromoScript = `🔥 北体大同学专属《运动解剖学》动态图谱神器 —— AnatoFlow 肌动流！
-60帧交互拖拽看肌肉起止点、向心/离心/等长发力矢量、跟腱回弹与肌小节滑行，支持高清无水印 SVG/PNG 导出（做PPT/康复讲解超好用）。
-👉 专属直达链接：${referralUrl}
-🎟️ 结账输入北体优惠码【BSU2026】立减 ¥30（永久 Pro 仅 ¥69），5人宿舍拼团低至 ¥49/人！
-💬 需 7 天免费体验码可随时私信领取～`;
+  const bsuPromoScript = `整理运动解剖和康复实操时发现一个超顺手的随身动态图谱小手册，手机浏览器打开还能存桌面离线查看👇
+刚更新了咱们最常用的【肩胛胸壁复合体(2:1节律)、肩袖四肌防撞击、髋关节(臀中肌/髋铰链)、踝关节防崴脚】实时力学动图！可以直接拖进度条看肌肉向心/离心发力，而且每块肌肉下面都有【体表触诊 + 常见代偿 + 1分钟筛查 + 激活强化动作】，平时健身房带课或康复实践随时翻太方便了。
+前3组基础肌肉直接免费试玩，长按/扫海报二维码或浏览器访问：${referralUrl}
+评论区扣“蹲”或私我领限量【7天全站Pro体验码】，用北体专属优惠码【BSU2026】永久买断立减 ¥30（仅 ¥69），5人宿舍拼团低至 ¥49/人～`;
 
   const copyText = async (key: string, text: string) => {
     try {
@@ -629,6 +629,13 @@ export function AdminDashboardModal({ lang }: AdminDashboardModalProps) {
                   </div>
                 </div>
               </div>
+
+              {/* Campaign Poster & Exclusive QR Code Generator */}
+              <PromoPosterGenerator
+                defaultRefCode={user.referralCode}
+                defaultDiscountCode="BSU2026"
+                onNotify={flashMessage}
+              />
 
               {/* Channel Attribution & Commission Breakdown */}
               <div className="overflow-hidden rounded-2xl border border-[#E7E1DD] bg-white">
