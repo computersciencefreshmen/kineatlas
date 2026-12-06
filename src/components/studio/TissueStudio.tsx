@@ -479,10 +479,10 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
           )}
         </div>
 
-        {/* Main 12-Column Workbench (Mobile: Stage -> FieldCard -> Controls -> Inspector) */}
+        {/* Main 12-Column Workbench (Mobile: Stage -> FieldCard -> Controls -> Inspector; Desktop: Row1 Stage+Controls + Inspector, Row2 Full-width FieldCard) */}
         <div className="mt-5 flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:items-start">
           {/* Left 7 Cols: Interactive Blueprint Stage (order-1) + Controls (order-3) */}
-          <div className="contents lg:block lg:col-span-7 lg:space-y-4">
+          <div className="contents lg:sticky lg:top-20 lg:order-1 lg:col-span-7 lg:block lg:space-y-4">
             <div className="order-1 overflow-hidden rounded-xl border border-[#E7E1DD] bg-white shadow-[0_10px_30px_rgba(33,29,27,0.04)]">
               {/* Stage Header Strip (never overlaps SVG callout labels) */}
               <div className="flex items-center justify-between gap-2 border-b border-[#E7E1DD] bg-[#F8F7F6]/85 px-3.5 py-2">
@@ -499,7 +499,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                 <div className="flex items-center gap-2">
                   <a
                     href="#field-card"
-                    className="inline-flex items-center gap-1 rounded-full border border-[#BB4D4D]/25 bg-[#F9ECEC] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#BB4D4D] lg:hidden"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#BB4D4D]/25 bg-[#F9ECEC] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#BB4D4D] transition-colors hover:bg-[#BB4D4D] hover:text-white"
                   >
                     <span>{UI_TEXT[lang].fieldCard.mobileJumpLabel}</span>
                     <ArrowDown className="h-2.5 w-2.5" />
@@ -642,20 +642,20 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
             </div>
           </div>
 
-          {/* Right 5 Cols: Training & Rehab Field Card (order-2) + Monograph Inspector (order-4) */}
-          <div className="contents lg:block lg:col-span-5 lg:space-y-4">
-            <div className="order-2">
-              <FieldCardPanel tissue={selectedTissue} lang={lang} />
-            </div>
-            <div className="order-4">
-              <AnatomyInspector
-                tissue={selectedTissue}
-                phase={phase}
-                mode={effectiveMode}
-                lang={lang}
-                onJumpChapter={handleJumpChapter}
-              />
-            </div>
+          {/* Row 1 Right 5 Cols: Monograph Inspector (Mobile order-4, Desktop order-2) */}
+          <div className="order-4 lg:order-2 lg:col-span-5">
+            <AnatomyInspector
+              tissue={selectedTissue}
+              phase={phase}
+              mode={effectiveMode}
+              lang={lang}
+              onJumpChapter={handleJumpChapter}
+            />
+          </div>
+
+          {/* Row 2 Full-Width 12 Cols on Desktop / Immediately Beneath Stage on Mobile (order-2) */}
+          <div className="order-2 lg:order-3 lg:col-span-12">
+            <FieldCardPanel tissue={selectedTissue} lang={lang} />
           </div>
         </div>
       </div>
