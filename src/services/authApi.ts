@@ -148,7 +148,7 @@ export async function apiRedeemCode(
     return demoRedeemCode(code);
   }
   return requestJson<{ user: UserProfile; code: RedemptionCodeRecord }>(
-    '/api/codes/redeem',
+    '/api/billing/redeem',
     {
       method: 'POST',
       body: JSON.stringify({ code }),
@@ -165,13 +165,13 @@ export async function apiValidateDiscountCode(code: string): Promise<{
   if (mode === 'demo') {
     return demoValidateDiscountCode(code);
   }
+  const encoded = encodeURIComponent(code.trim());
   return requestJson<{
     valid: boolean;
     code?: RedemptionCodeRecord;
     message?: string;
-  }>('/api/codes/validate', {
-    method: 'POST',
-    body: JSON.stringify({ code }),
+  }>(`/api/billing/checkout?validateCode=${encoded}`, {
+    method: 'GET',
   });
 }
 
@@ -187,7 +187,7 @@ export async function apiCreateOrder(params: {
     return demoCreateOrder(params);
   }
   return requestJson<{ order: OrderRecord; user?: UserProfile }>(
-    '/api/orders/create',
+    '/api/billing/checkout',
     {
       method: 'POST',
       body: JSON.stringify(params),
@@ -213,7 +213,7 @@ export async function apiAdminGetUsers(
     return demoAdminGetUsers(query);
   }
   const search = query?.trim()
-    ? `?query=${encodeURIComponent(query.trim())}`
+    ? `?q=${encodeURIComponent(query.trim())}`
     : '';
   return requestJson<{ users: UserProfile[] }>(`/api/admin/users${search}`, {
     method: 'GET',

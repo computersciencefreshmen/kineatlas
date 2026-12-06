@@ -23,6 +23,9 @@ function getInitialLang(): Lang {
   if (langParam === 'zh' || langParam === 'en') return langParam;
   const ref = params.get('ref');
   if (ref && ref.toLowerCase().startsWith('bsu')) return 'zh';
+  if (typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('zh')) {
+    return 'zh';
+  }
   return 'en';
 }
 
