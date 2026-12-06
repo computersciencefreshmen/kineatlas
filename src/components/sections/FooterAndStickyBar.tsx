@@ -133,6 +133,18 @@ export function FooterAndStickyBar({
                     {lang === 'zh' ? '开放计划与授权' : 'Open Access & Plans'}
                   </a>
                 </li>
+                <li>
+                  <a
+                    href="https://afdian.com/a/anatoflow"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[#BB4D4D] hover:underline"
+                  >
+                    {lang === 'zh'
+                      ? '爱发电官方主页 (afdian.com/a/anatoflow)'
+                      : 'Support on Afdian (afdian.com/a/anatoflow)'}
+                  </a>
+                </li>
               </ul>
             </div>
 

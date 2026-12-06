@@ -7,6 +7,7 @@
     · <a href="https://anatoflow.com/?lang=zh#studio">交互式动态工作室</a>
     · <a href="https://anatoflow.com/?lang=zh#chapters">十五章教学目录</a>
     · <a href="https://anatoflow.com/api/health">API 健康检查</a>
+    · <a href="https://afdian.com/a/anatoflow">爱发电官方主页 (afdian.com/a/anatoflow)</a>
     · <a href="./docs/DEPLOYMENT_AND_GROWTH.md">国内加速与北体推广手册</a>
     · <a href="./supabase/schema.sql">数据库 Schema</a>
   </p>

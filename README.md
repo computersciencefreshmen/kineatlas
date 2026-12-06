@@ -7,6 +7,7 @@
     · <a href="https://anatoflow.com/#studio">Interactive Tissue Studio</a>
     · <a href="https://anatoflow.com/#chapters">15-Chapter Curriculum</a>
     · <a href="https://anatoflow.com/api/health">API Health</a>
+    · <a href="https://afdian.com/a/anatoflow">Afdian Sponsor (afdian.com/a/anatoflow)</a>
     · <a href="./docs/DEPLOYMENT_AND_GROWTH.md">China/Global &amp; BSU Growth Guide</a>
     · <a href="./supabase/schema.sql">Database Schema</a>
   </p>
