@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, Lock, RotateCcw, Search, X } from 'lucide-react';
+import { BookOpen, Lock, RotateCcw, Search, X } from 'lucide-react';
 import { UI_TEXT } from '../../data/i18n';
 import { TISSUES, TISSUE_MAP } from '../../data/tissues';
 import {
@@ -16,7 +16,6 @@ import { exportPngFile, exportSvgFile } from '../../utils/exportSvg';
 import { TissueStageRenderer } from '../animations/TissueStageRenderer';
 import { REGION_FILTER_IDS, matchesTissueSearch } from '../sections/FieldManualDirectory';
 import { AnatomyInspector } from './AnatomyInspector';
-import { FieldCardPanel } from './FieldCardPanel';
 import { StudioControls } from './StudioControls';
 
 export interface TissueStudioProps {
@@ -25,6 +24,7 @@ export interface TissueStudioProps {
   lang: Lang;
   isPro?: boolean;
   onRequireUpgrade?: (reason: string) => void;
+  onOpenFieldManual?: () => void;
   searchQuery?: string;
   onSearchQueryChange?: (q: string) => void;
   regionFilter?: 'all' | JointRegion;
@@ -76,6 +76,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   lang,
   isPro = true,
   onRequireUpgrade,
+  onOpenFieldManual,
   searchQuery: controlledSearchQuery,
   onSearchQueryChange,
   regionFilter: controlledRegionFilter,
@@ -312,7 +313,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
             <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
               {/* Search Input */}
               <div className="flex items-center gap-2">
-                <div className="relative w-full shrink-0 sm:w-72">
+                <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8781]" />
                   <input
                     type="text"
@@ -479,11 +480,11 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
           )}
         </div>
 
-        {/* Main 12-Column Workbench (Mobile: Stage -> FieldCard -> Controls -> Inspector; Desktop: Row1 Stage+Controls + Inspector, Row2 Full-width FieldCard) */}
-        <div className="mt-5 flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:items-stretch">
-          {/* Left 7 Cols: Interactive Blueprint Stage (order-1) + Controls (order-3) */}
-          <div className="contents lg:order-1 lg:col-span-7 lg:flex lg:flex-col lg:gap-4">
-            <div className="order-1 overflow-hidden rounded-xl border border-[#E7E1DD] bg-white shadow-[0_10px_30px_rgba(33,29,27,0.04)]">
+        {/* Main 12-Column Workbench (Clean 2-Column Desktop / 1-Column Mobile) */}
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+          {/* Left 7 Cols: Interactive Blueprint Stage + Controls */}
+          <div className="flex flex-col gap-4 lg:col-span-7">
+            <div className="overflow-hidden rounded-xl border border-[#E7E1DD] bg-white shadow-[0_10px_30px_rgba(33,29,27,0.04)]">
               {/* Stage Header Strip (never overlaps SVG callout labels) */}
               <div className="flex items-center justify-between gap-2 border-b border-[#E7E1DD] bg-[#F8F7F6]/85 px-3.5 py-2">
                 <div className="inline-flex items-center gap-2">
@@ -497,13 +498,14 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <a
-                    href="#field-card"
-                    className="inline-flex items-center gap-1 rounded-full border border-[#BB4D4D]/25 bg-[#F9ECEC] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#BB4D4D] transition-colors hover:bg-[#BB4D4D] hover:text-white"
+                  <button
+                    type="button"
+                    onClick={() => onOpenFieldManual?.()}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#BB4D4D]/25 bg-[#F9ECEC] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#BB4D4D] transition-colors hover:bg-[#BB4D4D] hover:text-white"
                   >
-                    <span>{UI_TEXT[lang].fieldCard.mobileJumpLabel}</span>
-                    <ArrowDown className="h-2.5 w-2.5" />
-                  </a>
+                    <BookOpen className="h-3 w-3" />
+                    <span>{lang === 'zh' ? '实践速查卡' : 'Field Card'}</span>
+                  </button>
                   <span className="font-mono text-[10px] font-medium text-[#5E5853]">
                     PLATE {String(selectedTissue.chapterId).padStart(2, '0')} · 600×480
                   </span>
@@ -618,7 +620,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
             </div>
 
             {/* Studio Controls directly beneath Stage */}
-            <div className="order-3">
+            <div>
               <StudioControls
                 isPlaying={isPlaying}
                 onTogglePlay={handleTogglePlay}
@@ -642,8 +644,8 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
             </div>
           </div>
 
-          {/* Row 1 Right 5 Cols: Monograph Inspector (Mobile order-4, Desktop order-2) */}
-          <div className="order-4 lg:order-2 lg:col-span-5">
+          {/* Right 5 Cols: Monograph Inspector */}
+          <div className="lg:col-span-5">
             <AnatomyInspector
               tissue={selectedTissue}
               phase={phase}
@@ -651,11 +653,6 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
               lang={lang}
               onJumpChapter={handleJumpChapter}
             />
-          </div>
-
-          {/* Row 2 Full-Width 12 Cols on Desktop / Immediately Beneath Stage on Mobile (order-2) */}
-          <div className="order-2 lg:order-3 lg:col-span-12">
-            <FieldCardPanel tissue={selectedTissue} lang={lang} />
           </div>
         </div>
       </div>

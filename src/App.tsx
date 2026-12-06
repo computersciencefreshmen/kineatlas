@@ -3,13 +3,11 @@ import { TISSUE_MAP } from './data/tissues';
 import type { JointRegion, Lang, TissueId } from './types/anatomy';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Header } from './components/sections/Header';
-import {
-  FieldManualDirectory,
-  matchesTissueSearch,
-} from './components/sections/FieldManualDirectory';
+import { matchesTissueSearch } from './components/sections/FieldManualDirectory';
 import { HeroStack } from './components/sections/HeroStack';
 import { SplitCrossroads } from './components/sections/SplitCrossroads';
 import { TissueStudio } from './components/studio/TissueStudio';
+import { FieldManualModal } from './components/studio/FieldManualModal';
 import { MotionShowcase } from './components/sections/MotionShowcase';
 import { MechanicsToMotion } from './components/sections/MechanicsToMotion';
 import { LearningPath } from './components/sections/LearningPath';
@@ -39,6 +37,7 @@ function AppShell() {
   const [selectedTissueId, setSelectedTissueId] = useState<TissueId>('biceps-brachii');
   const [searchQuery, setSearchQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState<'all' | JointRegion>('all');
+  const [fieldManualOpen, setFieldManualOpen] = useState(false);
   const [ambientPhase, setAmbientPhase] = useState(0.18);
 
   const {
@@ -107,6 +106,7 @@ function AppShell() {
         lang={lang}
         onToggleLang={handleToggleLang}
         onOpenStudio={handleOpenStudio}
+        onOpenFieldManual={() => setFieldManualOpen(true)}
         user={user}
         isPro={isPro}
         isAdmin={isAdmin}
@@ -164,17 +164,6 @@ function AppShell() {
       )}
 
       <main>
-        <FieldManualDirectory
-          lang={lang}
-          searchQuery={searchQuery}
-          onSearchQueryChange={setSearchQuery}
-          regionFilter={regionFilter}
-          onRegionFilterChange={setRegionFilter}
-          selectedTissueId={selectedTissueId}
-          onSelectModule={handleOpenStudio}
-          isPro={isPro}
-        />
-
         <HeroStack
           lang={lang}
           phase={ambientPhase}
@@ -193,6 +182,7 @@ function AppShell() {
           lang={lang}
           isPro={isPro}
           onRequireUpgrade={handleRequireUpgrade}
+          onOpenFieldManual={() => setFieldManualOpen(true)}
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}
           regionFilter={regionFilter}
@@ -236,6 +226,23 @@ function AppShell() {
         lang={lang}
         selectedTissueId={selectedTissueId}
         onOpenStudio={handleOpenStudio}
+      />
+
+      <FieldManualModal
+        open={fieldManualOpen}
+        onClose={() => setFieldManualOpen(false)}
+        lang={lang}
+        selectedTissueId={selectedTissueId}
+        onSelectTissue={setSelectedTissueId}
+        onOpenInStudio={(id) => {
+          setFieldManualOpen(false);
+          handleOpenStudio(id);
+        }}
+        searchQuery={searchQuery}
+        onSearchQueryChange={setSearchQuery}
+        regionFilter={regionFilter}
+        onRegionFilterChange={setRegionFilter}
+        isPro={isPro}
       />
 
       <AuthModal lang={lang} />

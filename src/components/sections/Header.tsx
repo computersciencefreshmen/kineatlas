@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Crown, Globe, LogOut, Menu, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { BookOpen, Crown, Globe, LogOut, Menu, ShieldCheck, Sparkles, X } from 'lucide-react';
 import type { Lang, TissueId } from '../../types/anatomy';
 import type { UserProfile } from '../../types/auth';
 
@@ -7,6 +7,7 @@ interface HeaderProps {
   lang: Lang;
   onToggleLang: () => void;
   onOpenStudio: (id?: TissueId) => void;
+  onOpenFieldManual?: () => void;
   user?: UserProfile | null;
   isPro?: boolean;
   isAdmin?: boolean;
@@ -28,6 +29,7 @@ export function Header({
   lang,
   onToggleLang,
   onOpenStudio,
+  onOpenFieldManual,
   user = null,
   isPro = false,
   isAdmin = false,
@@ -111,6 +113,14 @@ export function Header({
 
         {/* Desktop Smooth Anchor Navigation */}
         <nav className="hidden items-center gap-5 xl:gap-6 lg:flex" aria-label="Primary">
+          <button
+            type="button"
+            onClick={() => onOpenFieldManual?.()}
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BB4D4D]/30 bg-[#F9ECEC] px-3 py-1 text-[12px] font-bold text-[#BB4D4D] transition-colors hover:bg-[#BB4D4D] hover:text-white"
+          >
+            <BookOpen className="h-3.5 w-3.5" />
+            <span>{lang === 'zh' ? '实践手册' : 'Field Manual'}</span>
+          </button>
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
@@ -124,6 +134,15 @@ export function Header({
 
         {/* Actions */}
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenFieldManual?.()}
+            className="inline-flex items-center gap-1 rounded-full border border-[#BB4D4D]/30 bg-[#F9ECEC] px-2.5 py-1 text-[11px] font-bold text-[#BB4D4D] lg:hidden"
+          >
+            <BookOpen className="h-3 w-3" />
+            <span>{lang === 'zh' ? '手册' : 'Manual'}</span>
+          </button>
+
           <button
             type="button"
             onClick={onToggleLang}
@@ -217,6 +236,17 @@ export function Header({
       {mobileOpen && (
         <div className="border-t border-[#E7E1DD] bg-[#F8F7F6] px-4 pb-5 pt-3 lg:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile Navigation">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenFieldManual?.();
+              }}
+              className="flex items-center gap-2 rounded-lg border border-[#BB4D4D]/25 bg-[#F9ECEC] px-3 py-2 text-left text-sm font-bold text-[#BB4D4D] transition-colors hover:bg-[#BB4D4D] hover:text-white"
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>{lang === 'zh' ? '实践手册 (14 组速查卡)' : 'Field Manual (14 Cards)'}</span>
+            </button>
             {NAV_ITEMS.map((item) => (
               <a
                 key={item.href}
