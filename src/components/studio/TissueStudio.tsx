@@ -480,9 +480,9 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
         </div>
 
         {/* Main 12-Column Workbench (Mobile: Stage -> FieldCard -> Controls -> Inspector; Desktop: Row1 Stage+Controls + Inspector, Row2 Full-width FieldCard) */}
-        <div className="mt-5 flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:items-start">
+        <div className="mt-5 flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:items-stretch">
           {/* Left 7 Cols: Interactive Blueprint Stage (order-1) + Controls (order-3) */}
-          <div className="contents lg:sticky lg:top-20 lg:order-1 lg:col-span-7 lg:block lg:space-y-4">
+          <div className="contents lg:order-1 lg:col-span-7 lg:flex lg:flex-col lg:gap-4">
             <div className="order-1 overflow-hidden rounded-xl border border-[#E7E1DD] bg-white shadow-[0_10px_30px_rgba(33,29,27,0.04)]">
               {/* Stage Header Strip (never overlaps SVG callout labels) */}
               <div className="flex items-center justify-between gap-2 border-b border-[#E7E1DD] bg-[#F8F7F6]/85 px-3.5 py-2">
