@@ -126,15 +126,21 @@ export async function apiLogout(): Promise<void> {
   });
 }
 
-export async function apiGetMe(): Promise<{ user: UserProfile | null }> {
+export async function apiGetMe(): Promise<{
+  user: UserProfile | null;
+  kickedOut?: boolean;
+}> {
   const mode = await detectStorageMode();
   if (mode === 'demo') {
     return demoGetMe();
   }
   try {
-    return await requestJson<{ user: UserProfile | null }>('/api/auth/me', {
-      method: 'GET',
-    });
+    return await requestJson<{ user: UserProfile | null; kickedOut?: boolean }>(
+      '/api/auth/me',
+      {
+        method: 'GET',
+      },
+    );
   } catch {
     return { user: null };
   }

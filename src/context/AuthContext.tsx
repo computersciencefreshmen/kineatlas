@@ -90,6 +90,8 @@ export interface AuthContextValue {
   upgradeInitialPlan: Exclude<PlanTier, 'free'>;
   upgradeReason: string | null;
   adminModalOpen: boolean;
+  sessionKickedMessage: string | null;
+  clearSessionKickedMessage: () => void;
   openAuthModal: (tab?: 'login' | 'register') => void;
   closeAuthModal: () => void;
   openUpgradeModal: (
@@ -125,6 +127,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     useState<Exclude<PlanTier, 'free'>>('pro');
   const [upgradeReason, setUpgradeReason] = useState<string | null>(null);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [sessionKickedMessage, setSessionKickedMessage] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     setCapturedRef(captureAndReadReferral());
@@ -190,8 +195,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAdminModalOpen(false);
   }, []);
 
+  const clearSessionKickedMessage = useCallback(() => {
+    setSessionKickedMessage(null);
+  }, []);
+
   const login = useCallback(async (email: string, password: string) => {
     const { user: signedInUser } = await apiLogin(email, password);
+    setSessionKickedMessage(null);
     setUser(signedInUser);
     return signedInUser;
   }, []);
@@ -203,6 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         referralCode:
           params.referralCode !== undefined ? params.referralCode : capturedRef,
       });
+      setSessionKickedMessage(null);
       setUser(createdUser);
       return createdUser;
     },
@@ -211,6 +222,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await apiLogout();
+    setSessionKickedMessage(null);
     setUser(null);
     setAdminModalOpen(false);
   }, []);
@@ -222,10 +234,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refreshUser = useCallback(async () => {
-    const { user: freshUser } = await apiGetMe();
-    setUser(freshUser);
-    return freshUser;
+    const res = await apiGetMe();
+    if (res.kickedOut) {
+      setUser(null);
+      setAdminModalOpen(false);
+      setSessionKickedMessage(
+        '您的账号已在另一台设备登录，当前设备已自动下线（个人版限单设备同时在线）。',
+      );
+      return null;
+    }
+    setUser(res.user);
+    return res.user;
   }, []);
+
+  // Periodic & focus-triggered heartbeat for single-device session enforcement
+  useEffect(() => {
+    if (!user || storageMode !== 'supabase') {
+      return;
+    }
+
+    const checkSession = async () => {
+      try {
+        const res = await apiGetMe();
+        if (res.kickedOut) {
+          setUser(null);
+          setAdminModalOpen(false);
+          setSessionKickedMessage(
+            '您的账号已在另一台设备登录，当前设备已自动下线（个人版限单设备同时在线）。',
+          );
+        }
+      } catch {
+        // Ignore transient network hiccups
+      }
+    };
+
+    const onFocus = () => {
+      void checkSession();
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        void checkSession();
+      }
+    };
+
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisibility);
+    const intervalId = window.setInterval(() => {
+      void checkSession();
+    }, 45_000);
+
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.clearInterval(intervalId);
+    };
+  }, [user?.id, storageMode]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -242,6 +305,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       upgradeInitialPlan,
       upgradeReason,
       adminModalOpen,
+      sessionKickedMessage,
+      clearSessionKickedMessage,
       openAuthModal,
       closeAuthModal,
       openUpgradeModal,
@@ -265,6 +330,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       upgradeInitialPlan,
       upgradeReason,
       adminModalOpen,
+      sessionKickedMessage,
+      clearSessionKickedMessage,
       openAuthModal,
       closeAuthModal,
       openUpgradeModal,

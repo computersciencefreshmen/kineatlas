@@ -38,6 +38,8 @@ function AppShell() {
     user,
     isPro,
     isAdmin,
+    sessionKickedMessage,
+    clearSessionKickedMessage,
     openAuthModal,
     openUpgradeModal,
     openAdminModal,
@@ -96,6 +98,51 @@ function AppShell() {
           void logout();
         }}
       />
+
+      {sessionKickedMessage && (
+        <div
+          role="alert"
+          className="border-b border-[#BB4D4D]/30 bg-[#F9ECEC] px-4 py-2.5 text-xs text-[#211D1B]"
+        >
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 sm:px-2 lg:px-4">
+            <p className="font-medium text-[#A33D3D]">
+              {lang === 'zh'
+                ? sessionKickedMessage
+                : 'Your account signed in on another device, so this session was logged out (1 active device on Personal plans).'}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  clearSessionKickedMessage();
+                  openAuthModal('login');
+                }}
+                className="rounded-full bg-[#BB4D4D] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#A33D3D]"
+              >
+                {lang === 'zh' ? '重新登录' : 'Sign In Again'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  clearSessionKickedMessage();
+                  openUpgradeModal('creator');
+                }}
+                className="rounded-full border border-[#BB4D4D]/30 bg-white px-3 py-1 text-[11px] font-semibold text-[#211D1B] hover:border-[#BB4D4D]"
+              >
+                {lang === 'zh' ? '双设备课件版 / 5人拼团' : '2-Device Creator Plan'}
+              </button>
+              <button
+                type="button"
+                onClick={clearSessionKickedMessage}
+                aria-label={lang === 'zh' ? '关闭提示' : 'Dismiss'}
+                className="px-1.5 text-xs font-bold text-[#8E8781] hover:text-[#211D1B]"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <main>
         <HeroStack

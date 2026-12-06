@@ -2,9 +2,8 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { PlanTier, UserRole } from '../../src/types/auth.js';
 import {
   hashPassword,
+  issueTrackedSession,
   parseAdminInviteCodes,
-  setSessionCookie,
-  signSessionToken,
 } from '../_lib/auth.js';
 import {
   getSupabase,
@@ -156,8 +155,7 @@ export default async function handler(
   }
 
   const user = mapUserRow(inserted);
-  const token = signSessionToken(user);
-  setSessionCookie(res, token);
+  await issueTrackedSession(user, res);
 
   res.status(201).json({ user });
 }

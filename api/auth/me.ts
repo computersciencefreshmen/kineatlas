@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { getSessionUser } from '../_lib/auth.js';
+import { clearSessionCookie, getSessionState } from '../_lib/auth.js';
 import { isSupabaseConfigured, sendDemoFallback } from '../_lib/db.js';
 
 export default async function handler(
@@ -16,6 +16,10 @@ export default async function handler(
     return;
   }
 
-  const user = await getSessionUser(req);
-  res.status(200).json({ user });
+  const { user, kickedOut } = await getSessionState(req);
+  if (kickedOut) {
+    clearSessionCookie(res);
+  }
+
+  res.status(200).json({ user, kickedOut });
 }

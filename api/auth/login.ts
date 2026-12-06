@@ -1,7 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import {
-  setSessionCookie,
-  signSessionToken,
+  issueTrackedSession,
   verifyPassword,
 } from '../_lib/auth.js';
 import {
@@ -61,8 +60,7 @@ export default async function handler(
   }
 
   const user = mapUserRow(row);
-  const token = signSessionToken(user);
-  setSessionCookie(res, token);
+  await issueTrackedSession(user, res);
 
   res.status(200).json({ user });
 }

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
@@ -19,6 +20,17 @@ export interface SessionPayload {
   sub: string;
   email: string;
   role: UserRole;
+  sid?: string;
+}
+
+export function getMaxConcurrentSessions(
+  user: Pick<UserProfile, 'role' | 'plan'>
+): number {
+  if (user.role === 'admin' || user.role === 'super_admin') {
+    return Number.POSITIVE_INFINITY;
+  }
+  if (user.plan === 'creator') return 2;
+  return 1;
 }
 
 export interface AdminInviteConfig {
@@ -45,11 +57,15 @@ export function verifyPassword(password: string, hash: string): boolean {
   return bcrypt.compareSync(password, hash);
 }
 
-export function signSessionToken(user: Pick<UserProfile, 'id' | 'email' | 'role'>): string {
+export function signSessionToken(
+  user: Pick<UserProfile, 'id' | 'email' | 'role'>,
+  sid?: string
+): string {
   const payload: SessionPayload = {
     sub: user.id,
     email: user.email,
     role: user.role,
+    ...(sid ? { sid } : {}),
   };
   return jwt.sign(payload, getJwtSecret(), {
     expiresIn: SESSION_MAX_AGE_SECONDS,
@@ -66,6 +82,7 @@ export function verifySessionToken(token: string): SessionPayload | null {
       sub: decoded.sub,
       email: typeof decoded.email === 'string' ? decoded.email : '',
       role: (decoded.role as UserRole) || 'user',
+      sid: typeof decoded.sid === 'string' ? decoded.sid : undefined,
     };
   } catch {
     return null;
@@ -130,18 +147,60 @@ export function clearSessionCookie(res: VercelResponse): void {
   res.setHeader('Set-Cookie', parts.join('; '));
 }
 
-export async function getSessionUser(req: VercelRequest): Promise<UserProfile | null> {
+export async function issueTrackedSession(
+  user: UserProfile,
+  res: VercelResponse
+): Promise<void> {
+  const sid = randomUUID();
+  const token = signSessionToken(user, sid);
+  setSessionCookie(res, token);
+
+  const limit = getMaxConcurrentSessions(user);
+  if (!Number.isFinite(limit) || !isSupabaseConfigured()) {
+    return;
+  }
+
+  try {
+    const supabase = getSupabase();
+    const { data, error } = await supabase
+      .from('kine_users')
+      .select('active_sessions')
+      .eq('id', user.id)
+      .maybeSingle<{ active_sessions?: unknown }>();
+
+    if (error) {
+      // Gracefully ignore if active_sessions migration has not been run yet
+      return;
+    }
+
+    const existing = Array.isArray(data?.active_sessions)
+      ? data.active_sessions.filter((item): item is string => typeof item === 'string')
+      : [];
+    const nextSessions = [...existing, sid].slice(-limit);
+
+    await supabase
+      .from('kine_users')
+      .update({ active_sessions: nextSessions })
+      .eq('id', user.id);
+  } catch {
+    // Do not block sign-in if session column migration is pending
+  }
+}
+
+export async function getSessionState(
+  req: VercelRequest
+): Promise<{ user: UserProfile | null; kickedOut: boolean }> {
   if (!isSupabaseConfigured()) {
-    return null;
+    return { user: null, kickedOut: false };
   }
   const cookies = parseCookies(req);
   const token = cookies[SESSION_COOKIE_NAME];
   if (!token) {
-    return null;
+    return { user: null, kickedOut: false };
   }
   const payload = verifySessionToken(token);
   if (!payload) {
-    return null;
+    return { user: null, kickedOut: false };
   }
 
   const supabase = getSupabase();
@@ -152,9 +211,39 @@ export async function getSessionUser(req: VercelRequest): Promise<UserProfile | 
     .maybeSingle<DbUserRow>();
 
   if (error || !data) {
-    return null;
+    return { user: null, kickedOut: false };
   }
-  return mapUserRow(data);
+
+  const user = mapUserRow(data);
+  const limit = getMaxConcurrentSessions(user);
+
+  if (Number.isFinite(limit) && payload.sid) {
+    try {
+      const { data: sessionRow, error: sessionErr } = await supabase
+        .from('kine_users')
+        .select('active_sessions')
+        .eq('id', user.id)
+        .maybeSingle<{ active_sessions?: unknown }>();
+
+      if (!sessionErr && sessionRow && Array.isArray(sessionRow.active_sessions)) {
+        const activeList = sessionRow.active_sessions.filter(
+          (item): item is string => typeof item === 'string'
+        );
+        if (activeList.length > 0 && !activeList.includes(payload.sid)) {
+          return { user: null, kickedOut: true };
+        }
+      }
+    } catch {
+      // Gracefully skip check if active_sessions column is missing
+    }
+  }
+
+  return { user, kickedOut: false };
+}
+
+export async function getSessionUser(req: VercelRequest): Promise<UserProfile | null> {
+  const { user } = await getSessionState(req);
+  return user;
 }
 
 export async function requireAuth(

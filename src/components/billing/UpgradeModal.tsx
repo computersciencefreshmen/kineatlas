@@ -4,7 +4,6 @@ import {
   Check,
   Copy,
   Crown,
-  ExternalLink,
   Gift,
   KeyRound,
   LogIn,
@@ -61,7 +60,8 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
   } | null>(null);
   const [validatingDiscount, setValidatingDiscount] = useState(false);
 
-  // WeChat manual checkout state
+  // WeChat / Alipay manual checkout state
+  const [qrChannel, setQrChannel] = useState<'wechat' | 'alipay'>('wechat');
   const [payerNote, setPayerNote] = useState('');
   const [submittingOrder, setSubmittingOrder] = useState(false);
   const [orderError, setOrderError] = useState<string | null>(null);
@@ -217,12 +217,16 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     setSubmittingOrder(true);
     setOrderError(null);
     try {
+      const channelPrefix = qrChannel === 'wechat' ? '[微信扫码]' : '[支付宝扫码]';
+      const formattedNote = payerNote.trim()
+        ? `${channelPrefix} ${payerNote.trim()}`
+        : `${channelPrefix} 待核验`;
       const res = await apiCreateOrder({
         plan: selectedPlan,
         currency,
         paymentMethod: 'wechat_manual',
         discountCode: appliedDiscount?.code,
-        note: payerNote.trim() || undefined,
+        note: formattedNote,
       });
       setCreatedOrder(res.order);
       setPayerNote('');
@@ -309,14 +313,14 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
           '完整 6 大解剖图层开关（含轨迹残影 / 简化体块 / 深层切面）',
           '向心 / 离心 / 等长收缩模式自由切换',
           '无水印 2× 高清 PNG 与矢量 SVG 图版导出',
-          '艺用造型 / 运动康复 / 医学教学三重视角笔记',
+          '艺用造型 / 运动康复 / 医学教学三重视角笔记（限单设备同时在线）',
         ]
       : [
           'Unlock all 10+ live musculoskeletal & visceral tissue rigs',
           'All 6 dissection layers (onion-skin, simplified form, deep cutaway)',
           'Concentric, eccentric & isometric contraction modes',
           'Watermark-free 2× PNG & vector SVG plate export',
-          '3-discipline study notes (Artist, Rehab, Medical)',
+          '3-discipline study notes (1 active device at a time)',
         ];
 
   const creatorFeatures =
@@ -324,11 +328,13 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
       ? [
           '包含 Pro 永久买断版全部功能与后续模型更新',
           '课堂教学 PPT、课程视频与自媒体内容商用授权',
+          '支持 2 台设备同时在线（讲台电脑投影 + 平板控屏）',
           '优先响应新肌肉与新解剖系统模型定制需求',
         ]
       : [
           'Everything in Pro lifetime + future rig updates',
           'Commercial license for classroom decks, courses & videos',
+          'Up to 2 simultaneous devices (classroom projector + tablet)',
           'Priority queue for new anatomical rig requests',
         ];
 
@@ -676,7 +682,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 }`}
               >
                 <QrCode className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">微信支付 / 扫码开通</span>
+                <span className="truncate">微信 / 支付宝扫码开通</span>
               </button>
               <button
                 type="button"
@@ -708,51 +714,68 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
               {/* Tab 1: WeChat Pay / Manual Verification */}
               {activeTab === 'wechat' && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-                  {/* Left: Live Afdian Auto-Activation & Manual Steps */}
+                  {/* Left: Dual-QR WeChat & Alipay Cashier */}
                   <div className="rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-4 md:col-span-5">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8E8781]">
-                        {lang === 'zh' ? '爱发电自助开通' : 'AFDIAN INSTANT PAY'}
+                        {lang === 'zh' ? '0手续费官方直付' : 'DIRECT QR PAY · 0% FEE'}
                       </span>
                       <span className="rounded-full bg-[#EAF6EF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
                         {displayPrice}
                       </span>
                     </div>
 
-                    <div className="mt-3 rounded-xl border border-[#BB4D4D]/25 bg-white p-4 text-center shadow-sm">
-                      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#F9ECEC] text-[#BB4D4D]">
-                        <Sparkles className="h-5 w-5" />
-                      </div>
-                      <p className="mt-2 text-xs font-bold text-[#211D1B]">
-                        {lang === 'zh'
-                          ? '支持微信 / 支付宝 · 付款自动开通'
-                          : 'WeChat Pay & Alipay · Auto-Activation'}
-                      </p>
-                      <p className="mt-1 text-[11px] leading-relaxed text-[#5E5853]">
-                        {lang === 'zh'
-                          ? `点击前往爱发电选择对应 ${displayPrice} 方案，留言填您的注册邮箱即可自动升级。`
-                          : `Open Afdian, select the ${displayPrice} tier, and leave your account email in the memo.`}
-                      </p>
-
-                      <a
-                        href="https://afdian.com/a/anatoflow"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#BB4D4D] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+                    {/* WeChat / Alipay Channel Switcher */}
+                    <div className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-xl border border-[#E7E1DD] bg-white p-1">
+                      <button
+                        type="button"
+                        onClick={() => setQrChannel('wechat')}
+                        className={`rounded-lg py-1.5 text-xs font-bold transition-all ${
+                          qrChannel === 'wechat'
+                            ? 'bg-[#07C160] text-white shadow-sm'
+                            : 'text-[#5E5853] hover:text-[#211D1B]'
+                        }`}
                       >
-                        <span>
-                          {lang === 'zh'
-                            ? `前往爱发电支付 ${displayPrice}`
-                            : `Pay ${displayPrice} on Afdian`}
-                        </span>
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
+                        {lang === 'zh' ? '微信支付' : 'WeChat Pay'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setQrChannel('alipay')}
+                        className={`rounded-lg py-1.5 text-xs font-bold transition-all ${
+                          qrChannel === 'alipay'
+                            ? 'bg-[#1677FF] text-white shadow-sm'
+                            : 'text-[#5E5853] hover:text-[#211D1B]'
+                        }`}
+                      >
+                        {lang === 'zh' ? '支付宝' : 'Alipay'}
+                      </button>
+                    </div>
+
+                    <div className="mt-3 rounded-xl border border-[#E7E1DD] bg-white p-3 text-center shadow-sm">
+                      <img
+                        src={qrChannel === 'wechat' ? '/pay-wechat.jpg' : '/pay-alipay.jpg'}
+                        alt={
+                          qrChannel === 'wechat'
+                            ? '微信收款码 Henry (**宇)'
+                            : '支付宝收款码 (**宇)'
+                        }
+                        className="mx-auto w-48 rounded-lg object-contain sm:w-52"
+                      />
+                      <p className="mt-2 text-[11px] font-semibold text-[#211D1B]">
+                        {qrChannel === 'wechat'
+                          ? lang === 'zh'
+                            ? `微信扫码或长按识别支付 ${displayPrice} · 收款人：Henry (**宇)`
+                            : `Scan with WeChat for ${displayPrice} · Henry (**宇)`
+                          : lang === 'zh'
+                            ? `支付宝扫一扫支付 ${displayPrice} · 收款人：**宇`
+                            : `Scan with Alipay for ${displayPrice} · **宇`}
+                      </p>
 
                       {user && (
                         <div className="mt-2.5 flex items-center justify-between gap-1.5 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-2.5 py-1.5 text-left">
                           <div className="min-w-0">
                             <span className="block font-mono text-[9px] uppercase text-[#8E8781]">
-                              {lang === 'zh' ? '备注填此注册邮箱' : 'Paste Email in Memo'}
+                              {lang === 'zh' ? '转账备注填此注册邮箱' : 'Paste Email in Memo'}
                             </span>
                             <span className="block truncate font-mono text-[11px] font-semibold text-[#211D1B]">
                               {user.email}
@@ -781,10 +804,10 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                       )}
                     </div>
 
-                    <ol className="mt-3 space-y-1.5 text-[11px] text-[#5E5853]">
-                      <li>1. 点上方按钮去爱发电选择对应 {displayPrice} 档位</li>
-                      <li>2. 付款时备注您的注册邮箱（系统自动回调秒开通）</li>
-                      <li>3. 或在右侧直接提交微信转账订单号由管理员审核</li>
+                    <ol className="mt-3 space-y-1 text-[11px] text-[#5E5853]">
+                      <li>1. 确认右侧金额（已支持 BSU2026 立减 ¥30）</li>
+                      <li>2. 使用微信或支付宝扫码支付 {displayPrice}（备注邮箱）</li>
+                      <li>3. 右侧填好支付凭证提交，管理员核验后立即秒开 Pro</li>
                     </ol>
                   </div>
 

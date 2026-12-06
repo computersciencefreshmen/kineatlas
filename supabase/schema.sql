@@ -14,6 +14,7 @@ create table if not exists kine_users (
   plan_expires_at timestamptz,
   referred_by text,
   referral_code text not null unique,
+  active_sessions jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now()
 );
 
@@ -115,3 +116,6 @@ values
     true
   )
 on conflict (code) do nothing;
+
+-- Idempotent migration for existing deployments (Single-Device Anti-Sharing Session Lock)
+alter table kine_users add column if not exists active_sessions jsonb not null default '[]'::jsonb;
