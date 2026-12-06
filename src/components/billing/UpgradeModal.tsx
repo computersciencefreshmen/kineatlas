@@ -4,6 +4,7 @@ import {
   Check,
   Copy,
   Crown,
+  ExternalLink,
   Gift,
   KeyRound,
   LogIn,
@@ -76,8 +77,9 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     code: string;
   } | null>(null);
 
-  // Group buy copy state
+  // Group buy & email copy state
   const [copiedGroupMsg, setCopiedGroupMsg] = useState(false);
+  const [copiedUserEmail, setCopiedUserEmail] = useState(false);
 
   useEffect(() => {
     if (upgradeModalOpen) {
@@ -276,6 +278,17 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
       );
     } finally {
       setRedeeming(false);
+    }
+  };
+
+  const handleCopyUserEmail = async () => {
+    if (!user?.email) return;
+    try {
+      await navigator.clipboard.writeText(user.email);
+      setCopiedUserEmail(true);
+      window.setTimeout(() => setCopiedUserEmail(false), 2000);
+    } catch {
+      // Fallback ignored if clipboard blocked
     }
   };
 
@@ -695,35 +708,83 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
               {/* Tab 1: WeChat Pay / Manual Verification */}
               {activeTab === 'wechat' && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-                  {/* Left: QR / Afdian Placeholder & Steps */}
+                  {/* Left: Live Afdian Auto-Activation & Manual Steps */}
                   <div className="rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-4 md:col-span-5">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8E8781]">
-                        {lang === 'zh' ? '扫码支付通道' : 'WECHAT / AFDIAN'}
+                        {lang === 'zh' ? '爱发电自助开通' : 'AFDIAN INSTANT PAY'}
                       </span>
                       <span className="rounded-full bg-[#EAF6EF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
                         {displayPrice}
                       </span>
                     </div>
 
-                    <div className="mt-3 flex flex-col items-center justify-center rounded-xl border border-dashed border-[#D2CBC6] bg-white p-4 text-center">
-                      <div className="flex h-28 w-28 flex-col items-center justify-center rounded-xl border border-[#E7E1DD] bg-[#F7F2EF] text-[#211D1B]">
-                        <QrCode className="h-12 w-12 text-[#2E8B57]" />
-                        <span className="mt-1 font-mono text-[10px] font-semibold text-[#5E5853]">
-                          WeChat / 爱发电
-                        </span>
+                    <div className="mt-3 rounded-xl border border-[#BB4D4D]/25 bg-white p-4 text-center shadow-sm">
+                      <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-[#F9ECEC] text-[#BB4D4D]">
+                        <Sparkles className="h-5 w-5" />
                       </div>
-                      <p className="mt-2.5 text-[11px] leading-relaxed text-[#5E5853]">
+                      <p className="mt-2 text-xs font-bold text-[#211D1B]">
                         {lang === 'zh'
-                          ? `微信扫一扫或前往爱发电赞赏 ${displayPrice}，转账时请备注您的注册邮箱或微信号后4位。`
-                          : `Scan WeChat Pay or Afdian for ${displayPrice} and include your account email in the payment memo.`}
+                          ? '支持微信 / 支付宝 · 付款自动开通'
+                          : 'WeChat Pay & Alipay · Auto-Activation'}
                       </p>
+                      <p className="mt-1 text-[11px] leading-relaxed text-[#5E5853]">
+                        {lang === 'zh'
+                          ? `点击前往爱发电选择对应 ${displayPrice} 方案，留言填您的注册邮箱即可自动升级。`
+                          : `Open Afdian, select the ${displayPrice} tier, and leave your account email in the memo.`}
+                      </p>
+
+                      <a
+                        href="https://afdian.com/a/anatoflow"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#BB4D4D] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+                      >
+                        <span>
+                          {lang === 'zh'
+                            ? `前往爱发电支付 ${displayPrice}`
+                            : `Pay ${displayPrice} on Afdian`}
+                        </span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+
+                      {user && (
+                        <div className="mt-2.5 flex items-center justify-between gap-1.5 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-2.5 py-1.5 text-left">
+                          <div className="min-w-0">
+                            <span className="block font-mono text-[9px] uppercase text-[#8E8781]">
+                              {lang === 'zh' ? '备注填此注册邮箱' : 'Paste Email in Memo'}
+                            </span>
+                            <span className="block truncate font-mono text-[11px] font-semibold text-[#211D1B]">
+                              {user.email}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleCopyUserEmail}
+                            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#E7E1DD] bg-white px-2 py-1 text-[10px] font-semibold text-[#211D1B] hover:border-[#BB4D4D]/40"
+                          >
+                            {copiedUserEmail ? (
+                              <>
+                                <Check className="h-3 w-3 text-[#2E8B57]" />
+                                <span className="text-[#2E8B57]">
+                                  {lang === 'zh' ? '已复制' : 'Copied'}
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3 w-3" />
+                                <span>{lang === 'zh' ? '复制' : 'Copy'}</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      )}
                     </div>
 
                     <ol className="mt-3 space-y-1.5 text-[11px] text-[#5E5853]">
-                      <li>1. 确认右侧订单金额（支持 BSU2026 立减 ¥30）</li>
-                      <li>2. 完成微信扫码或爱发电支付 {displayPrice}</li>
-                      <li>3. 填写付款备注并提交，管理员核验后立即开通</li>
+                      <li>1. 点上方按钮去爱发电选择对应 {displayPrice} 档位</li>
+                      <li>2. 付款时备注您的注册邮箱（系统自动回调秒开通）</li>
+                      <li>3. 或在右侧直接提交微信转账订单号由管理员审核</li>
                     </ol>
                   </div>
 

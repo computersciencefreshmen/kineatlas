@@ -16,6 +16,7 @@ import {
 interface AfdianOrderPayload {
   out_trade_no?: string;
   total_amount?: string | number;
+  month?: number | string;
   remark?: string;
   user_email?: string;
   user_id?: string;
@@ -162,8 +163,11 @@ export default async function handler(
 
     if (userRow) {
       const targetPlan: Exclude<PlanTier, 'free'> =
-        amountRmb >= PLAN_PRICING.creator.rmb ? 'creator' : 'pro';
+        amountRmb >= 200 ? 'creator' : 'pro';
+      const isLifetimeAmount = amountRmb >= 59 || amountRmb === 0;
       const effectiveAmount = amountRmb > 0 ? amountRmb : PLAN_PRICING[targetPlan].rmb;
+      const monthsPaid = Math.max(1, Math.floor(Number(payload.month ?? 1)) || 1);
+
       const commissionRmb = userRow.referred_by
         ? Math.round(effectiveAmount * AMBASSADOR_COMMISSION_RATE)
         : 0;
@@ -189,13 +193,27 @@ export default async function handler(
 
       // Only upgrade if order insert succeeded (prevents duplicate processing on race)
       if (!insertErr) {
+        const alreadyLifetime =
+          (userRow.plan === 'pro' || userRow.plan === 'creator') &&
+          !userRow.plan_expires_at;
         const nextPlan: PlanTier =
           userRow.plan === 'creator' ? 'creator' : targetPlan;
+
+        let nextExpiresAt: string | null = null;
+        if (!alreadyLifetime && !isLifetimeAmount) {
+          const baseMs = userRow.plan_expires_at
+            ? Math.max(Date.now(), new Date(userRow.plan_expires_at).getTime())
+            : Date.now();
+          nextExpiresAt = new Date(
+            baseMs + monthsPaid * 30 * 86_400_000
+          ).toISOString();
+        }
+
         await supabase
           .from('kine_users')
           .update({
             plan: nextPlan,
-            plan_expires_at: null,
+            plan_expires_at: nextExpiresAt,
           })
           .eq('id', userRow.id);
       }
