@@ -50,7 +50,7 @@ export const AnatomyInspector: React.FC<AnatomyInspectorProps> = ({
   const chapterCode = `CH ${String(tissue.chapterId).padStart(2, '0')}`;
 
   return (
-    <aside className="flex h-full flex-col rounded-xl border border-[#E7E1DD] bg-white">
+    <aside className="flex flex-col rounded-xl border border-[#E7E1DD] bg-white">
       {/* Header Monograph Title */}
       <div className="border-b border-[#E7E1DD] bg-[#F8F7F6] px-5 py-4 rounded-t-xl">
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { Lang, TissueId } from './types/anatomy';
+import { TISSUE_MAP } from './data/tissues';
+import type { JointRegion, Lang, TissueId } from './types/anatomy';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Header } from './components/sections/Header';
+import {
+  FieldManualDirectory,
+  matchesTissueSearch,
+} from './components/sections/FieldManualDirectory';
 import { HeroStack } from './components/sections/HeroStack';
 import { SplitCrossroads } from './components/sections/SplitCrossroads';
 import { TissueStudio } from './components/studio/TissueStudio';
@@ -32,6 +37,8 @@ function getInitialLang(): Lang {
 function AppShell() {
   const [lang, setLang] = useState<Lang>(getInitialLang);
   const [selectedTissueId, setSelectedTissueId] = useState<TissueId>('biceps-brachii');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [regionFilter, setRegionFilter] = useState<'all' | JointRegion>('all');
   const [ambientPhase, setAmbientPhase] = useState(0.18);
 
   const {
@@ -65,15 +72,27 @@ function AppShell() {
     setLang((prev) => (prev === 'en' ? 'zh' : 'en'));
   }, []);
 
-  const handleOpenStudio = useCallback((id?: TissueId) => {
-    if (id) {
-      setSelectedTissueId(id);
-    }
-    const studioEl = document.getElementById('studio');
-    if (studioEl) {
-      studioEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  }, []);
+  const handleOpenStudio = useCallback(
+    (id?: TissueId) => {
+      if (id) {
+        setSelectedTissueId(id);
+        const target = TISSUE_MAP[id];
+        if (target) {
+          if (searchQuery.trim() !== '' && !matchesTissueSearch(target, searchQuery)) {
+            setSearchQuery('');
+          }
+          if (regionFilter !== 'all' && !target.regions.includes(regionFilter)) {
+            setRegionFilter('all');
+          }
+        }
+      }
+      const studioEl = document.getElementById('studio');
+      if (studioEl) {
+        studioEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    [regionFilter, searchQuery],
+  );
 
   const handleRequireUpgrade = useCallback(
     (reason: string) => {
@@ -145,6 +164,17 @@ function AppShell() {
       )}
 
       <main>
+        <FieldManualDirectory
+          lang={lang}
+          searchQuery={searchQuery}
+          onSearchQueryChange={setSearchQuery}
+          regionFilter={regionFilter}
+          onRegionFilterChange={setRegionFilter}
+          selectedTissueId={selectedTissueId}
+          onSelectModule={handleOpenStudio}
+          isPro={isPro}
+        />
+
         <HeroStack
           lang={lang}
           phase={ambientPhase}
@@ -163,6 +193,10 @@ function AppShell() {
           lang={lang}
           isPro={isPro}
           onRequireUpgrade={handleRequireUpgrade}
+          searchQuery={searchQuery}
+          onSearchQueryChange={setSearchQuery}
+          regionFilter={regionFilter}
+          onRegionFilterChange={setRegionFilter}
         />
 
         <MotionShowcase

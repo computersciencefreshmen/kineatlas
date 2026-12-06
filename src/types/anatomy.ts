@@ -13,14 +13,26 @@ export interface LayerState {
   labels: boolean;
 }
 
+export type JointRegion =
+  | 'neck-shoulder'
+  | 'elbow-wrist'
+  | 'spine-core'
+  | 'hip-pelvis'
+  | 'knee'
+  | 'ankle-foot';
+
 export type TissueId =
   | 'biceps-brachii'
   | 'pectoralis-major'
   | 'forearm-pronation'
   | 'deltoid-shoulder'
+  | 'scapulothoracic-complex'
+  | 'rotator-cuff'
   | 'hamstrings'
+  | 'hip-joint-complex'
   | 'core-spine'
   | 'achilles-tendon'
+  | 'ankle-joint-complex'
   | 'diaphragm'
   | 'cardiac-myocardium'
   | 'sarcomere';
@@ -28,6 +40,23 @@ export type TissueId =
 export interface BilingualText {
   en: string;
   zh: string;
+}
+
+export interface FieldCardPrescription {
+  title: BilingualText;
+  dosage: BilingualText;
+  cue: BilingualText;
+}
+
+export interface FieldCardSpec {
+  palpation: BilingualText;
+  painSignals: BilingualText[];
+  screeningTest: {
+    name: BilingualText;
+    procedure: BilingualText;
+    positiveSign: BilingualText;
+  };
+  prescriptions: FieldCardPrescription[];
 }
 
 export interface TissueAnimationProps {
@@ -49,6 +78,12 @@ export interface TissueSpec {
   id: TissueId;
   category: TissueCategory;
   chapterId: number;
+  regions: JointRegion[];
+  searchKeywords: {
+    en: string[];
+    zh: string[];
+  };
+  fieldCard: FieldCardSpec;
   name: BilingualText;
   latinName: string;
   tagline: BilingualText;

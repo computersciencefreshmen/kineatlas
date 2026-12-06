@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Lock, Search, X } from 'lucide-react';
+import { ArrowDown, Lock, RotateCcw, Search, X } from 'lucide-react';
+import { UI_TEXT } from '../../data/i18n';
 import { TISSUES, TISSUE_MAP } from '../../data/tissues';
 import {
   DEFAULT_LAYERS,
   type ContractionMode,
+  type JointRegion,
   type Lang,
   type LayerState,
   type TissueCategory,
@@ -12,7 +14,9 @@ import {
 import { FREE_TISSUE_IDS, PRO_ONLY_LAYERS } from '../../types/auth';
 import { exportPngFile, exportSvgFile } from '../../utils/exportSvg';
 import { TissueStageRenderer } from '../animations/TissueStageRenderer';
+import { REGION_FILTER_IDS, matchesTissueSearch } from '../sections/FieldManualDirectory';
 import { AnatomyInspector } from './AnatomyInspector';
+import { FieldCardPanel } from './FieldCardPanel';
 import { StudioControls } from './StudioControls';
 
 export interface TissueStudioProps {
@@ -21,6 +25,10 @@ export interface TissueStudioProps {
   lang: Lang;
   isPro?: boolean;
   onRequireUpgrade?: (reason: string) => void;
+  searchQuery?: string;
+  onSearchQueryChange?: (q: string) => void;
+  regionFilter?: 'all' | JointRegion;
+  onRegionFilterChange?: (region: 'all' | JointRegion) => void;
 }
 
 type CategoryFilter = 'all' | TissueCategory;
@@ -68,8 +76,13 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   lang,
   isPro = true,
   onRequireUpgrade,
+  searchQuery: controlledSearchQuery,
+  onSearchQueryChange,
+  regionFilter: controlledRegionFilter,
+  onRegionFilterChange,
 }) => {
-  const [searchQuery, setSearchQuery] = useState('');
+  const [internalSearchQuery, setInternalSearchQuery] = useState('');
+  const [internalRegionFilter, setInternalRegionFilter] = useState<'all' | JointRegion>('all');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [isPlaying, setIsPlaying] = useState(true);
   const [phase, setPhase] = useState(0);
@@ -77,12 +90,49 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   const [mode, setMode] = useState<ContractionMode>('concentric');
   const [layers, setLayers] = useState<LayerState>(() => createInitialLayers(isPro));
 
+  const searchQuery =
+    controlledSearchQuery !== undefined ? controlledSearchQuery : internalSearchQuery;
+  const setSearchQuery = useCallback(
+    (next: string) => {
+      if (onSearchQueryChange) {
+        onSearchQueryChange(next);
+      } else {
+        setInternalSearchQuery(next);
+      }
+    },
+    [onSearchQueryChange],
+  );
+
+  const regionFilter =
+    controlledRegionFilter !== undefined ? controlledRegionFilter : internalRegionFilter;
+  const setRegionFilter = useCallback(
+    (next: 'all' | JointRegion) => {
+      if (onRegionFilterChange) {
+        onRegionFilterChange(next);
+      } else {
+        setInternalRegionFilter(next);
+      }
+    },
+    [onRegionFilterChange],
+  );
+
   const stageWrapperRef = useRef<HTMLDivElement>(null);
+  const prevSelectedTissueIdRef = useRef<TissueId>(selectedTissueId);
 
   const selectedTissue = TISSUE_MAP[selectedTissueId] ?? TISSUES[0];
   const isTissueLocked = !isPro && !FREE_TISSUE_IDS.includes(selectedTissue.id);
   const effectiveMode: ContractionMode =
     !selectedTissue.supportsContractionModes || !isPro ? 'concentric' : mode;
+
+  // Automatically clear conflicting categoryFilter if selectedTissueId changes externally
+  useEffect(() => {
+    if (prevSelectedTissueIdRef.current === selectedTissueId) return;
+    prevSelectedTissueIdRef.current = selectedTissueId;
+    const target = TISSUE_MAP[selectedTissueId];
+    if (target && categoryFilter !== 'all' && target.category !== categoryFilter) {
+      setCategoryFilter('all');
+    }
+  }, [selectedTissueId, categoryFilter]);
 
   const effectiveLayers = useMemo<LayerState>(() => {
     if (isPro) return layers;
@@ -127,23 +177,25 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   }, [isPlaying, isTissueLocked, speed]);
 
   const filteredTissues = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
     return TISSUES.filter((item) => {
       if (categoryFilter !== 'all' && item.category !== categoryFilter) {
         return false;
       }
-      if (!q) return true;
-      return (
-        item.name.en.toLowerCase().includes(q) ||
-        item.name.zh.toLowerCase().includes(q) ||
-        item.latinName.toLowerCase().includes(q) ||
-        item.tagline.en.toLowerCase().includes(q) ||
-        item.tagline.zh.toLowerCase().includes(q) ||
-        item.tissueTypeLabel.en.toLowerCase().includes(q) ||
-        item.tissueTypeLabel.zh.toLowerCase().includes(q)
-      );
+      if (regionFilter !== 'all' && !item.regions.includes(regionFilter)) {
+        return false;
+      }
+      return matchesTissueSearch(item, searchQuery);
     });
-  }, [searchQuery, categoryFilter]);
+  }, [searchQuery, regionFilter, categoryFilter]);
+
+  const hasActiveFilters =
+    searchQuery.trim() !== '' || regionFilter !== 'all' || categoryFilter !== 'all';
+
+  const handleClearAllFilters = useCallback(() => {
+    setSearchQuery('');
+    setRegionFilter('all');
+    setCategoryFilter('all');
+  }, [setRegionFilter, setSearchQuery]);
 
   const handleTogglePlay = useCallback(() => {
     setIsPlaying((prev) => !prev);
@@ -256,60 +308,96 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
             </h2>
           </div>
 
-          <div className="mt-4 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-            {/* Search Input */}
-            <div className="relative w-full shrink-0 sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8781]" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={
-                  lang === 'zh'
-                    ? '搜索肌肉、骨骼、器官...'
-                    : 'Search muscles, organs...'
-                }
-                aria-label={
-                  lang === 'zh'
-                    ? '筛选解剖结构'
-                    : 'Search muscles, bones, organs'
-                }
-                className="h-9 w-full rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] pl-9 pr-8 text-xs text-[#211D1B] placeholder:text-[#8E8781] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label={lang === 'zh' ? '清除搜索' : 'Clear search'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8E8781] hover:text-[#211D1B]"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
+          <div className="mt-4 space-y-2.5">
+            <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+              {/* Search Input */}
+              <div className="flex items-center gap-2">
+                <div className="relative w-full shrink-0 sm:w-72">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8781]" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={UI_TEXT[lang].studio.searchPlaceholder}
+                    aria-label={
+                      lang === 'zh'
+                        ? '筛选解剖结构'
+                        : 'Search muscles, bones, organs'
+                    }
+                    className="h-9 w-full rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] pl-9 pr-8 text-xs text-[#211D1B] placeholder:text-[#8E8781] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label={lang === 'zh' ? '清除搜索' : 'Clear search'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8E8781] hover:text-[#211D1B]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={handleClearAllFilters}
+                    className="inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-2.5 text-xs font-semibold text-[#5E5853] transition-colors hover:border-[#BB4D4D]/40 hover:bg-white hover:text-[#BB4D4D]"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>{UI_TEXT[lang].fieldManual.clearFilters}</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Category Pills */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {CATEGORY_FILTERS.map((cat) => {
+                  const active = categoryFilter === cat.id;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setCategoryFilter(cat.id)}
+                      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? 'border-[#211D1B] bg-[#211D1B] text-white'
+                          : 'border-[#E7E1DD] bg-[#F8F7F6] text-[#5E5853] hover:border-[#211D1B]/30 hover:bg-white hover:text-[#211D1B]'
+                      }`}
+                    >
+                      {cat.dotColor && (
+                        <span
+                          className="h-1.5 w-1.5 rounded-full"
+                          style={{ backgroundColor: cat.dotColor }}
+                        />
+                      )}
+                      <span>{lang === 'zh' ? cat.zh : cat.en}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Category Pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              {CATEGORY_FILTERS.map((cat) => {
-                const active = categoryFilter === cat.id;
+            {/* Joint Region Filter Pills (composes via logical AND with categoryFilter) */}
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <span className="mr-1 shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8E8781]">
+                {lang === 'zh' ? '关节分区' : 'Region'}
+              </span>
+              {REGION_FILTER_IDS.map((regionId) => {
+                const active = regionFilter === regionId;
                 return (
                   <button
-                    key={cat.id}
+                    key={regionId}
                     type="button"
-                    onClick={() => setCategoryFilter(cat.id)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    aria-pressed={active}
+                    onClick={() => setRegionFilter(regionId)}
+                    className={`inline-flex shrink-0 items-center rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
                       active
-                        ? 'border-[#211D1B] bg-[#211D1B] text-white'
-                        : 'border-[#E7E1DD] bg-[#F8F7F6] text-[#5E5853] hover:border-[#211D1B]/30 hover:bg-white hover:text-[#211D1B]'
+                        ? 'border-[#BB4D4D] bg-[#F9ECEC] text-[#BB4D4D]'
+                        : 'border-[#E7E1DD] bg-white text-[#5E5853] hover:border-[#BB4D4D]/35 hover:text-[#211D1B]'
                     }`}
                   >
-                    {cat.dotColor && (
-                      <span
-                        className="h-1.5 w-1.5 rounded-full"
-                        style={{ backgroundColor: cat.dotColor }}
-                      />
-                    )}
-                    <span>{lang === 'zh' ? cat.zh : cat.en}</span>
+                    {UI_TEXT[lang].regions[regionId]}
                   </button>
                 );
               })}
@@ -382,23 +470,20 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  setCategoryFilter('all');
-                }}
+                onClick={handleClearAllFilters}
                 className="font-semibold text-[#BB4D4D] hover:underline"
               >
-                {lang === 'zh' ? '重置筛选' : 'Clear filters'}
+                {UI_TEXT[lang].fieldManual.clearFilters}
               </button>
             </div>
           )}
         </div>
 
-        {/* Main 12-Column Workbench */}
-        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Left 7 Cols: Interactive Blueprint Stage + Controls */}
-          <div className="space-y-4 lg:col-span-7">
-            <div className="overflow-hidden rounded-xl border border-[#E7E1DD] bg-white shadow-[0_10px_30px_rgba(33,29,27,0.04)]">
+        {/* Main 12-Column Workbench (Mobile: Stage -> FieldCard -> Controls -> Inspector) */}
+        <div className="mt-5 flex flex-col gap-6 lg:grid lg:grid-cols-12 lg:items-start">
+          {/* Left 7 Cols: Interactive Blueprint Stage (order-1) + Controls (order-3) */}
+          <div className="contents lg:block lg:col-span-7 lg:space-y-4">
+            <div className="order-1 overflow-hidden rounded-xl border border-[#E7E1DD] bg-white shadow-[0_10px_30px_rgba(33,29,27,0.04)]">
               {/* Stage Header Strip (never overlaps SVG callout labels) */}
               <div className="flex items-center justify-between gap-2 border-b border-[#E7E1DD] bg-[#F8F7F6]/85 px-3.5 py-2">
                 <div className="inline-flex items-center gap-2">
@@ -411,9 +496,18 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                     {modePillLabel} · {String(phasePct).padStart(2, '0')}%
                   </span>
                 </div>
-                <span className="font-mono text-[10px] font-medium text-[#5E5853]">
-                  PLATE {String(selectedTissue.chapterId).padStart(2, '0')} · 600×480
-                </span>
+                <div className="flex items-center gap-2">
+                  <a
+                    href="#field-card"
+                    className="inline-flex items-center gap-1 rounded-full border border-[#BB4D4D]/25 bg-[#F9ECEC] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#BB4D4D] lg:hidden"
+                  >
+                    <span>{UI_TEXT[lang].fieldCard.mobileJumpLabel}</span>
+                    <ArrowDown className="h-2.5 w-2.5" />
+                  </a>
+                  <span className="font-mono text-[10px] font-medium text-[#5E5853]">
+                    PLATE {String(selectedTissue.chapterId).padStart(2, '0')} · 600×480
+                  </span>
+                </div>
               </div>
 
               {/* Blueprint Grid Stage */}
@@ -447,8 +541,8 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                       </h3>
                       <p className="mt-1.5 text-xs leading-relaxed text-[#5E5853] sm:text-[13px]">
                         {lang === 'zh'
-                          ? '右侧完整起止点、神经支配与三重视角专著笔记仍可免费查阅。升级 Pro 即可实时拖拽操控当前动效：'
-                          : 'Full origin, insertion, and clinical monograph notes remain open on the right. Unlock Pro to scrub this live biomechanical rig:'}
+                          ? '实践卡（触诊 / 筛查 / 处方）、完整起止点与三重视角专著笔记仍可免费查阅。升级 Pro 即可实时拖拽操控当前动效：'
+                          : 'Full Field Card (palpation, screening, drills), origin, insertion, and clinical notes remain open. Unlock Pro to scrub this live rig:'}
                       </p>
 
                       <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1.5 font-mono text-xs font-semibold text-[#211D1B]">
@@ -465,15 +559,15 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                           onClick={() =>
                             onRequireUpgrade?.(
                               lang === 'zh'
-                                ? `解锁「${selectedTissue.name.zh}」及全部 10 组动画`
-                                : `Unlock ${selectedTissue.name.en} and all 10 tissue rigs`,
+                                ? `解锁「${selectedTissue.name.zh}」及全部 14 组动画`
+                                : `Unlock ${selectedTissue.name.en} and all 14 tissue rigs`,
                             )
                           }
                           className="inline-flex w-full items-center justify-center rounded-full bg-[#BB4D4D] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D] sm:text-sm"
                         >
                           {lang === 'zh'
-                            ? '立即解锁全部 10 组动画 →'
-                            : 'Unlock All 10 Tissue Rigs →'}
+                            ? '立即解锁全部 14 组动画 →'
+                            : 'Unlock All 14 Tissue Rigs →'}
                         </button>
                         <button
                           type="button"
@@ -524,37 +618,44 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
             </div>
 
             {/* Studio Controls directly beneath Stage */}
-            <StudioControls
-              isPlaying={isPlaying}
-              onTogglePlay={handleTogglePlay}
-              phase={phase}
-              onPhaseChange={handlePhaseChange}
-              onStepFrame={handleStepFrame}
-              speed={speed}
-              onSpeedChange={setSpeed}
-              mode={effectiveMode}
-              onModeChange={setMode}
-              supportsContractionModes={selectedTissue.supportsContractionModes}
-              layers={effectiveLayers}
-              onToggleLayer={handleToggleLayer}
-              onResetLayers={handleResetLayers}
-              onExportSvg={handleExportSvg}
-              onExportPng={handleExportPng}
-              lang={lang}
-              isPro={isPro}
-              onRequireUpgrade={onRequireUpgrade}
-            />
+            <div className="order-3">
+              <StudioControls
+                isPlaying={isPlaying}
+                onTogglePlay={handleTogglePlay}
+                phase={phase}
+                onPhaseChange={handlePhaseChange}
+                onStepFrame={handleStepFrame}
+                speed={speed}
+                onSpeedChange={setSpeed}
+                mode={effectiveMode}
+                onModeChange={setMode}
+                supportsContractionModes={selectedTissue.supportsContractionModes}
+                layers={effectiveLayers}
+                onToggleLayer={handleToggleLayer}
+                onResetLayers={handleResetLayers}
+                onExportSvg={handleExportSvg}
+                onExportPng={handleExportPng}
+                lang={lang}
+                isPro={isPro}
+                onRequireUpgrade={onRequireUpgrade}
+              />
+            </div>
           </div>
 
-          {/* Right 5 Cols: Anatomical Monograph Inspector */}
-          <div className="lg:col-span-5">
-            <AnatomyInspector
-              tissue={selectedTissue}
-              phase={phase}
-              mode={effectiveMode}
-              lang={lang}
-              onJumpChapter={handleJumpChapter}
-            />
+          {/* Right 5 Cols: Training & Rehab Field Card (order-2) + Monograph Inspector (order-4) */}
+          <div className="contents lg:block lg:col-span-5 lg:space-y-4">
+            <div className="order-2">
+              <FieldCardPanel tissue={selectedTissue} lang={lang} />
+            </div>
+            <div className="order-4">
+              <AnatomyInspector
+                tissue={selectedTissue}
+                phase={phase}
+                mode={effectiveMode}
+                lang={lang}
+                onJumpChapter={handleJumpChapter}
+              />
+            </div>
           </div>
         </div>
       </div>

@@ -239,8 +239,8 @@ export function UseCasesAndPlans({
                       ? '60 帧逐帧拖拽与向心收缩生物力学指标'
                       : '60-frame scrubbing & concentric telemetry',
                     lang === 'zh'
-                      ? '全站 10 组标本双语解剖学参数完整查阅'
-                      : 'Full EN/中文 monograph notes across all 10 specimens',
+                      ? '全站 14 组标本双语解剖学参数与训练康复实践卡完整查阅'
+                      : 'Full EN/中文 monograph notes & Field Cards across all 14 rigs',
                   ].map((feat) => (
                     <li key={feat} className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2E8B57]" />
@@ -305,8 +305,8 @@ export function UseCasesAndPlans({
                 <ul className="mt-5 space-y-2.5 text-xs text-[#5E5853] sm:text-[13px]">
                   {[
                     lang === 'zh'
-                      ? '全部 10+ 组组织动画（肩、髋膝、脊柱、跟腱、膈肌、心肌、肌节）'
-                      : 'All 10+ live biomechanical tissue rigs unlocked',
+                      ? '全部 14 组组织与关节模型（3 免费 + 11 Pro 关节复合体、脊柱、跟腱、膈肌、心肌、肌节）'
+                      : 'All 14 live biomechanical rigs unlocked (3 Free + 11 Pro)',
                     lang === 'zh'
                       ? '6 大解剖图层全开（运动残影、简明几何体、深层结构）'
                       : 'All 6 dissection layers (Onion-Skin, Simplified Form, Deep Layer)',
@@ -376,8 +376,8 @@ export function UseCasesAndPlans({
                 <ul className="mt-5 space-y-2.5 text-xs text-[#5E5853] sm:text-[13px]">
                   {[
                     lang === 'zh'
-                      ? '包含 Pro 永久买断版全部 10+ 组动效与图层'
-                      : 'Everything in Pro Lifetime included',
+                      ? '包含 Pro 永久买断版全部 14 组动效、实践卡与图层'
+                      : 'Everything in Pro Lifetime (all 14 rigs & Field Cards) included',
                     lang === 'zh'
                       ? '课堂投屏教学、网课与短视频商用授权'
                       : 'Classroom projection & commercial video/course license',

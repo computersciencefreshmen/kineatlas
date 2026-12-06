@@ -65,19 +65,23 @@ flowchart TD
 
 ## Key Capabilities
 
-### 1. 10 Live Parametric Tissue Rigs (`60 FPS` SVG Kinematics)
+### 1. 14 Live Parametric Tissue & Joint-Complex Rigs (`60 FPS` SVG Kinematics)
 
-Every animation is mathematically driven in real time (`src/utils/kinematics.ts`) rather than pre-rendered video, allowing instant scrubbing across 60 frames, `0.25×`–`2×` playback speeds, and dynamic contraction modes:
+Every animation is mathematically driven in real time (`src/utils/kinematics.ts`) rather than pre-rendered video, allowing instant scrubbing across 60 frames, `0.25×`–`2×` playback speeds, and dynamic contraction modes (`3 Free + 11 Pro` rigs, paired with quick symptom search, a 6-region joint directory, 14 Training & Rehab Field Cards, and offline PWA support):
 
 | Chapter | Specimen | Latin Nomenclature | System | Mechanical Analogy | Tier |
 | --- | --- | --- | --- | --- | --- |
 | `CH 07` | **Biceps Brachii** | *Musculus biceps brachii* | Skeletal Muscle | 3rd-class elbow lever + radioulnar supination torque | **Free** |
 | `CH 06` | **Pectoralis Major** | *Musculus pectoralis major* | Skeletal Muscle | 3-head converging fan twisting into a 180° bilaminar tendon | **Free** |
 | `CH 08` | **Forearm Pronation & Supination** | *Articulatio radioulnaris* | Joint Mechanics | Pivoting cylinder axis & folded-ribbon crossover over ulna | **Free** |
-| `CH 05` | **Deltoid & Scapulohumeral Rhythm** | *Musculus deltoideus* | Skeletal Muscle | Humeral pulley wheel + supraspinatus 0–15° initiation | **Pro** |
+| `CH 05` | **Deltoid Shoulder Complex** | *Musculus deltoideus* | Skeletal Muscle | Humeral pulley wheel + supraspinatus 0–15° initiation | **Pro** |
+| `CH 05` | **Scapulothoracic Complex** | *Articulatio scapulothoracica* | Joint Mechanics | 2:1 scapulohumeral rhythm, trap-serratus upward rotation couple & winged scapula | **Pro** |
+| `CH 05` | **Rotator Cuff (4-Muscle Synergy)** | *Musculi cuff rotatoria (SITS)* | Skeletal Muscle | Humeral head depression centering force countering deltoid shear & impingement | **Pro** |
 | `CH 11` | **Hamstrings & Posterior Chain** | *Musculi ischiocrurales* | Skeletal Muscle | Biarticular pliers lever driving hip extension & knee flexion | **Pro** |
-| `CH 04` | **Core Cylinder & Spine Chain** | *Rectus abdominis & Columna vertebralis* | Spine & Core | Articulated vertebral blocks, disc wedging & spinous extension stop | **Pro** |
+| `CH 10` | **Hip Joint Complex** | *Articulatio coxae* | Joint Mechanics | Sagittal hip-hinge extension vs. coronal single-leg Trendelenburg balance | **Pro** |
+| `CH 04` | **Core Cylinder & Spine Chain** | *Rectus abdominis & Columna vertebralis* | Spine & Core | Articulated vertebral blocks, disc wedging & 360° IAP cylinder bracing | **Pro** |
 | `CH 12` | **Achilles Tendon & Triceps Surae** | *Tendo calcaneus* | Tendon & Fascia | Class-2 plantarflexion lever + collagen crimp elastic recoil | **Pro** |
+| `CH 13` | **Ankle Joint Complex & Windlass** | *Articulatio talocruralis & subtalaris* | Joint Mechanics | Talocrural DF/PF, subtalar eversion & plantar fascia windlass arch lock | **Pro** |
 | `CH 02` | **Thoracic Diaphragm & Ribcage** | *Diaphragma et Cavitas thoracis* | Organ System | Bucket-handle rib rotation + Boyle's Law piston (`ΔV ↑ → P ↓`) | **Pro** |
 | `CH 02` | **Cardiac Myocardium & Valves** | *Myocardium et Valvae cordis* | Organ System | Dual-pump chamber cycle, helical LV thickening & Purkinje wave | **Pro** |
 | `CH 01` | **Sarcomere Cross-Bridge Engine** | *Sarcomera · Myofilamentum* | Micro-Tissue | Ratchet tug-of-war: constant A-band, shrinking I-band & H-zone | **Pro** |
@@ -97,8 +101,8 @@ Every animation is mathematically driven in real time (`src/utils/kinematics.ts`
 
 | Tier | China (RMB) | Global (USD) | Included Access |
 | --- | --- | --- | --- |
-| **Free Explorer** | **¥0** | **$0** | 3 core rigs without login, Origin/Insertion & Force Vector layers, watermarked PNG/SVG export |
-| **Pro Lifetime** | **¥99** *(BSU code `BSU2026`: **¥69**)* | **$39** *(vs. $229 competitors)* | All 10+ tissue rigs, all 6 dissection layers, Eccentric/Isometric modes, clean watermark-free 2× PNG & SVG export, 3-discipline study notes |
+| **Free Explorer** | **¥0** | **$0** | 3 core rigs without login, Origin/Insertion & Force Vector layers, all 14 Training & Rehab Field Cards, watermarked PNG/SVG export |
+| **Pro Lifetime** | **¥99** *(BSU code `BSU2026`: **¥69**)* | **$39** *(vs. $229 competitors)* | All 14 tissue & joint rigs (3 Free + 11 Pro), all 6 dissection layers, Eccentric/Isometric modes, clean watermark-free 2× PNG & SVG export, 3-discipline study notes |
 | **Creator / Coach** | **¥249** | **$99** | All Pro features + classroom/lecture & social video commercial license + priority rig requests |
 | **Campus / Lab Team (5+)** | **¥49 / seat** | **$25 / seat** | Bulk activation codes issued via Admin Dashboard for university labs, dorms, and training studios |
 
@@ -165,11 +169,11 @@ anatoflow/
 ├── src/
 │   ├── components/
 │   │   ├── admin/               # AdminDashboardModal (KPIs, users, codes, orders)
-│   │   ├── animations/          # 10 live 60fps SVG tissue rigs + TissueStageRenderer
+│   │   ├── animations/          # 14 live 60fps SVG tissue & joint rigs + TissueStageRenderer
 │   │   ├── auth/                # AuthModal (login/register, referral & admin invite codes)
 │   │   ├── billing/             # UpgradeModal (CNY/USD, BSU2026 discount, redeem, WeChat)
-│   │   ├── sections/            # Editorial landing sections (HeroStack, Crossroads, 15 Chapters, Plans)
-│   │   └── studio/              # TissueStudio, StudioControls, AnatomyInspector
+│   │   ├── sections/            # FieldManualDirectory, HeroStack, Crossroads, 15 Chapters, Plans
+│   │   └── studio/              # TissueStudio, FieldCardPanel, StudioControls, AnatomyInspector
 │   ├── context/                 # AuthContext (session, modals, ?ref= attribution)
 │   ├── data/                    # Bilingual tissues.ts, chapters.ts, i18n.ts
 │   ├── services/                # authApi.ts + automatic local demoStore.ts fallback

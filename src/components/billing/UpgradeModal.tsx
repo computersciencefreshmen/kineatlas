@@ -309,18 +309,18 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
   const proFeatures =
     lang === 'zh'
       ? [
-          '解锁全部 10+ 实时肌骨/内脏/肌小节动态模型',
+          '解锁全部 14 组实时肌骨 / 关节复合体 / 内脏 / 肌小节动态模型',
           '完整 6 大解剖图层开关（含轨迹残影 / 简化体块 / 深层切面）',
           '向心 / 离心 / 等长收缩模式自由切换',
           '无水印 2× 高清 PNG 与矢量 SVG 图版导出',
-          '艺用造型 / 运动康复 / 医学教学三重视角笔记（限单设备同时在线）',
+          '全部 14 组训练与康复实践卡 + 三重视角笔记（限单设备同时在线）',
         ]
       : [
-          'Unlock all 10+ live musculoskeletal & visceral tissue rigs',
+          'Unlock all 14 live musculoskeletal, joint-complex & visceral rigs',
           'All 6 dissection layers (onion-skin, simplified form, deep cutaway)',
           'Concentric, eccentric & isometric contraction modes',
           'Watermark-free 2× PNG & vector SVG plate export',
-          '3-discipline study notes (1 active device at a time)',
+          'All 14 Field Cards & 3-discipline notes (1 active device at a time)',
         ];
 
   const creatorFeatures =

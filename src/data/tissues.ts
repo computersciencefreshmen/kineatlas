@@ -1,7 +1,10 @@
 import type { ContractionMode, TissueId, TissueSpec } from '../types/anatomy';
 import { getContractionLevel, getTensionIntensity, lerp } from '../utils/kinematics';
+import { TISSUE_FIELD_DATA } from './fieldCards';
 
-export const TISSUES: TissueSpec[] = [
+type RawTissueSpec = Omit<TissueSpec, 'regions' | 'searchKeywords' | 'fieldCard'>;
+
+const RAW_TISSUES: RawTissueSpec[] = [
   {
     id: 'biceps-brachii',
     category: 'skeletal',
@@ -408,6 +411,227 @@ export const TISSUES: TissueSpec[] = [
     },
   },
   {
+    id: 'scapulothoracic-complex',
+    category: 'joint',
+    chapterId: 5,
+    name: {
+      en: 'Scapulothoracic Complex',
+      zh: '肩胛胸壁复合体',
+    },
+    latinName: 'Articulatio scapulothoracica · Force Couple',
+    tagline: {
+      en: '2:1 scapulohumeral rhythm driven by trapezius & serratus anterior upward rotation',
+      zh: '上下斜方肌与前锯肌力偶协同：驱动 0°–180° 2:1 肩肱节律上回旋',
+    },
+    tissueTypeLabel: {
+      en: 'Functional Gliding Joint & Force Couple',
+      zh: '功能性滑动关节与力偶系统',
+    },
+    supportsContractionModes: true,
+    origin: [
+      {
+        en: 'Upper trapezius: External occipital protuberance, nuchal ligament & C7 spinous process',
+        zh: '上斜方肌：枕外隆凸、项韧带及C7棘突',
+      },
+      {
+        en: 'Lower trapezius: Spinous processes of T4–T12 vertebrae',
+        zh: '下斜方肌：第4–12胸椎（T4–T12）棘突',
+      },
+      {
+        en: 'Serratus anterior: Outer surfaces of upper 8–9 ribs along anterolateral thorax',
+        zh: '前锯肌：第1–8/9肋骨外侧面（前外侧胸壁）',
+      },
+    ],
+    insertion: [
+      {
+        en: 'Upper trapezius: Lateral third of clavicle & acromion',
+        zh: '上斜方肌：锁骨外侧1/3及肩峰',
+      },
+      {
+        en: 'Lower trapezius: Medial base (tubercle) of the scapular spine',
+        zh: '下斜方肌：肩胛冈内侧基底部（肩胛冈结节）',
+      },
+      {
+        en: 'Serratus anterior: Anterior surface of medial scapular border & inferior angle',
+        zh: '前锯肌：肩胛骨内侧缘前面及下角深面',
+      },
+    ],
+    actions: [
+      {
+        en: 'Coordinates 2:1 scapulohumeral rhythm: ~120° glenohumeral + ~60° scapular upward rotation for 180° overhead reach',
+        zh: '协同完成 2:1 肩肱节律：约120°盂肱外展叠加60°肩胛上回旋，共同实现180°过顶举臂',
+      },
+      {
+        en: 'Serratus anterior protracts and hugs the medial scapular border flush against the ribcage to prevent scapular winging',
+        zh: '前锯肌将肩胛内侧缘与下角紧贴胸廓前引固定，防止出现“翼状肩胛”翘起',
+      },
+    ],
+    innervation: {
+      en: 'Spinal accessory nerve (CN XI, trapezius) & long thoracic nerve (C5–C7, serratus anterior)',
+      zh: '副神经（CN XI，支配斜方肌）与胸长神经（C5–C7，支配前锯肌）',
+    },
+    bloodSupply: {
+      en: 'Transverse cervical artery (trapezius) & lateral thoracic / thoracodorsal arteries (serratus anterior)',
+      zh: '颈横动脉（斜方肌）及胸外侧动脉、胸背动脉（前锯肌）',
+    },
+    synergists: {
+      en: 'Deltoid, supraspinatus, rhomboids (eccentric control during upward rotation)',
+      zh: '三角肌、冈上肌、菱形肌（上回旋时协同控制姿态）',
+    },
+    antagonists: {
+      en: 'Pectoralis minor, levator scapulae & rhomboids (downward rotation & anterior scapular tilt)',
+      zh: '胸小肌、肩胛提肌与菱形肌（下回旋及肩胛前倾拮抗）',
+    },
+    mechanicalAnalogy: {
+      en: 'A three-person steering wheel crew turning a triangular turntable: upper trap lifts the outer rim, lower trap pulls the inner hub down, and serratus wraps the bottom corner forward around the barrel.',
+      zh: '三人合拧一个三角形方向盘：上斜方肌提拉外缘、下斜方肌下拉内侧根部、前锯肌抱住下角向前外侧顺肋旋转。',
+    },
+    notes: {
+      artist: {
+        en: 'As the arm rises overhead, the scapula is never static—its inferior angle swings markedly outward into the armpit silhouette while the clavicle elevates ~30° like a crane boom.',
+        zh: '手臂高举时肩胛骨并非静止：肩胛下角会大幅向外侧旋转滑至腋下轮廓，同时锁骨像起重机吊臂一样上抬约30°。',
+      },
+      sports: {
+        en: 'Overhead athletes need balanced lower-trap and serratus recruitment; upper-trap dominance creates shrugging without true upward rotation, choking the subacromial space.',
+        zh: '过顶项目必须强化下斜方肌与前锯肌的协同上回旋；若仅有上斜方肌代偿耸肩，会导致肩峰下空间被挤压。',
+      },
+      medical: {
+        en: 'Long thoracic nerve palsy (C5–C7) weakens serratus anterior, producing classic medial-border winged scapula during wall push-ups and limiting overhead flexion past ~120°.',
+        zh: '胸长神经损伤致前锯肌麻痹时，推墙或抬臂离心下放可见典型肩胛骨内侧缘翘起（翼状肩），举臂常受限。',
+      },
+    },
+    telemetry: {
+      metricLabel: { en: 'Elevation (2:1 Rhythm)', zh: '抬臂 / 肩胛上回旋' },
+      metricValue: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        const totalDeg = Math.round(lerp(0, 180, level));
+        const scapDeg =
+          totalDeg <= 30
+            ? Math.round(totalDeg * 0.1)
+            : Math.round(3 + ((totalDeg - 30) / 150) * 57);
+        return `${totalDeg}° (${scapDeg}° ST)`;
+      },
+      stateLabel: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        const totalDeg = lerp(0, 180, level);
+        if (mode === 'isometric') return { en: 'Force-Couple Lock', zh: '力偶等长锁定' };
+        if (mode === 'eccentric') return { en: 'Rib-Hugging Descent', zh: '贴肋离心回落' };
+        if (totalDeg < 32) return { en: '0–30° Setting Phase', zh: '0–30° 肩胛预置期' };
+        return totalDeg > 135
+          ? { en: 'Full 2:1 Upward Rotation', zh: '2:1 完全上回旋过顶' }
+          : { en: 'Trap + Serratus Coupling', zh: '斜方肌-前锯肌耦合旋转' };
+      },
+      strainPercent: (phase: number, mode: ContractionMode) =>
+        Math.round(getTensionIntensity(phase, mode) * 100),
+    },
+  },
+  {
+    id: 'rotator-cuff',
+    category: 'skeletal',
+    chapterId: 5,
+    name: {
+      en: 'Rotator Cuff (4-Muscle Synergy)',
+      zh: '肩袖肌群（4肌协同稳定）',
+    },
+    latinName: 'Musculi cuff rotatoria (SITS)',
+    tagline: {
+      en: 'Supraspinatus, infraspinatus, teres minor & subscapularis centering the humeral head',
+      zh: '冈上肌、冈下肌、小圆肌与肩胛下肌协同下压居中，对抗肩峰下撞击',
+    },
+    tissueTypeLabel: {
+      en: 'Dynamic Joint-Centering Cuff',
+      zh: '动态关节对位肌袖',
+    },
+    supportsContractionModes: true,
+    origin: [
+      {
+        en: 'Supraspinatus: Supraspinous fossa of scapula',
+        zh: '冈上肌：肩胛骨冈上窝',
+      },
+      {
+        en: 'Infraspinatus & Teres minor: Infraspinous fossa & upper lateral border of scapula',
+        zh: '冈下肌与小圆肌：肩胛骨冈下窝及外侧缘上2/3',
+      },
+      {
+        en: 'Subscapularis: Subscapular fossa (anterior costal surface of scapula)',
+        zh: '肩胛下肌：肩胛骨前面肩胛下窝',
+      },
+    ],
+    insertion: [
+      {
+        en: 'Greater tubercle of humerus: Superior, middle & inferior facets (S-I-T)',
+        zh: '肱骨大结节上、中、下三个压迹（冈上肌、冈下肌、小圆肌）',
+      },
+      {
+        en: 'Lesser tubercle of humerus: Anteriorly via subscapularis tendon',
+        zh: '肱骨小结节（肩胛下肌腱止于前方）',
+      },
+    ],
+    actions: [
+      {
+        en: 'Concavity-compression & humeral head depression: pulls the humeral head downward and medially into the glenoid to counter upward deltoid shear',
+        zh: '凹凸加压与肱骨头下压：将肱骨头向内下方拉入关节盂，抵消三角肌向上剪切力并保护肩峰下间隙',
+      },
+      {
+        en: 'Supraspinatus initiates 0°–15° abduction; infraspinatus & teres minor externally rotate; subscapularis internally rotates',
+        zh: '冈上肌启动0°–15°外展；冈下肌与小圆肌主导外旋；肩胛下肌主导内旋前稳',
+      },
+    ],
+    innervation: {
+      en: 'Suprascapular nerve (C5–C6: supra/infraspinatus), axillary nerve (teres minor), upper/lower subscapular nerves (subscapularis)',
+      zh: '肩胛上神经（冈上/冈下肌）、腋神经（小圆肌）、肩胛下神经（肩胛下肌）',
+    },
+    bloodSupply: {
+      en: 'Suprascapular, circumflex scapular & posterior circumflex humeral arteries (critical hypovascular zone ~1 cm proximal to supraspinatus insertion)',
+      zh: '肩胛上动脉、旋肩胛动脉及旋肱后动脉（冈上肌止点近端约1 cm存在相对少血供危险区）',
+    },
+    synergists: {
+      en: 'Long head of biceps brachii (anterior superior stabilizer), deltoid & lower trapezius',
+      zh: '肱二头肌长头（前上方协同压稳）、三角肌及下斜方肌',
+    },
+    antagonists: {
+      en: 'Internal cuff (subscapularis) and external cuff (infraspinatus/teres minor) form an anterior-posterior transverse force couple',
+      zh: '前侧肩胛下肌与后侧冈下肌/小圆肌构成前后横向力偶互制平衡',
+    },
+    mechanicalAnalogy: {
+      en: 'Four hands cupping a golf ball onto a shallow tee: while the deltoid lifts the shaft upward, the cuff presses and rolls the ball down into the socket so the top rim never pinches under the roof.',
+      zh: '像四只手共同抱住球托上的高尔夫球：三角肌负责向上拎起球杆时，肩袖顺势把球向下按旋回浅盂中心，避免上缘撞上肩峰屋檐。',
+    },
+    notes: {
+      artist: {
+        en: 'Though mostly veiled by the deltoid, infraspinatus and teres minor emerge cleanly along the back of the shoulder below the scapular spine, sculpting the crisp triangular muscular cushion beside the posterior axillary fold.',
+        zh: '肩袖虽多被三角肌覆盖，但冈下肌与小圆肌在肩胛冈下方、腋后壁内侧清晰显形，构成背部肩区紧凑的三角肌群隆起。',
+      },
+      sports: {
+        en: 'Ratio of external-to-internal rotation strength (~66–75%) protects throwing and pressing shoulders; fatigued external rotators permit superior humeral translation and impingement.',
+        zh: '保持外旋/内旋肌力比（约66%–75%）是投掷与推举肩关节的核心防线；外旋肌疲劳后肱骨头上移，极易诱发肩峰撞击。',
+      },
+      medical: {
+        en: 'Subacromial impingement syndrome compresses the supraspinatus tendon and subacromial bursa beneath the coracoacromial arch during 60°–120° painful-arc elevation.',
+        zh: '肩峰下撞击综合征多在60°–120°外展弧内挤压冈上肌腱与肩峰下滑囊；慢性磨损常始于冈上肌腱乏血管区。',
+      },
+    },
+    telemetry: {
+      metricLabel: { en: 'Cuff Centering & Space', zh: '肩袖对位与间隙' },
+      metricValue: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        const deg = Math.round(lerp(5, 95, level));
+        const space = lerp(10.4, 8.6, level * 0.5).toFixed(1);
+        return `${deg}° · ${space}mm`;
+      },
+      stateLabel: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        if (mode === 'isometric') return { en: 'Glenoid Compression Lock', zh: '关节盂居中加压锁定' };
+        if (mode === 'eccentric') return { en: 'Controlled Humeral Descent', zh: '离心对位缓降' };
+        return level > 0.55
+          ? { en: 'Head Depressed · Clear Arch', zh: '肱骨头下压·间隙通畅' }
+          : { en: 'Supraspinatus Initiation', zh: '冈上肌启动外展' };
+      },
+      strainPercent: (phase: number, mode: ContractionMode) =>
+        Math.round(getTensionIntensity(phase, mode) * 100),
+    },
+  },
+  {
     id: 'hamstrings',
     category: 'skeletal',
     chapterId: 11,
@@ -502,6 +726,118 @@ export const TISSUES: TissueSpec[] = [
         return level > 0.6
           ? { en: 'Popliteal Cord Peak', zh: '腘窝肌腱显形峰值' }
           : { en: 'Hip Hinge Initiation', zh: '伸髋铰链发力' };
+      },
+      strainPercent: (phase: number, mode: ContractionMode) =>
+        Math.round(getTensionIntensity(phase, mode) * 100),
+    },
+  },
+  {
+    id: 'hip-joint-complex',
+    category: 'joint',
+    chapterId: 10,
+    name: {
+      en: 'Hip Joint Complex',
+      zh: '髋关节复合体',
+    },
+    latinName: 'Articulatio coxae · Gluteus / Iliopsoas Balance',
+    tagline: {
+      en: 'Sagittal hip-hinge extension torque vs. coronal single-leg Trendelenburg stability',
+      zh: '矢状面伸髋铰链与冠状面臀中肌骨盆防坠稳态（含特伦德伦堡征力学）',
+    },
+    tissueTypeLabel: {
+      en: 'Ball-and-Socket & Pelvic Stabilizer',
+      zh: '球窝关节与骨盆稳定复合体',
+    },
+    supportsContractionModes: true,
+    origin: [
+      {
+        en: 'Gluteus maximus: Posterior gluteal line of ilium, sacrum, coccyx & sacrotuberous ligament',
+        zh: '臀大肌：髂骨臀后线后方、骶尾骨背面及骶结节韧带',
+      },
+      {
+        en: 'Gluteus medius: External surface of ilium between anterior & posterior gluteal lines',
+        zh: '臀中肌：髂骨翼外面（臀前线与臀后线之间）',
+      },
+      {
+        en: 'Iliopsoas: T12–L5 vertebral bodies/transverse processes (psoas major) & iliac fossa (iliacus)',
+        zh: '髂腰肌：T12–L5椎体及横突（腰大肌）与髂窝（髂肌）',
+      },
+    ],
+    insertion: [
+      {
+        en: 'Gluteus maximus: Iliotibial tract (upper 3/4) & gluteal tuberosity of femur (lower 1/4)',
+        zh: '臀大肌：髂胫束（上部3/4）及股骨臀肌粗隆（深部1/4）',
+      },
+      {
+        en: 'Gluteus medius: Lateral & superoposterior surface of greater trochanter',
+        zh: '臀中肌：股骨大转子外侧面',
+      },
+      {
+        en: 'Iliopsoas: Lesser trochanter of femur via iliopsoas tendon',
+        zh: '髂腰肌：合并肌腱止于股骨小转子',
+      },
+    ],
+    actions: [
+      {
+        en: 'Gluteus maximus drives powerful hip extension and external rotation from deep squat/hinge flexion',
+        zh: '臀大肌主导深蹲站起与髋铰链伸髋发力，并产生股骨外旋扭矩',
+      },
+      {
+        en: 'Gluteus medius abducts the hip and acts as a Class-1 fulcrum holding the contralateral pelvis level during single-leg stance',
+        zh: '臀中肌外展髋关节，并在单腿站立/步态支撑期发挥第一类杠杆支点作用防止对侧骨盆下坠',
+      },
+      {
+        en: 'Iliopsoas flexes the hip and anteriorly tilts the pelvis/lumbar spine when tight or unopposed',
+        zh: '髂腰肌强力屈髋；若长期短缩且缺乏腹臀制衡，则会向前下拉骨盆引发骨盆前倾',
+      },
+    ],
+    innervation: {
+      en: 'Inferior gluteal nerve (L5–S2, glute max), superior gluteal nerve (L4–S1, glute med), lumbar plexus L1–L3 & femoral nerve (iliopsoas)',
+      zh: '臀下神经（臀大肌）、臀上神经（臀中肌）、腰丛L1–L3及股神经（髂腰肌）',
+    },
+    bloodSupply: {
+      en: 'Superior & inferior gluteal arteries, iliolumbar & medial circumflex femoral arteries',
+      zh: '臀上动脉、臀下动脉、髂腰动脉及旋股内侧动脉',
+    },
+    synergists: {
+      en: 'Hamstrings & adductor magnus (extension); gluteus minimus & TFL (abduction)',
+      zh: '腘绳肌与大收肌（伸髋）；臀小肌与阔筋膜张肌（外展防坠）',
+    },
+    antagonists: {
+      en: 'Gluteus maximus & core/hamstrings oppose iliopsoas anterior pelvic tilt; hip adductors oppose gluteus medius',
+      zh: '臀大肌+核心拮抗髂腰肌骨盆前倾；髋内收肌群拮抗臀中肌外展',
+    },
+    mechanicalAnalogy: {
+      en: 'A two-axis crane on a spherical socket: in the sagittal plane, glute max pulls the rear boom upright against iliopsoas tilt; on one leg, glute medius works like a side guy-wire preventing the pelvic crossbar from tipping down.',
+      zh: '装在深球窝上的双轴起重机：矢状面上臀大肌拉直躯干对抗髂腰肌前倾拉力；单脚站立时臀中肌像侧向缆绳拉住骨盆横梁避免向对侧倾倒。',
+    },
+    notes: {
+      artist: {
+        en: 'At the hip, the greater trochanter sits as a palpable dimple flanked by the upper gluteus medius fan above and the sweeping butterfly mass of gluteus maximus below.',
+        zh: '髋外侧大转子处形成标志性凹窝，上方托着扇形的臀中肌，后下方则是呈蝴蝶翼状斜向外下收进髂胫束的臀大肌。',
+      },
+      sports: {
+        en: 'True hip-hinge squats keep lumbar spine neutral while loading glutes posteriorly; single-leg control relies on gluteus medius keeping knee aligned over the 2nd toe without pelvic drop.',
+        zh: '高质量深蹲与硬拉靠屈髋后移把张力交给臀大肌而非塌腰；单腿稳定性则取决于臀中肌防止对侧掉胯与支撑膝内扣。',
+      },
+      medical: {
+        en: 'Superior gluteal nerve injury or severe gluteus medius weakness causes a positive Trendelenburg sign—contralateral pelvis drops during single-leg stance; tight iliopsoas causes anterior pelvic tilt & lumbar facet stress.',
+        zh: '臀上神经受损或臀中肌明显无力时，单腿站立对侧骨盆下坠（Trendelenburg征阳性）；髂腰肌短缩则导致骨盆前倾与下背代偿痛。',
+      },
+    },
+    telemetry: {
+      metricLabel: { en: 'Hip Hinge & Pelvic Level', zh: '屈髋角 / 骨盆水平度' },
+      metricValue: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        return `${Math.round(lerp(4, 105, level))}°`;
+      },
+      stateLabel: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        if (mode === 'isometric') return { en: 'Single-Leg Pelvic Lock', zh: '单腿骨盆水平锁定' };
+        if (mode === 'eccentric') return { en: 'Loaded Hip-Hinge Descent', zh: '离心屈髋下沉蓄力' };
+        return level > 0.55
+          ? { en: 'Deep Hinge · Glute Stretch', zh: '深屈髋·臀肌拉长蓄能' }
+          : { en: 'Full Extension Lockout', zh: '伸髋顶峰稳定锁定' };
       },
       strainPercent: (phase: number, mode: ContractionMode) =>
         Math.round(getTensionIntensity(phase, mode) * 100),
@@ -701,6 +1037,119 @@ export const TISSUES: TissueSpec[] = [
         return level > 0.55
           ? { en: 'Peak Plantarflexion Snap', zh: '跖屈回弹推进峰值' }
           : { en: 'Dorsiflexion Pre-Stretch', zh: '背屈预拉长蓄力' };
+      },
+      strainPercent: (phase: number, mode: ContractionMode) =>
+        Math.round(getTensionIntensity(phase, mode) * 100),
+    },
+  },
+  {
+    id: 'ankle-joint-complex',
+    category: 'joint',
+    chapterId: 13,
+    name: {
+      en: 'Ankle Joint Complex & Windlass',
+      zh: '踝关节复合体与足底绞盘',
+    },
+    latinName: 'Articulatio talocruralis & subtalaris · Aponeurosis plantaris',
+    tagline: {
+      en: 'Talocrural DF/PF, subtalar eversion control & plantar fascia windlass arch stiffening',
+      zh: '距小腿背屈跖屈、距下关节内外翻控制与足底筋膜绞盘抬弓机制',
+    },
+    tissueTypeLabel: {
+      en: 'Mitered Hinge & Arch Spring',
+      zh: '斜交双轴关节与足弓绞盘',
+    },
+    supportsContractionModes: true,
+    origin: [
+      {
+        en: 'Tibialis anterior: Lateral condyle & proximal 2/3 lateral shaft of tibia + interosseous membrane',
+        zh: '胫骨前肌：胫骨外侧髁、胫骨体外侧面近2/3及骨间膜',
+      },
+      {
+        en: 'Fibularis (peroneus) longus & brevis: Head/lateral shaft of fibula (wrapping behind lateral malleolus)',
+        zh: '腓骨长/短肌：腓骨头及腓骨外侧面（绕行外踝后方滑槽）',
+      },
+      {
+        en: 'Plantar aponeurosis: Medial calcaneal tubercle extending forward as a tension band',
+        zh: '足底筋膜：跟骨内侧结节向前扇形延展至跖趾关节',
+      },
+    ],
+    insertion: [
+      {
+        en: 'Tibialis anterior: Medial & plantar surface of medial cuneiform and 1st metatarsal base',
+        zh: '胫骨前肌：内侧楔骨及第1跖骨底内侧面',
+      },
+      {
+        en: 'Fibularis longus & brevis: 1st metatarsal/medial cuneiform plantar base (longus) & 5th metatarsal tuberosity (brevis)',
+        zh: '腓骨长肌绕足底止于第1跖骨/内楔骨；腓骨短肌止于第5跖骨粗隆',
+      },
+      {
+        en: 'Plantar aponeurosis: Plantar plates & flexor sheaths of the proximal phalanges (notably 1st MTP)',
+        zh: '足底筋膜：跖板及近节趾骨底（尤以第1跖趾关节绞盘绕轴为核心）',
+      },
+    ],
+    actions: [
+      {
+        en: 'Talocrural hinge: Dorsiflexion (tibialis anterior) and plantarflexion (triceps surae + fibularis)',
+        zh: '距小腿关节铰链：胫骨前肌主导背屈（深蹲膝前移基础），小腿三头肌协同腓骨肌主导跖屈',
+      },
+      {
+        en: 'Subtalar torque: Fibularis longus & brevis dynamically evert the foot to arrest sudden inversion sprains',
+        zh: '距下关节平衡：腓骨长短肌快速外翻制动，抵御突发内翻崴脚拉伤距腓前韧带（ATFL）',
+      },
+      {
+        en: 'Windlass mechanism: Extending the big toe winds the plantar fascia around the 1st metatarsal head, raising and stiffening the medial arch for push-off',
+        zh: '绞盘机制：蹬伸期大脚趾背伸将足底筋膜卷绕拉紧于第1跖骨头，使足弓自动抬高变硬成为高效推进杠杆',
+      },
+    ],
+    innervation: {
+      en: 'Deep fibular nerve (L4–L5, tibialis anterior), superficial fibular nerve (L5–S2, fibularis longus/brevis), medial/lateral plantar nerves (intrinsic foot)',
+      zh: '腓深神经（胫骨前肌）、腓浅神经（腓骨长短肌）、足底内/外侧神经（足内在肌）',
+    },
+    bloodSupply: {
+      en: 'Anterior tibial, fibular (peroneal) & medial/lateral plantar arteries',
+      zh: '胫前动脉、腓动脉及足底内/外侧动脉',
+    },
+    synergists: {
+      en: 'Tibialis posterior & flexor hallucis longus (arch support); extensor hallucis/digitorum longus (dorsiflexion)',
+      zh: '胫骨后肌与踇长屈肌（托举足弓）；踇长/趾长伸肌（协同背屈）',
+    },
+    antagonists: {
+      en: 'Tibialis anterior & posterior (inversion) oppose fibularis longus & brevis (eversion)',
+      zh: '胫骨前/后肌（足内翻）与腓骨长/短肌（足外翻）构成内外翻动态制衡',
+    },
+    mechanicalAnalogy: {
+      en: 'A dual-axis universal joint atop a rope-and-drum windlass: the upper hinge rocks the shin over the talus for squats, the lower axis tilts side-to-side on uneven ground, and lifting the big toe cranks the underfoot cable taut to lock the arch.',
+      zh: '装在绳索绞盘上的双轴万向节：上层距小腿轴决定深蹲背屈深度，下层距下轴应对凹凸地面侧倾，大脚趾上翘则像转动绞盘把足底缆绳拉紧锁弓。',
+    },
+    notes: {
+      artist: {
+        en: 'Note the asymmetric ankle malleoli—the lateral malleolus sits lower and further back than the medial malleolus, naturally angling the hinge axis and exposing the taut tibialis anterior bowstring across the front instep.',
+        zh: '内踝高而靠前、外踝低而靠后，形成斜向踝轴；脚背勾起时胫骨前肌腱在踝前内侧如弓弦般锐利凸起。',
+      },
+      sports: {
+        en: 'Squat depth collapses into medial arch pronation or heel lift whenever ankle dorsiflexion is blocked; reactive fibularis eversion strength prevents recurring lateral ankle sprains in court sports.',
+        zh: '踝背屈受限会在深蹲时立刻转化为足弓塌陷或垫脚代偿；球类变向防崴脚的核心在于提升腓骨肌群的快速外翻反应力。',
+      },
+      medical: {
+        en: 'Inversion plantarflexion trauma ("崴脚") sequentially tears the anterior talofibular ligament (ATFL) then calcaneofibular ligament (CFL); plantar fasciitis flares at the medial calcaneal tubercle when windlass loading exceeds tissue capacity.',
+        zh: '内翻跖屈崴脚最先拉伤外踝前方的距腓前韧带（ATFL），重者累及跟腓韧带（CFL）；绞盘反复超载则诱发跟骨内侧结节足底筋膜炎。',
+      },
+    },
+    telemetry: {
+      metricLabel: { en: 'Talocrural / Subtalar', zh: '距小腿 / 距下关节' },
+      metricValue: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        const deg = Math.round(lerp(-15, 35, level));
+        return deg >= 0 ? `+${deg}° PF` : `${Math.abs(deg)}° DF`;
+      },
+      stateLabel: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        if (mode === 'isometric') return { en: 'Tripod Arch Lock', zh: '三点足弓等长锁稳' };
+        if (mode === 'eccentric') return { en: 'Controlled Landing Pronation', zh: '落地缓冲离心控制' };
+        return level > 0.55
+          ? { en: 'Windlass Engaged · Push-Off', zh: '绞盘拉紧·高刚度蹬伸' }
+          : { en: 'Dorsiflexion Ankle Rock', zh: '距骨背屈前移缓冲' };
       },
       strainPercent: (phase: number, mode: ContractionMode) =>
         Math.round(getTensionIntensity(phase, mode) * 100),
@@ -988,6 +1437,11 @@ export const TISSUES: TissueSpec[] = [
     },
   },
 ];
+
+export const TISSUES: TissueSpec[] = RAW_TISSUES.map((tissue) => ({
+  ...tissue,
+  ...TISSUE_FIELD_DATA[tissue.id],
+}));
 
 export const TISSUE_MAP: Record<TissueId, TissueSpec> = TISSUES.reduce(
   (acc, tissue) => {
