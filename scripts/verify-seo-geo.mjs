@@ -28,6 +28,8 @@ const MARKETING_DIR = path.join(ROOT, 'marketing', 'seo-geo');
 
 const WITH_PREVIEW =
   process.argv.includes('--with-preview') || process.argv.includes('--preview');
+const SKIP_MARKETING =
+  process.argv.includes('--skip-marketing') || process.argv.includes('--ci');
 
 const REQUIRED_BOTS = [
   'Googlebot',
@@ -1575,8 +1577,12 @@ async function main() {
   await checkRoutingModule(TISSUES);
 
   // R3 checks
-  section('R3 Marketing & GEO Assets (marketing/seo-geo/)');
-  checkMarketingAssets(TISSUES);
+  if (!SKIP_MARKETING) {
+    section('R3 Marketing & GEO Assets (marketing/seo-geo/)');
+    checkMarketingAssets(TISSUES);
+  } else {
+    console.log('\nSkipping R3 marketing/seo-geo checks (--skip-marketing / --ci).');
+  }
 
   if (WITH_PREVIEW) {
     await runPreviewSmokeTest();

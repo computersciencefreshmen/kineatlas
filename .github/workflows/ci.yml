@@ -32,6 +32,9 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
+      - name: Verify SEO/GEO build artifacts & 34 prerendered pages
+        run: npm run seo:verify:ci
+
       - name: Verify zero external Google Fonts references
         run: |
           if grep -iE "googleapis\.com|gstatic\.com" dist/index.html; then

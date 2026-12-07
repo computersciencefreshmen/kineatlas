@@ -1,0 +1,35 @@
+name: SEO & GEO Live Audit + IndexNow
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: seo-geo-live
+  cancel-in-progress: true
+
+jobs:
+  audit-and-indexnow:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Wait for Vercel production rollout after push
+        if: github.event_name == 'push'
+        run: sleep 60
+
+      - name: Audit live SEO/GEO endpoints & all 34 prerendered URLs
+        run: node scripts/audit-live-seo.mjs
+
+      - name: Push all sitemap URLs to IndexNow
+        run: node scripts/ping-indexnow.mjs
