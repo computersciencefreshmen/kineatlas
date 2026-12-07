@@ -1,0 +1,1186 @@
+# AnatoFlow (肌动流) — Complete Bilingual Sports Anatomy & Biomechanics Reference
+
+> Source URL: https://anatoflow.com/
+> Summary Index: https://anatoflow.com/llms.txt
+> Total Parametric Rigs: 16 (3 Free + 13 Pro) | Total Chapters: 15 | Open Field Cards: 16
+
+## Platform & Pricing Overview
+- **Architecture:** Pure vector SVG parametric 60 FPS kinematics, zero external tracking bloat, offline-ready PWA.
+- **Free Tier:** biceps-brachii, pectoralis-major, forearm-pronation (3 full rigs) + all 16 Training & Rehab Field Cards (palpation, pain signals, 1-minute screening tests, 3 prescriptions each).
+- **Pro Lifetime:** ¥99 CNY (orig. ¥199) / $39 USD (orig. $229) — all 16 rigs & 6 layers.
+- **Campus Code (BSU2026):** ¥30 off Pro → ¥69 CNY; 5-seat campus group pack: ¥49/person.
+- **Creator Plan (2-Device):** ¥249 CNY (orig. ¥499) / $99 USD (orig. $459).
+
+## 15-Chapter Curriculum Index
+### Chapter 01: Anatomy Basics / 解剖基础与微观收缩
+- Region: Foundations & Micro (基础与微观层) | Videos: 10 | Plates: 14 | Featured Tissue: `sarcomere`
+- EN Summary: Planes of motion, origin/insertion logic, fiber architecture & sarcomere cross-bridges
+- ZH Summary: 运动平面、起止点逻辑、肌纤维排列与肌节横桥滑行机制
+
+### Chapter 02: Spine & Breathing / 脊柱、胸腔与呼吸
+- Region: Thorax & Vital Pump (胸腔与内脏引擎) | Videos: 12 | Plates: 16 | Featured Tissue: `diaphragm`
+- EN Summary: Thoracic cage mechanics, diaphragmatic dome excursion & involuntary cardiac pump
+- ZH Summary: 胸廓呼吸杠杆、膈肌穹顶升降及心肌螺旋泵血节律
+
+### Chapter 03: Neck & Cervical / 颈部与颈椎链
+- Region: Cervical Axis (颈椎轴线) | Videos: 8 | Plates: 11 | Featured Tissue: `core-spine`
+- EN Summary: Sternocleidomastoid tension lines, deep cervical flexors & head balance
+- ZH Summary: 胸锁乳突肌力线、深层颈屈肌与头颅中轴平衡
+
+### Chapter 04: Abdomen & Core / 腹部与核心稳定
+- Region: Trunk Cylinder (躯干核心柱) | Videos: 11 | Plates: 15 | Featured Tissue: `core-spine`
+- EN Summary: Rectus segmentation, oblique crossovers & 360° transversus intra-abdominal bracing
+- ZH Summary: 腹直肌腱划体积、斜肌交叉力线与360°腹横肌液压支撑
+
+### Chapter 05: Shoulder Complex / 肩部复合体
+- Region: Shoulder Girdle (肩带关节群) | Videos: 16 | Plates: 22 | Featured Tissue: `deltoid-shoulder`
+- EN Summary: 2:1 scapulothoracic rhythm, 4-muscle rotator cuff centering & three-headed deltoid wrapping
+- ZH Summary: 2:1 肩胛胸壁节律、肩袖四肌下压对位与三角肌三束立体包覆
+
+### Chapter 06: Chest & Upper Back / 胸部与上背部
+- Region: Upper Torso (上躯干前后链) | Videos: 11 | Plates: 15 | Featured Tissue: `pectoralis-major`
+- EN Summary: Twisted pectoralis major insertion, serratus protraction & trapezius-latissimus balance
+- ZH Summary: 胸大肌180°扭转止点、前锯肌贴肋牵引与背阔肌力学对抗
+
+### Chapter 07: Upper Arm / 上臂屈伸肌群
+- Region: Brachium (上臂区域) | Videos: 9 | Plates: 12 | Featured Tissue: `biceps-brachii`
+- EN Summary: Biceps supination-flexion coupling, brachialis leverage & three-headed triceps arc
+- ZH Summary: 肱二头肌旋后屈肘耦合、肱肌深层杠杆与肱三头肌伸展弧线
+
+### Chapter 08: Forearm & Rotation / 前臂与旋转机制
+- Region: Antebrachium (前臂区域) | Videos: 10 | Plates: 14 | Featured Tissue: `forearm-pronation`
+- EN Summary: Radius-over-ulna diagonal crossover, pronator teres torque & brachioradialis wedge
+- ZH Summary: 桡骨斜跨尺骨轴线、旋前圆肌扭矩与肱桡肌肘窝楔形结构
+
+### Chapter 09: Hand & Wrist / 手部与腕关节
+- Region: Distal Upper Limb (远端上肢) | Videos: 9 | Plates: 13 | Featured Tissue: `forearm-pronation`
+- EN Summary: Extrinsic tendon pulleys, retinacular tunnels, thenar opposition & lumbrical precision
+- ZH Summary: 外在肌腱滑车、腕横韧带通道、大鱼际对掌与蚓状肌精细操控
+
+### Chapter 10: Pelvis & Hip / 骨盆与髋关节
+- Region: Pelvic Girdle (骨盆带) | Videos: 13 | Plates: 18 | Featured Tissue: `hip-joint-complex`
+- EN Summary: Hip-hinge gluteus maximus vs. iliopsoas balance & single-leg Trendelenburg stabilization
+- ZH Summary: 伸髋铰链臀大肌与髂腰肌制衡、骨盆倾角及单腿支撑臀中肌防坠稳定
+
+### Chapter 11: Thigh & Knee / 大腿与膝关节
+- Region: Femur & Knee (大腿与膝区) | Videos: 12 | Plates: 17 | Featured Tissue: `hamstrings`
+- EN Summary: Bi-articular hamstring cables, quadriceps patellar pulley & screw-home knee locking
+- ZH Summary: 双关节腘绳肌缆索、股四头肌髌骨滑车与膝终末螺旋锁定
+
+### Chapter 12: Lower Leg & Achilles / 小腿与跟腱弹簧
+- Region: Crus & Ankle (小腿与踝区) | Videos: 9 | Plates: 12 | Featured Tissue: `achilles-tendon`
+- EN Summary: Gastrocnemius-soleus convergence, Achilles elastic recoil & anterior shin dorsiflexors
+- ZH Summary: 腓肠肌-比目鱼肌会聚、跟腱弹性储能与胫骨前肌背屈控制
+
+### Chapter 13: Foot Arches & Ankle / 踝足复合体与足弓
+- Region: Pedal Foundation (足部支撑基座) | Videos: 10 | Plates: 14 | Featured Tissue: `ankle-joint-complex`
+- EN Summary: Talocrural dorsiflexion, subtalar fibularis control & plantar fascia windlass arch stiffening
+- ZH Summary: 距小腿背屈跖屈、距下关节腓骨肌防崴脚控制与足底筋膜绞盘抬弓
+
+### Chapter 14: Jaw & Mastication / 下颌与咀嚼肌群
+- Region: Mandibular Complex (下颌区) | Videos: 6 | Plates: 9 | Featured Tissue: `sarcomere`
+- EN Summary: Temporomandibular hinge-glide, masseter leverage & temporalis fan contraction
+- ZH Summary: 颞下颌关节铰链滑动、咬肌高力矩杠杆与颞肌扇形收紧
+
+### Chapter 15: Face & Cranium / 面部表情与颅骨
+- Region: Craniofacial (头面部) | Videos: 7 | Plates: 10 | Featured Tissue: `sarcomere`
+- EN Summary: Dermal insertion expression rings, orbicularis sphincters & cranial bony landmarks
+- ZH Summary: 止于皮肤的表情肌环、口眼轮匝肌与颅骨表面标志
+
+## All 16 Anatomical Tissues & Joint Complexes (Full Bilingual Data)
+
+### Biceps Brachii / 肱二头肌 (`biceps-brachii`)
+- **Latin Name:** *Musculus biceps brachii*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/biceps-brachii
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/biceps-brachii
+- **Classification:** Chapter 07 · Category: skeletal · Tier: Free · Regions: neck-shoulder, elbow-wrist
+- **Tagline (EN):** Two-headed supinator & elbow flexor bridging scapula to radius
+- **Tagline (ZH):** 跨越肩肘双关节的双头肌：前臂旋后与屈肘主力
+
+#### Origin (起点)
+- EN: Short head: Apex of coracoid process of scapula
+  ZH: 短头：肩胛骨喙突尖端
+- EN: Long head: Supraglenoid tubercle of scapula (via intertubercular groove)
+  ZH: 长头：肩胛骨盂上结节（经结节间沟下行）
+
+#### Insertion (止点)
+- EN: Radial tuberosity (posterior aspect)
+  ZH: 桡骨粗隆（后侧面）
+- EN: Bicipital aponeurosis (lacertus fibrosus) into medial forearm fascia
+  ZH: 肱二头肌腱膜（纤维膜）移行至前臂内侧深筋膜
+
+#### Primary Actions (主要功能)
+- EN: Supinates the forearm (most powerfully with elbow flexed ~90°)
+  ZH: 使前臂旋后（屈肘约90°时力矩最大）
+- EN: Flexes the elbow joint across supinated and neutral grips
+  ZH: 屈曲肘关节（旋后位与中立位尤佳）
+- EN: Assists shoulder flexion and stabilizes humeral head anteriorly
+  ZH: 辅助肩关节前屈，并从前方稳定肱骨头
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Musculocutaneous nerve (C5–C6) | 肌皮神经（C5–C6）
+- **Blood Supply:** Muscular branches of the brachial artery | 肱动脉肌支
+- **Synergists:** Brachialis, brachioradialis, supinator, anterior deltoid | 肱肌、肱桡肌、旋后肌、三角肌前束
+- **Antagonists:** Triceps brachii (extension), pronator teres & quadratus (pronation) | 肱三头肌（伸肘）、旋前圆肌与旋前方肌（前臂旋前）
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** A twin-cable winch wrapping around a rotating cylinder: pulling the radial tuberosity first unwraps the radius into supination, then hinges the forearm upward.
+- **Mechanical Analogy (ZH):** 像绕在旋转轴上的双缆绞盘：牵拉桡骨粗隆时先将前臂“拧回”旋后位，再拉起前臂完成屈肘。
+- **Artist / Figure Drawing (EN):** In supination the belly peaks high and tight toward the shoulder; in pronation it elongates and flattens while the brachioradialis wedges over the elbow crease.
+- **Artist / Figure Drawing (ZH):** 前臂旋后时肌腹高耸并向近端聚拢；旋前时肌腹被拉长变平，同时肱桡肌在肘窝外侧楔入形成台阶感。
+- **Sports Rehab & Training (EN):** Combine supinated curls with eccentric lowering to load both heads; shoulder extension (incline curls) pre-stretches the long head across the glenohumeral joint.
+- **Sports Rehab & Training (ZH):** 结合旋后弯举与慢速离心下放可充分刺激双头；上斜弯举使肩后伸，可对长头施加额外预拉长。
+- **Clinical Medicine (EN):** Long head tendonitis presents with anterior shoulder tenderness in the bicipital groove; proximal rupture produces the classic distal "Popeye" bulge.
+- **Clinical Medicine (ZH):** 长头腱炎常在结节间沟处出现压痛；近端长头腱断裂时，远端肌腹回缩形成典型“大力水手征”。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Flex elbow to 90° and supinate against light resistance. Trace the firm belly up into the bicipital groove just lateral to the coracoid process (long head tendon) and follow the taut distal cord into the radial tuberosity in the cubital fossa.
+- **Palpation (ZH):** 屈肘90°并在轻阻力下旋后前臂：沿隆起肌腹向上摸至肩峰前下方、喙突外侧的结节间沟处可触及长头肌腱；向下可在肘窝深处触及止于桡骨粗隆的硬韧腱索。
+- **Pain & Compensation Signals:**
+  1. EN: Sharp anterior shoulder pinch in the bicipital groove during bench press bottom position or overhead lowering.
+     ZH: 卧推最低点或过顶下放时，肩前方结节间沟处出现尖锐刺痛或弹响。
+  2. EN: Shoulder shrugging / anterior humeral glide during curls to compensate for weak scapular depression.
+     ZH: 弯举或划船时出现明显耸肩、肱骨头前移代偿，说明肩胛下压与核心稳定不足。
+  3. EN: Distal cubital crease ache after heavy pronated/supinated pulling (deadlifts, chin-ups).
+     ZH: 大重量正手硬拉或反手引体后，肘窝远端肌腱止点出现牵拉酸痛。
+- **1-Minute Screening Test:** Speed's Test (Long Head Tendon Screen) / Speed 试验（肱二头肌长头腱筛查）
+  - Procedure (EN): Client elevates straight arm forward to 60°–90° with forearm fully supinated (palm up) while examiner applies downward resistance at the wrist.
+  - Procedure (ZH): 受试者伸直手臂前屈至60°–90°、前臂完全旋后（掌心向上），检查者在腕部施加向下阻力并嘱其对抗维持。
+  - Positive Sign (EN): Localized pain or tenderness in the anterior bicipital groove indicates long head tendinopathy or superior labral stress.
+  - Positive Sign (ZH): 结节间沟前侧出现局限性压痛或刺痛，提示肱二头肌长头腱炎或上盂唇（SLAP）受累风险。
+- **Prescriptions (3-Step Intervention):**
+  1. **Eccentric Supinated Incline Curl / 上斜仰卧离心旋后弯举** (3 sets × 8–10 reps (4s eccentric) | 3 组 × 8–10 次（4 秒慢速离心）)
+     - Cue (EN): Pin shoulder blades back onto the 45° bench; initiate with palm turning up and lower slowly without letting the humeral head roll forward.
+     - Cue (ZH): 肩胛骨贴紧45°斜板不耸肩；由掌心旋后带动屈肘，4秒离心下放全程锁住肱骨头居中。
+  2. **Isometric Wall-Push Supination Hold / 屈肘90°抗阻旋后等长激活** (3 sets × 20s hold / side | 每侧 3 组 × 20 秒静力保持)
+     - Cue (EN): Keep elbow tucked at ribs, press radial border of fist outward into a band or doorway to rebuild tendon load tolerance.
+     - Cue (ZH): 上臂夹紧肋侧，以拇指侧向外拧转对抗弹力带或门框，安全重建肌腱耐受度。
+  3. **Bicipital Groove & Anterior Capsule Soft-Tissue Release / 二头肌腹与前胸小肌筋膜松解** (60s per side pre-session | 训练前每侧 60 秒轻柔滚压)
+     - Cue (EN): Glide a lacrosse ball along the mid-belly and medial pec minor border—avoid pressing directly onto the bone of the groove.
+     - Cue (ZH): 用筋膜球沿肌腹中段及胸小肌前缘慢推放松，避开直接死压结节间沟骨面。
+
+### Pectoralis Major / 胸大肌 (`pectoralis-major`)
+- **Latin Name:** *Musculus pectoralis major*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/pectoralis-major
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/pectoralis-major
+- **Classification:** Chapter 06 · Category: skeletal · Tier: Free · Regions: neck-shoulder
+- **Tagline (EN):** Convergent fan with twisted tendon crossing clavicle & sternum to humerus
+- **Tagline (ZH):** 扇形会聚与“扭转肌腱”结构：连接锁骨胸骨与肱骨
+
+#### Origin (起点)
+- EN: Clavicular head: Medial half of anterior clavicle
+  ZH: 锁骨部：锁骨内侧半前面
+- EN: Sternocostal head: Anterior sternum & costal cartilages 1–6
+  ZH: 胸肋部：胸骨前面及第1–6肋软骨
+- EN: Abdominal part: Aponeurosis of external oblique
+  ZH: 腹部：腹外斜肌腱膜前层
+
+#### Insertion (止点)
+- EN: Crest of greater tubercle (lateral lip of intertubercular sulcus) of humerus
+  ZH: 肱骨大结节嵴（结节间沟外侧唇）
+
+#### Primary Actions (主要功能)
+- EN: Horizontal adduction and internal rotation of the humerus
+  ZH: 使肱骨水平内收与内旋
+- EN: Clavicular head flexes the arm; sternocostal head extends a flexed arm
+  ZH: 锁骨部协助屈肩；胸肋部将高举的手臂向下伸展拉回
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Lateral pectoral nerve (C5–C7) & medial pectoral nerve (C8–T1) | 胸外侧神经（C5–C7）与胸内侧神经（C8–T1）
+- **Blood Supply:** Pectoral branch of thoracoacromial artery & internal thoracic perforators | 胸肩峰动脉胸肌支及胸廓内动脉穿支
+- **Synergists:** Anterior deltoid, coracobrachialis, subscapularis, latissimus dorsi (adduction) | 三角肌前束、喙肱肌、肩胛下肌、背阔肌（内收）
+- **Antagonists:** Posterior deltoid, infraspinatus, teres minor, middle trapezius & rhomboids | 三角肌后束、冈下肌、小圆肌、中斜方肌与菱形肌
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** A 180°-twisted sail sheet: abdominal fibers fold underneath clavicular fibers before anchoring, keeping every strand equal in length when the arm raises overhead.
+- **Mechanical Analogy (ZH):** 像翻转180°的风帆：下部肌纤维向上折叠穿行于锁骨部深面，保证手臂高举过顶时各束纤维同步展开而不过度撕扯。
+- **Artist / Figure Drawing (EN):** Think of the chest as two stacked beveled plates curving around a barrel ribcage; the lower tendon twist creates the crisp anterior axillary fold when the arm lifts.
+- **Artist / Figure Drawing (ZH):** 将胸大肌视为包裹圆桶胸廓的两块斜切体积块；抬臂时远端扭转肌腱形成锐利的腋前壁折线。
+- **Sports Rehab & Training (EN):** Align pressing angles with fiber direction: incline targets upper clavicular fibers, flat targets mid-sternal fibers, and dips/decline bias the lower costal fan.
+- **Sports Rehab & Training (ZH):** 推举轨迹应顺应肌纤维走向：上斜对准锁骨束，平板主导胸肋中束，双杠臂屈伸激活下部肋骨束。
+- **Clinical Medicine (EN):** Distal avulsion near the humeral crest typically happens during heavy eccentric bench press, causing loss of the anterior axillary fold contour.
+- **Clinical Medicine (ZH):** 远端止点撕脱多发生于大重量离心卧推瞬间，临床表现为腋前皱襞轮廓消失与内收无力。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Place fingers just below the medial clavicle to trace the clavicular head, sweep along the lateral sternal border for the sternocostal head, and pinch the thick twisted tendon forming the anterior axillary fold as it dives under the deltoid.
+- **Palpation (ZH):** 手指置于锁骨内侧半下方可触及锁骨束，沿胸骨外缘向下可摸到胸肋束；内收手臂时，在腋窝前壁可捏及厚实的扭转止点肌腱。
+- **Pain & Compensation Signals:**
+  1. EN: Rounded-shoulder posture with protracted scapulae pulling the humeral head anteriorly at rest.
+     ZH: 静态站姿出现明显含胸圆肩、肩胛骨前引，导致肱骨头前移并压迫肩峰下间隙。
+  2. EN: Anterior axillary crease tightness or sharp sting at the bottom of wide-grip bench press or dips.
+     ZH: 宽距卧推或双杠臂屈伸最深处，腋前壁止点处出现紧绷拉扯或锐痛。
+  3. EN: Rib flare and lumbar hyperextension during overhead reach caused by tight sternocostal fibers.
+     ZH: 举手过顶时因胸肋束过紧拉不动，出现明显肋骨外翻与腰椎反弓代偿。
+- **1-Minute Screening Test:** Supine Pectoralis Length & Rib-Control Screen / 仰卧胸大肌延展度与肋廓控制筛查
+  - Procedure (EN): Lie supine with knees bent, flatten lower back to floor, and abduct arms to 90° (clavicular) and 135° (sternal) with palms up.
+  - Procedure (ZH): 受试者仰卧屈膝、腰椎贴地维持肋骨不外翻，双臂掌心朝上分别外展至90°（测锁骨/胸肋束）与135°（测下束）自然下垂。
+  - Positive Sign (EN): Elbows/forearms remain suspended off the table or lumbar spine arches upward to let the arms drop.
+  - Positive Sign (ZH): 前臂/肘部悬空无法贴近床面，或必须靠腰部反弓、肋骨翘起才能让手臂落下，提示胸大肌及胸小肌短缩。
+- **Prescriptions (3-Step Intervention):**
+  1. **Doorway 90°/135° Contract-Relax Release / 门框 90°/135° 收缩-放松牵伸** (2 sets × (6s press + 25s exhale stretch) | 2 组 ×（轻推门框 6 秒 + 呼气延展 25 秒）)
+     - Cue (EN): Stagger stance, keep ribs stacked down, lightly press forearm into frame for 6s then exhale to glide chest forward without shrugging.
+     - Cue (ZH): 弓箭步稳住骨盆与肋骨不顶腰，前臂轻推门框发力6秒后放松呼气，身体整体前移而非单肩前顶。
+  2. **Tempo Floor Press / Scapular-Anchored Push-Up / 肩胛后缩锁定俯卧撑 / 地板卧推** (3 sets × 10 reps (3-1-1 tempo) | 3 组 × 10 次（3秒下放-1秒停顿-1秒推起）)
+     - Cue (EN): Maintain 45° elbow tuck and squeeze shoulder blades together slightly as chest lowers to prevent anterior humeral dump.
+     - Cue (ZH): 大臂与躯干呈45°夹角，下放时主动引导肩胛轻微后缩贴肋，严防肩头前扣塌陷。
+  3. **Prone Y-T-W Posterior Counterbalance / 俯卧 Y-T-W 背部拮抗强化** (2 sets × 10 reps each angle | 2 组 × 每个角度各 10 次)
+     - Cue (EN): Initiate lift from lower trapezius and rhomboids with thumbs pointed up to restore anterior-posterior shoulder balance.
+     - Cue (ZH): 拇指朝上，由中下斜方肌与菱形肌先启动抬臂，重新建立胸背前后力矩平衡。
+
+### Forearm Pronation & Supination / 前臂旋前与旋后 (`forearm-pronation`)
+- **Latin Name:** *Articulatio radioulnaris · M. pronator teres / supinator*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/forearm-pronation
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/forearm-pronation
+- **Classification:** Chapter 08 · Category: joint · Tier: Free · Regions: elbow-wrist
+- **Tagline (EN):** Radius pivoting diagonally across a stationary ulna around a single rotational axis
+- **Tagline (ZH):** 尺骨稳定为轴、桡骨斜向跨越翻腕的螺旋关节机制
+
+#### Origin (起点)
+- EN: Pronator teres: Medial epicondyle of humerus & coronoid process of ulna
+  ZH: 旋前圆肌：肱骨内上髁及尺骨冠突
+- EN: Supinator: Lateral epicondyle of humerus & supinator crest of ulna
+  ZH: 旋后肌：肱骨外上髁及尺骨旋后肌嵴
+
+#### Insertion (止点)
+- EN: Pronator teres: Middle lateral shaft of radius (pronator tuberosity)
+  ZH: 旋前圆肌：桡骨体中部外侧面（旋前肌粗隆）
+- EN: Supinator: Proximal lateral, posterior & anterior thirds of radius
+  ZH: 旋后肌：桡骨近端外、后、前面上1/3
+
+#### Primary Actions (主要功能)
+- EN: Pronation: Radius swings anteriorly and diagonally over the ulna (~85°)
+  ZH: 旋前：桡骨远端向前内侧翻转，交叉跨过尺骨（约85°）
+- EN: Supination: Radius uncrosses back parallel to the ulna (~85°)
+  ZH: 旋后：桡骨复位并与尺骨恢复平行排列（约85°）
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Median nerve (pronators, C6–T1) & posterior interosseous nerve (supinator, C6–C7) | 正中神经（旋前肌群，C6–T1）与骨间后神经（旋后肌，C6–C7）
+- **Blood Supply:** Ulnar, radial & anterior/posterior interosseous arteries | 尺动脉、桡动脉及骨间前/后动脉
+- **Synergists:** Pronator quadratus (pronation); biceps brachii (high-torque supination) | 旋前方肌（协同旋前）；肱二头肌（强力旋后）
+- **Antagonists:** Pronator teres/quadratus directly oppose supinator & biceps brachii | 旋前圆肌/旋前方肌与旋后肌/肱二头肌互为拮抗对
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** Two parallel rails where one rail (the radius) swings around an oblique axle running from the capitulum to the ulnar head, flipping the palm without moving the elbow.
+- **Mechanical Analogy (ZH):** 两根原本平行的导轨中，桡骨围绕“肱骨小头—尺骨头”斜轴画弧摆动，使手掌无需摆动肘部即可完成170°翻转。
+- **Artist / Figure Drawing (EN):** Never draw forearm muscles straight like cylinders—trace the diagonal crossing of the radius so the wrist silhouette visibly twists from wide-flat to narrow-tilted.
+- **Artist / Figure Drawing (ZH):** 切勿把前臂画成僵直圆柱：抓住桡骨斜跨尺骨的瞬间，腕部轮廓会从宽平瞬间翻转为斜切窄面。
+- **Sports Rehab & Training (EN):** Tennis serves, baseball pitches, and kettlebell cleans rely on rapid pronation-supination torque; weak pronator teres overloads the medial ulnar collateral ligament.
+- **Sports Rehab & Training (ZH):** 网球发球、棒球投掷与壶铃翻腕高度依赖快速旋转力矩；旋前圆肌力量不足会增加肘内侧副韧带负荷。
+- **Clinical Medicine (EN):** Median nerve entrapment between the two heads of pronator teres causes pronator syndrome; posterior interosseous nerve compression under the arcade of Frohse affects supinator.
+- **Clinical Medicine (ZH):** 正中神经穿行旋前圆肌两头间可引发旋前圆肌综合征；骨间后神经在Frohse弓受压则伴随旋后肌区痛与伸指无力。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Locate the medial epicondyle and glide 2 cm distally/laterally across the pronator teres belly as the client pronates; for the supinator, palpate just distal to the lateral epicondyle deep beneath the mobile wad (brachioradialis).
+- **Palpation (ZH):** 在肘内侧摸到肱骨内上髁，向远端外侧斜移约2 cm并嘱受试者旋前，即可触及旋前圆肌；在肱骨外上髁远端、肱桡肌深面可按压到旋后肌与伸腕总腱。
+- **Pain & Compensation Signals:**
+  1. EN: Lateral epicondyle sharp ache when gripping a dumbbell, mouse, or pouring a kettle (tennis elbow overload).
+     ZH: 抓握哑铃、拧毛巾、用鼠标或倒水时肱骨外上髁锐痛（典型网球肘过载信号）。
+  2. EN: Medial elbow tightness and tingling toward the palm/index finger from pronator teres clamping the median nerve.
+     ZH: 肘内侧紧绷伴前臂掌侧/示指酸胀麻木，常见于旋前圆肌过紧卡压正中神经。
+  3. EN: Wrist flaring or shoulder internal rotation compensating for limited forearm pronation/supination (<75°).
+     ZH: 前臂旋转角度不足（<75°）时，翻腕抓握会代偿为手腕甩动或肩关节过度内旋。
+- **1-Minute Screening Test:** 90°-Elbow Pronation/Supination & Cozen Screen / 屈肘90°前臂旋转角 + Cozen 网球肘筛查
+  - Procedure (EN): Pin elbows to ribs flexed 90° holding a pen upright in each fist; rotate palms down (pronation) and up (supination), then resist wrist extension with elbow extended.
+  - Procedure (ZH): 双肘贴紧肋骨屈曲90°、双手竖握笔杆，分别做极限旋前与旋后对比左右对称度；随后伸肘抗阻背伸手腕（Cozen试验）。
+  - Positive Sign (EN): Rotation <75° or >10° side-to-side asymmetry, or sharp lateral epicondyle pain during resisted wrist extension.
+  - Positive Sign (ZH): 旋转角度不足75°、双侧相差>10°，或抗阻伸腕诱发肱骨外上髁锐痛，提示旋前/旋后受限及伸肌总腱过载。
+- **Prescriptions (3-Step Intervention):**
+  1. **Offset Hammer / Mace Pronation-Supination Lever / 偏心锤杆抗阻旋前-旋后训练** (3 sets × 12 slow rotations / side | 每侧 3 组 × 12 次慢速控制旋转)
+     - Cue (EN): Rest forearm on thigh with elbow at 90°; control 3s rotation to each end range without letting the wrist deviate ulnarly or radially.
+     - Cue (ZH): 前臂稳放于大腿面锁定肘角，用3秒匀速将重锤向旋前与旋后两端控制下放，手腕保持中立不甩动。
+  2. **Tyler Twist / Eccentric Wrist Extensor Load / 弹力棒扭转 / 离心伸腕减压练习** (3 sets × 15 reps (3s eccentric) | 3 组 × 15 次（3 秒离心回放）)
+     - Cue (EN): Assist wrist into extension with the opposite hand, then slowly lower with the target forearm to remodel lateral epicondyle collagen.
+     - Cue (ZH): 用健侧手辅助抬高患侧手腕至背伸位，再单独由患侧做3秒慢速离心下放，重塑伸腕肌腱胶原排列。
+  3. **Pronator Teres & Brachioradialis Pin-and-Stretch / 旋前圆肌与肱桡肌按压滑移松解** (45–60s per zone | 每处 45–60 秒动态按压伸展)
+     - Cue (EN): Apply gentle thumb pressure just distal to the medial/lateral elbow creases while slowly rotating forearm through full supination and pronation.
+     - Cue (ZH): 拇指轻柔按住肘内/外侧肌腹压痛点，同时缓慢来回旋转前臂做主动滑动松解。
+
+### Deltoid Shoulder Complex / 三角肌肩部复合体 (`deltoid-shoulder`)
+- **Latin Name:** *Musculus deltoideus*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/deltoid-shoulder
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/deltoid-shoulder
+- **Classification:** Chapter 05 · Category: skeletal · Tier: Pro · Regions: neck-shoulder
+- **Tagline (EN):** Three-headed multipennate cap wrapping clavicle, acromion & scapular spine
+- **Tagline (ZH):** 前中后三束羽状肌帽：包覆锁骨、肩峰与肩胛冈的立体肩甲
+
+#### Origin (起点)
+- EN: Anterior head: Lateral third of clavicle
+  ZH: 前束：锁骨外侧1/3前缘
+- EN: Lateral head: Lateral margin & superior surface of acromion
+  ZH: 中束：肩峰外侧缘及上面
+- EN: Posterior head: Inferior lip of spine of scapula
+  ZH: 后束：肩胛冈下唇
+
+#### Insertion (止点)
+- EN: Deltoid tuberosity on lateral midshaft of humerus
+  ZH: 肱骨体中段外侧三角肌粗隆
+
+#### Primary Actions (主要功能)
+- EN: Lateral head abducts the arm from ~15° to 90°+ (assisted by upward scapular rotation)
+  ZH: 中束主导肩外展（约15°–90°以上，配合肩胛骨上回旋）
+- EN: Anterior head flexes & internally rotates; posterior head extends & externally rotates
+  ZH: 前束司屈肩与内旋；后束司伸肩与外旋
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Axillary nerve (C5–C6) | 腋神经（C5–C6）
+- **Blood Supply:** Posterior circumflex humeral artery & deltoid branch of thoracoacromial artery | 旋肱后动脉及胸肩峰动脉三角肌支
+- **Synergists:** Supraspinatus (initiates 0°–15° abduction), upper trapezius & serratus anterior | 冈上肌（启动0°–15°外展）、上斜方肌与前锯肌
+- **Antagonists:** Latissimus dorsi, teres major & pectoralis major (humeral adduction) | 背阔肌、大圆肌与胸大肌（肩内收）
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** Three guy-wires radiating off a curved shelf (acromion) to a single peg on the humerus: multipennate central fibers pack short, high-force strands to hoist the entire arm lever.
+- **Mechanical Analogy (ZH):** 从弧形屋檐（肩峰与锁骨）垂向肱骨锚点的三向拉索：中束采用短而密集的多羽状纤维，专门提供举起整条手臂的爆发力。
+- **Artist / Figure Drawing (EN):** Never draw the shoulder as a simple sphere—divide it into three interlocking teardrop planes whose wedge tip dives cleanly between biceps and triceps.
+- **Artist / Figure Drawing (ZH):** 不要把肩膀画成圆球：将其拆成三块相互咬合的泪滴状斜面，下端楔入肱二头肌与肱三头肌之间。
+- **Sports Rehab & Training (EN):** Because the lateral deltoid peaks around 60°–90° of abduction, lateral raises in the scapular plane (~30° forward) maximize torque while sparing the subacromial space.
+- **Sports Rehab & Training (ZH):** 中束外展力矩在60°–90°达到高峰；沿肩胛平面（前倾约30°）侧平举既能最大化发力，又避免肩峰下撞击。
+- **Clinical Medicine (EN):** Axillary nerve injury from surgical neck humeral fracture or inferior shoulder dislocation flattens the lateral shoulder contour and causes regimental badge sensory loss.
+- **Clinical Medicine (ZH):** 肱骨外科颈骨折或肩关节下脱位易损伤腋神经，导致“方肩畸形”及三角肌外侧“徽章区”感觉减退。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Trace the lateral clavicle (anterior head), lateral acromial border (lateral head), and inferior scapular spine (posterior head) converging downward to the V-shaped deltoid tuberosity on the mid-lateral humerus.
+- **Palpation (ZH):** 依次沿锁骨外1/3（前束）、肩峰外缘（中束）与肩胛冈下缘（后束）向下汇聚，可在肱骨中段外侧摸到“V”形三角肌粗隆止点。
+- **Pain & Compensation Signals:**
+  1. EN: Painful arc between 60° and 120° during lateral raises when internal rotation pinches the subacromial space.
+     ZH: 侧平举至60°–120°区间出现肩外侧疼痛弧，多因内旋位强行外展诱发肩峰撞击。
+  2. EN: Upper trapezius hiking before 30° abduction, turning lateral raises into a neck-shrug pattern.
+     ZH: 外展刚过30°就明显耸肩、上斜方肌率先代偿紧绷，造成颈肩酸痛。
+  3. EN: Deltoid tuberosity referral ache radiating down the upper lateral arm during overhead pressing.
+     ZH: 过顶推举时肱骨外侧三角肌止点区域出现深层酸胀或牵涉痛。
+- **1-Minute Screening Test:** Painful Arc & Scapular-Plane Elevation Check / 60°–120°疼痛弧与肩胛平面抬臂对比测试
+  - Procedure (EN): Raise straight arms in pure coronal plane with thumbs down, then repeat 30° forward in the scapular plane with thumbs rotated upward (external rotation).
+  - Procedure (ZH): 先让双臂在正侧面（冠状面）拇指朝下外展至头顶，再前移30°进入肩胛平面、拇指朝外上方重复抬臂对比。
+  - Positive Sign (EN): Mid-arc pain (60°–120°) that eases immediately when switching to external rotation in the scapular plane indicates deltoid upward shear overpowering cuff centering.
+  - Positive Sign (ZH): 正侧面抬臂在60°–120°出现痛感，改到肩胛平面外旋位后痛感明显减轻，提示三角肌向上剪切力压过肩袖下压对位。
+- **Prescriptions (3-Step Intervention):**
+  1. **Scapular-Plane Scaption Raise (30° Forward) / 肩胛平面前斜30°侧平举** (3 sets × 12–15 reps | 3 组 × 12–15 次)
+     - Cue (EN): Angle arms 30° ahead of the torso, keep thumbs neutral-up, and reach arms outward toward walls rather than shrugging upward.
+     - Cue (ZH): 双臂置于身体前斜30°肩胛平面，拇指微朝上，发力意念是“向两侧墙壁远伸”而非向上耸肩。
+  2. **Band-Resisted Face Pull to External Rotation / 弹力带面拉接外旋（后束+肩袖协同）** (3 sets × 15 reps (2s squeeze) | 3 组 × 15 次（顶峰停顿 2 秒）)
+     - Cue (EN): Pull rope toward forehead while rotating knuckles back so posterior deltoid and infraspinatus balance anterior tightness.
+     - Cue (ZH): 拉向额头高度同时将手背向后翻旋，让三角肌后束与冈下肌共同平衡前侧紧绷。
+  3. **Anterior Deltoid & Pec-Delt Groove Release / 三角肌前束与三角胸大肌沟松解** (60s per side | 每侧 60 秒轻柔放松)
+     - Cue (EN): Use light fingertip or soft-ball pressure along the deltopectoral groove just below the lateral clavicle without compressing the cephalic vein.
+     - Cue (ZH): 在锁骨外下方三角胸大肌沟沿线用软球或指腹轻柔滚动，促进前侧筋膜滑移、勿暴力深按。
+
+### Scapulothoracic Complex / 肩胛胸壁复合体 (`scapulothoracic-complex`)
+- **Latin Name:** *Articulatio scapulothoracica · Force Couple*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/scapulothoracic-complex
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/scapulothoracic-complex
+- **Classification:** Chapter 05 · Category: joint · Tier: Pro · Regions: neck-shoulder, spine-core
+- **Tagline (EN):** 2:1 scapulohumeral rhythm driven by trapezius & serratus anterior upward rotation
+- **Tagline (ZH):** 上下斜方肌与前锯肌力偶协同：驱动 0°–180° 2:1 肩肱节律上回旋
+
+#### Origin (起点)
+- EN: Upper trapezius: External occipital protuberance, nuchal ligament & C7 spinous process
+  ZH: 上斜方肌：枕外隆凸、项韧带及C7棘突
+- EN: Lower trapezius: Spinous processes of T4–T12 vertebrae
+  ZH: 下斜方肌：第4–12胸椎（T4–T12）棘突
+- EN: Serratus anterior: Outer surfaces of upper 8–9 ribs along anterolateral thorax
+  ZH: 前锯肌：第1–8/9肋骨外侧面（前外侧胸壁）
+
+#### Insertion (止点)
+- EN: Upper trapezius: Lateral third of clavicle & acromion
+  ZH: 上斜方肌：锁骨外侧1/3及肩峰
+- EN: Lower trapezius: Medial base (tubercle) of the scapular spine
+  ZH: 下斜方肌：肩胛冈内侧基底部（肩胛冈结节）
+- EN: Serratus anterior: Anterior surface of medial scapular border & inferior angle
+  ZH: 前锯肌：肩胛骨内侧缘前面及下角深面
+
+#### Primary Actions (主要功能)
+- EN: Coordinates 2:1 scapulohumeral rhythm: ~120° glenohumeral + ~60° scapular upward rotation for 180° overhead reach
+  ZH: 协同完成 2:1 肩肱节律：约120°盂肱外展叠加60°肩胛上回旋，共同实现180°过顶举臂
+- EN: Serratus anterior protracts and hugs the medial scapular border flush against the ribcage to prevent scapular winging
+  ZH: 前锯肌将肩胛内侧缘与下角紧贴胸廓前引固定，防止出现“翼状肩胛”翘起
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Spinal accessory nerve (CN XI, trapezius) & long thoracic nerve (C5–C7, serratus anterior) | 副神经（CN XI，支配斜方肌）与胸长神经（C5–C7，支配前锯肌）
+- **Blood Supply:** Transverse cervical artery (trapezius) & lateral thoracic / thoracodorsal arteries (serratus anterior) | 颈横动脉（斜方肌）及胸外侧动脉、胸背动脉（前锯肌）
+- **Synergists:** Deltoid, supraspinatus, rhomboids (eccentric control during upward rotation) | 三角肌、冈上肌、菱形肌（上回旋时协同控制姿态）
+- **Antagonists:** Pectoralis minor, levator scapulae & rhomboids (downward rotation & anterior scapular tilt) | 胸小肌、肩胛提肌与菱形肌（下回旋及肩胛前倾拮抗）
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** A three-person steering wheel crew turning a triangular turntable: upper trap lifts the outer rim, lower trap pulls the inner hub down, and serratus wraps the bottom corner forward around the barrel.
+- **Mechanical Analogy (ZH):** 三人合拧一个三角形方向盘：上斜方肌提拉外缘、下斜方肌下拉内侧根部、前锯肌抱住下角向前外侧顺肋旋转。
+- **Artist / Figure Drawing (EN):** As the arm rises overhead, the scapula is never static—its inferior angle swings markedly outward into the armpit silhouette while the clavicle elevates ~30° like a crane boom.
+- **Artist / Figure Drawing (ZH):** 手臂高举时肩胛骨并非静止：肩胛下角会大幅向外侧旋转滑至腋下轮廓，同时锁骨像起重机吊臂一样上抬约30°。
+- **Sports Rehab & Training (EN):** Overhead athletes need balanced lower-trap and serratus recruitment; upper-trap dominance creates shrugging without true upward rotation, choking the subacromial space.
+- **Sports Rehab & Training (ZH):** 过顶项目必须强化下斜方肌与前锯肌的协同上回旋；若仅有上斜方肌代偿耸肩，会导致肩峰下空间被挤压。
+- **Clinical Medicine (EN):** Long thoracic nerve palsy (C5–C7) weakens serratus anterior, producing classic medial-border winged scapula during wall push-ups and limiting overhead flexion past ~120°.
+- **Clinical Medicine (ZH):** 胸长神经损伤致前锯肌麻痹时，推墙或抬臂离心下放可见典型肩胛骨内侧缘翘起（翼状肩），举臂常受限。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Trace the medial scapular border from superior angle to inferior angle (T2–T7 level), palpate the upper trapezius ridge laterally to the acromion, slide inferomedially along the lower trapezius from T7–T12 to the spine root, and feel the serrated finger-like slips of serratus anterior on ribs 4–8 along the mid-axillary line.
+- **Palpation (ZH):** 沿T2–T7水平摸清肩胛骨内侧缘至下角；上方触及上斜方肌止于肩峰外缘，向内下延至T7–T12可触及下斜方肌；在腋中线第4–8肋表面推掌前伸时可触及前锯肌锯齿状肌腹。
+- **Pain & Compensation Signals:**
+  1. EN: Medial scapular border or inferior angle lifting away from the ribcage during push-ups or lowering arms (winged scapula).
+     ZH: 做俯卧撑、墙壁滑行或抬臂慢放时，肩胛骨内侧缘或下角翘离胸壁（翼状肩胛代偿）。
+  2. EN: Early upper trapezius / levator scapulae neck cramping during overhead reaches due to weak lower trapezius & serratus upward rotation.
+     ZH: 前锯肌与下斜方肌上回旋力偶不足，导致举手时上斜方肌与肩胛提肌提前代偿酸僵。
+  3. EN: Anterior scapular tilt compressing the subacromial space at 90°–140° elevation.
+     ZH: 肩胛骨前倾与上回旋不足，使手臂抬高至90°–140°时大结节撞击肩峰。
+- **1-Minute Screening Test:** Wall Push-Up Plus & Overhead 2:1 Rhythm Screen / 靠墙前推（Push-Up Plus）与过顶2:1节律筛查
+  - Procedure (EN): Perform a slow wall push-up with maximal protraction at the top, then raise both arms smoothly from 0° to 180° while observing scapular inferior angle travel from behind.
+  - Procedure (ZH): 受试者先做慢速靠墙俯卧撑至顶峰用力前推肩胛；随后从体侧匀速举臂至180°再慢放，从后方观察肩胛下角滑动轨迹。
+  - Positive Sign (EN): Medial border/inferior angle winging off the ribs during protraction or eccentric lowering, or asymmetric/delayed scapular upward rotation past 60°.
+  - Positive Sign (ZH): 前推或慢放瞬间肩胛内侧缘/下角翘起（翼状肩阳性），或举臂过60°后肩胛骨仍卡滞、无法平滑外旋上移。
+- **Prescriptions (3-Step Intervention):**
+  1. **Forearm Wall Slide with Foam Roller Lift-Off / 泡沫轴前臂靠墙上滑（前锯肌+下斜方肌力偶）** (3 sets × 10 slow slides | 3 组 × 10 次慢速上滑)
+     - Cue (EN): Keep forearms parallel pressing gently into the roller to wrap the serratus around the ribs, gliding arms up into a Y without flaring lower ribs.
+     - Cue (ZH): 前臂平行轻压泡沫轴激活前锯肌贴肋，保持下肋收紧不顶腰，顺势向上推滑至Y字位。
+  2. **Prone Lower-Trapezius Y-Raise (45°–135°) / 俯卧下斜方肌 135° Y 字抬举** (3 sets × 12 reps (2s hold) | 3 组 × 12 次（顶峰稳停 2 秒）)
+     - Cue (EN): Depress shoulder blades down toward opposite back pockets before lifting thumbs 10 cm off the floor.
+     - Cue (ZH): 抬臂前先将肩胛骨向对侧后裤袋方向下沉贴紧，再以拇指朝上轻抬手臂约10厘米。
+  3. **Pec Minor & Upper Trap Down-Regulation Release / 胸小肌与上斜方肌减张松解** (60s per side prior to activation | 激活前每侧 60 秒轻柔松解)
+     - Cue (EN): Release anterior coracoid pull (pec minor) with a soft ball against a wall so the scapula can freely posteriorly tilt and upwardly rotate.
+     - Cue (ZH): 靠墙用软球轻压喙突下方的胸小肌，先解除前侧向下拉扯，再激活前锯肌上回旋。
+
+### Rotator Cuff (4-Muscle Synergy) / 肩袖肌群（4肌协同稳定） (`rotator-cuff`)
+- **Latin Name:** *Musculi cuff rotatoria (SITS)*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/rotator-cuff
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/rotator-cuff
+- **Classification:** Chapter 05 · Category: skeletal · Tier: Pro · Regions: neck-shoulder
+- **Tagline (EN):** Supraspinatus, infraspinatus, teres minor & subscapularis centering the humeral head
+- **Tagline (ZH):** 冈上肌、冈下肌、小圆肌与肩胛下肌协同下压居中，对抗肩峰下撞击
+
+#### Origin (起点)
+- EN: Supraspinatus: Supraspinous fossa of scapula
+  ZH: 冈上肌：肩胛骨冈上窝
+- EN: Infraspinatus & Teres minor: Infraspinous fossa & upper lateral border of scapula
+  ZH: 冈下肌与小圆肌：肩胛骨冈下窝及外侧缘上2/3
+- EN: Subscapularis: Subscapular fossa (anterior costal surface of scapula)
+  ZH: 肩胛下肌：肩胛骨前面肩胛下窝
+
+#### Insertion (止点)
+- EN: Greater tubercle of humerus: Superior, middle & inferior facets (S-I-T)
+  ZH: 肱骨大结节上、中、下三个压迹（冈上肌、冈下肌、小圆肌）
+- EN: Lesser tubercle of humerus: Anteriorly via subscapularis tendon
+  ZH: 肱骨小结节（肩胛下肌腱止于前方）
+
+#### Primary Actions (主要功能)
+- EN: Concavity-compression & humeral head depression: pulls the humeral head downward and medially into the glenoid to counter upward deltoid shear
+  ZH: 凹凸加压与肱骨头下压：将肱骨头向内下方拉入关节盂，抵消三角肌向上剪切力并保护肩峰下间隙
+- EN: Supraspinatus initiates 0°–15° abduction; infraspinatus & teres minor externally rotate; subscapularis internally rotates
+  ZH: 冈上肌启动0°–15°外展；冈下肌与小圆肌主导外旋；肩胛下肌主导内旋前稳
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Suprascapular nerve (C5–C6: supra/infraspinatus), axillary nerve (teres minor), upper/lower subscapular nerves (subscapularis) | 肩胛上神经（冈上/冈下肌）、腋神经（小圆肌）、肩胛下神经（肩胛下肌）
+- **Blood Supply:** Suprascapular, circumflex scapular & posterior circumflex humeral arteries (critical hypovascular zone ~1 cm proximal to supraspinatus insertion) | 肩胛上动脉、旋肩胛动脉及旋肱后动脉（冈上肌止点近端约1 cm存在相对少血供危险区）
+- **Synergists:** Long head of biceps brachii (anterior superior stabilizer), deltoid & lower trapezius | 肱二头肌长头（前上方协同压稳）、三角肌及下斜方肌
+- **Antagonists:** Internal cuff (subscapularis) and external cuff (infraspinatus/teres minor) form an anterior-posterior transverse force couple | 前侧肩胛下肌与后侧冈下肌/小圆肌构成前后横向力偶互制平衡
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** Four hands cupping a golf ball onto a shallow tee: while the deltoid lifts the shaft upward, the cuff presses and rolls the ball down into the socket so the top rim never pinches under the roof.
+- **Mechanical Analogy (ZH):** 像四只手共同抱住球托上的高尔夫球：三角肌负责向上拎起球杆时，肩袖顺势把球向下按旋回浅盂中心，避免上缘撞上肩峰屋檐。
+- **Artist / Figure Drawing (EN):** Though mostly veiled by the deltoid, infraspinatus and teres minor emerge cleanly along the back of the shoulder below the scapular spine, sculpting the crisp triangular muscular cushion beside the posterior axillary fold.
+- **Artist / Figure Drawing (ZH):** 肩袖虽多被三角肌覆盖，但冈下肌与小圆肌在肩胛冈下方、腋后壁内侧清晰显形，构成背部肩区紧凑的三角肌群隆起。
+- **Sports Rehab & Training (EN):** Ratio of external-to-internal rotation strength (~66–75%) protects throwing and pressing shoulders; fatigued external rotators permit superior humeral translation and impingement.
+- **Sports Rehab & Training (ZH):** 保持外旋/内旋肌力比（约66%–75%）是投掷与推举肩关节的核心防线；外旋肌疲劳后肱骨头上移，极易诱发肩峰撞击。
+- **Clinical Medicine (EN):** Subacromial impingement syndrome compresses the supraspinatus tendon and subacromial bursa beneath the coracoacromial arch during 60°–120° painful-arc elevation.
+- **Clinical Medicine (ZH):** 肩峰下撞击综合征多在60°–120°外展弧内挤压冈上肌腱与肩峰下滑囊；慢性磨损常始于冈上肌腱乏血管区。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Find the scapular spine: palpate superiorly in the supraspinous fossa for supraspinatus, inferiorly in the infraspinous fossa for infraspinatus, slide laterally toward the axillary border for teres minor, and gently reach deep into the anterior axilla against the costal scapular surface for subscapularis.
+- **Palpation (ZH):** 摸到肩胛冈后：冈上窝深处为冈上肌；冈下窝大面积为冈下肌，外侧腋缘偏上为小圆肌；手臂微外展放松，手指自腋窝前深部轻贴肩胛骨肋面可触及肩胛下肌。
+- **Pain & Compensation Signals:**
+  1. EN: Night pain when lying on the affected shoulder or sharp pinch during 70°–120° overhead reach (subacromial impingement).
+     ZH: 侧卧压肩夜间痛醒，或手臂抬至70°–120°穿衣取物时肩峰下锐痛（典型肩峰撞击征）。
+  2. EN: Humeral head migrating superiorly/anteriorly at the start of abduction, narrowing the subacromial space.
+     ZH: 肩外展启动瞬间肱骨头上移前顶，挤压肩峰下滑囊与冈上肌腱。
+  3. EN: Inability to hold external rotation at 90° abduction ("horn-blower" drop) or lift hand off the lower back (subscapularis lag).
+     ZH: 外展90°位无法维持前臂外旋（吹号征），或手背贴后腰后无法主动向后抬离（肩胛下肌无力）。
+- **1-Minute Screening Test:** Hawkins-Kennedy Impingement & ER Lag Screen / Hawkins-Kennedy 撞击测试 + 贴肋外旋抗阻筛查
+  - Procedure (EN): Flex arm and elbow to 90° in front of chest and gently internally rotate humerus; then tuck elbow to side at 90° and test isometric external rotation and lift-off behind back.
+  - Procedure (ZH): 将受试者肩前屈90°、屈肘90°做轻柔被动内旋（Hawkins测试）；随后双肘贴肋做抗阻外旋及手背离腰（Lift-off）对比肌力。
+  - Positive Sign (EN): Superior/lateral shoulder pinch on internal rotation confirms subacromial compression; painful weakness on ER/lift-off flags cuff synergy deficit.
+  - Positive Sign (ZH): 被动内旋诱发肩峰前外侧刺痛提示肩峰下撞击；贴肋外旋或离腰抗阻无力/疼痛提示肩袖四肌协同失衡。
+- **Prescriptions (3-Step Intervention):**
+  1. **Towel-Under-Elbow Side-Lying External Rotation / 夹毛巾侧卧肩外旋（冈下肌/小圆肌精准激活）** (3 sets × 12–15 reps (3s lower) | 3 组 × 12–15 次（3 秒慢放）)
+     - Cue (EN): Tuck a rolled towel between elbow and ribs to center the humeral head and inhibit deltoid substitution while rotating smoothly.
+     - Cue (ZH): 肘内侧夹毛巾卷使肱骨微外展15°改善血供并抑制三角肌代偿，纯靠肩关节轴心旋转。
+  2. **90/90 Rhythmic Stabilization / Bottom-Up KB Hold / 90/90 肩胛平面壶铃倒立静力对位** (3 sets × 20–30s hold | 3 组 × 20–30 秒静力稳态控制)
+     - Cue (EN): Press lightly forward/up in the scapular plane and let co-contraction of all 4 cuff muscles suck the humeral head centrally into the glenoid.
+     - Cue (ZH): 在肩胛平面轻举倒立壶铃或对抗弹力带微扰，诱发肩袖四肌协同收缩将肱骨头稳稳“吸”回关节盂中心。
+  3. **Posterior Capsule Sleeper Stretch & Infraspinatus Release / 后关节囊轻柔牵伸与冈下肌球压放松** (2 sets × 30s gentle hold | 2 组 × 30 秒温和保持（避免弹震）)
+     - Cue (EN): Pin scapula against wall/mat and glide forearm gently into pain-free internal rotation to relieve posterior tightness that pushes the humeral head forward.
+     - Cue (ZH): 固定肩胛骨后缘贴垫，温和将前臂旋向内旋直至后侧轻度牵拉感，缓解后囊紧张导致的肱骨头前移撞击。
+
+### Posterior Thigh Hamstrings / 腘绳肌群（股后肌群） (`hamstrings`)
+- **Latin Name:** *Musculi ischiocrurales*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/hamstrings
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/hamstrings
+- **Classification:** Chapter 11 · Category: skeletal · Tier: Pro · Regions: hip-pelvis, knee
+- **Tagline (EN):** Bi-articular posterior chain cables driving hip extension & knee flexion
+- **Tagline (ZH):** 跨越髋膝的双关节后链缆索：主导伸髋推进与屈膝制动
+
+#### Origin (起点)
+- EN: Ischial tuberosity (long head of biceps femoris, semitendinosus, semimembranosus)
+  ZH: 坐骨结节（股二头肌长头、半腱肌、半膜肌）
+- EN: Lateral lip of linea aspera of femur (short head of biceps femoris)
+  ZH: 股骨粗线外侧唇（股二头肌短头）
+
+#### Insertion (止点)
+- EN: Biceps femoris: Head of fibula (lateral knee)
+  ZH: 股二头肌：腓骨头（膝外侧）
+- EN: Semitendinosus & semimembranosus: Pes anserinus & posterior medial tibial condyle
+  ZH: 半腱肌与半膜肌：胫骨近端内侧鹅足及内侧髁后面
+
+#### Primary Actions (主要功能)
+- EN: Extends the hip during sprinting, hinging, and standing from deep flexion
+  ZH: 冲刺蹬地与髋铰链动作中的强力伸髋
+- EN: Flexes the knee and rotates the tibia (lateral via biceps femoris, medial via semitendinosus/membranosus)
+  ZH: 屈曲膝关节并微调胫骨旋转（外侧股二头肌外旋，内侧半腱半膜肌内旋）
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Tibial division of sciatic nerve (L5–S2); common fibular division to biceps short head | 坐骨神经胫神经支（L5–S2）；股二头肌短头由腓总神经支支配
+- **Blood Supply:** Perforating branches of profunda femoris & inferior gluteal arteries | 股深动脉穿支及臀下动脉
+- **Synergists:** Gluteus maximus (hip extension), gastrocnemius & sartorius (knee flexion) | 臀大肌（伸髋）、腓肠肌与缝匠肌（屈膝）
+- **Antagonists:** Quadriceps femoris (knee extension), iliopsoas & rectus femoris (hip flexion) | 股四头肌（伸膝）、髂腰肌与股直肌（屈髋）
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** Twin suspension cables straddling the back of the knee: because they cross two joints, flexing the hip while extending the knee stretches both ends simultaneously.
+- **Mechanical Analogy (ZH):** 跨过膝后方的双侧悬索：同时横跨髋与膝，一旦屈髋又伸膝，两端同步被拉长而产生极高张力。
+- **Artist / Figure Drawing (EN):** Above the knee, the lateral biceps tendon and medial semitendinosus/semimembranosus cords diverge like an inverted V, framing the hollow diamond of the popliteal fossa.
+- **Artist / Figure Drawing (ZH):** 在膝关节后上方，外侧股二头肌腱与内侧半腱肌腱向两侧分叉成倒“V”形，框出菱形腘窝凹陷。
+- **Sports Rehab & Training (EN):** Most sprint hamstring strains occur in late swing phase during high-velocity eccentric deceleration; Nordic hamstring curls build protective eccentric fascicle length.
+- **Sports Rehab & Training (ZH):** 短跑拉伤多发生在摆动末期高速离心减速阶段；北欧挺（Nordic Curl）可有效延长肌束耐受度。
+- **Clinical Medicine (EN):** Tight hamstrings posteriorly tilt the pelvis when seated or bending; proximal avulsion from the ischial tuberosity presents with deep gluteal-fold bruising.
+- **Clinical Medicine (ZH):** 腘绳肌过紧会牵拉坐骨结节导致骨盆后倾；近端坐骨结节撕脱伤常伴臀沟深部淤血与坐姿剧痛。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Press directly under the gluteal fold to locate the ischial tuberosity origin. Follow the taut distal cords framing the popliteal fossa: biceps femoris laterally down to the fibular head, and semitendinosus/semimembranosus medially to the proximal tibia.
+- **Palpation (ZH):** 臀沟下缘深按可触及坐骨结节起点；在膝后方屈膝对抗时，外侧可摸到连向腓骨头的股二头肌腱，内侧可摸到条索状半腱/半膜肌腱框出腘窝。
+- **Pain & Compensation Signals:**
+  1. EN: Buttock-wink (posterior pelvic tuck) at the bottom of a deep squat or inability to hinge without rounding lumbar spine.
+     ZH: 深蹲到底部出现明显“骨盆眨眼（后倾塌腰）”，或做髋铰链俯身时腰椎代偿弯曲。
+  2. EN: Deep proximal sit-bone ache during prolonged sitting or uphill running (proximal hamstring tendinopathy).
+     ZH: 久坐硬凳或上坡跑时坐骨结节深处酸痛（近端腘绳肌腱病信号）。
+  3. EN: Late-swing sprinting twinge along the distal biceps femoris musculotendinous junction.
+     ZH: 高速冲刺迈步摆动末期，大腿后外侧肌腱移行区出现突发性拉扯刺痛。
+- **1-Minute Screening Test:** Active Knee Extension (90/90 Straight-Leg Screen) / 仰卧 90/90 主动伸膝柔韧与张力筛查
+  - Procedure (EN): Lie supine with one leg flat on floor; hold the test hip flexed at exactly 90° and actively extend the knee as far as possible without lifting the pelvis.
+  - Procedure (ZH): 仰卧，非测试腿伸直贴垫；测试侧髋关节屈曲固定于90°，在不抬起骨盆的前提下主动伸直膝关节测量剩余屈曲角。
+  - Positive Sign (EN): Remaining knee flexion angle >20° from full extension or >10° left-right asymmetry indicates eccentric length restriction or protective neural tension.
+  - Positive Sign (ZH): 距完全伸直仍差20°以上或左右侧相差>10°，提示腘绳肌离心延展不足或保护性高张力。
+- **Prescriptions (3-Step Intervention):**
+  1. **Long-Lever Isometric / Eccentric Slider Bridge / 远端滑盘伸髋屈膝离心臀桥** (3 sets × 8 reps (4s slide-out) | 3 组 × 8 次（4 秒慢速滑出）)
+     - Cue (EN): Keep ribs down and hips elevated while heels glide smoothly outward until knees are nearly straight; reset with hips lowered if cramping.
+     - Cue (ZH): 收紧核心维持骨盆桥式高度，双脚跟缓慢向前滑出至接近伸直，充分离心加载后链。
+  2. **Romanian Deadlift (RDL) Hip Hinge Patterning / 罗马尼亚硬拉髋铰链张力重构** (3 sets × 8–10 reps | 3 组 × 8–10 次)
+     - Cue (EN): Unlock knees ~15° and push hips straight back toward the wall behind you, stopping as soon as pelvic backward travel stops.
+     - Cue (ZH): 微屈膝约15°保持小腿垂直，将臀部笔直向后墙推送，一旦骨盆停止后移即止，切忌硬弯腰。
+  3. **Active Sciatic / Hamstring Flossing & Ball Release / 坐骨点球压放松 + 主动神经松动** (2 sets × 10 pumps / side | 每侧 2 组 × 10 次温和滑动)
+     - Cue (EN): Roll muscle belly gently on a firm ball (avoiding the sciatic nerve midline), then perform gentle supine 90/90 ankle-pump knee extensions.
+     - Cue (ZH): 坐凳用网球避开正中坐骨神经路径轻滚内外侧肌腹，再配合仰卧屈髋90°轻柔伸膝勾脚改善滑动。
+
+### Quadriceps Femoris (Anterior Thigh) / 股四头肌（大腿前群） (`quadriceps-femoris`)
+- **Latin Name:** *Musculus quadriceps femoris*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/quadriceps-femoris
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/quadriceps-femoris
+- **Classification:** Chapter 11 · Category: skeletal · Tier: Pro · Regions: hip-pelvis, knee
+- **Tagline (EN):** Four-headed anterior extensor powerhouse driving patellar tracking & knee lock
+- **Tagline (ZH):** 大腿前侧四头伸膝引擎：股直肌、股外侧肌、VMO 与深层股中间肌协同追踪髌骨
+
+#### Origin (起点)
+- EN: Rectus femoris: Anterior inferior iliac spine (AIIS) & superior acetabular rim
+  ZH: 股直肌：髂前下棘（AIIS）及髋臼上缘
+- EN: Vastus lateralis / medialis / intermedius: Trochanteric ridge, linea aspera & anterior femoral shaft
+  ZH: 股外侧/内侧/中间肌：大转子基部、股骨粗线内外侧唇及股骨干前面
+
+#### Insertion (止点)
+- EN: Superior/lateral/medial borders of patella → patellar ligament → tibial tuberosity
+  ZH: 汇合为股四头肌共腱止于髌骨，经髌韧带最终止于胫骨粗隆
+
+#### Primary Actions (主要功能)
+- EN: All 4 heads extend the knee strongly during squats, jumping, sprinting, and stair climbing
+  ZH: 四头协同强力伸直膝关节，主导深蹲起立、跳跃蹬伸与上下楼梯制动
+- EN: Rectus femoris crosses the hip to assist hip flexion; VMO pulls patella medially to counter lateral Q-angle drift
+  ZH: 股直肌跨过髋关节辅助屈髋；股内侧肌斜头（VMO）向内上方拉稳髌骨抵抗外偏
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Femoral nerve (L2–L4) | 股神经（L2–L4）
+- **Blood Supply:** Lateral circumflex femoral artery & muscular branches of profunda femoris | 旋股外侧动脉及股深动脉肌支
+- **Synergists:** Gluteus maximus (knee-extension squat chain), tensor fasciae latae (via lateral retinaculum) | 臀大肌（深蹲双关节伸展链）、阔筋膜张肌
+- **Antagonists:** Hamstrings & gastrocnemius (knee flexion); gluteus maximus (opposes rectus femoris hip flexion) | 腘绳肌与腓肠肌（屈膝）；臀大肌（拮抗股直肌屈髋）
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** A four-cable hoist routed over a floating ceramic pulley (patella): lifting the pulley ~30% further from the knee center multiplies extension leverage.
+- **Mechanical Analogy (ZH):** 绕过浮动陶瓷滑轮（髌骨）的四缆提升机：髌骨将绳索垫离膝轴使伸膝力臂放大约30%，同时需内侧VMO与外侧肌平衡不跑偏。
+- **Artist / Figure Drawing (EN):** Rectus femoris sits vertically down the center like a tapered spindle flanked on the outside by the sweeping vastus lateralis and just above the inner knee by the low teardrop bulge of VMO.
+- **Artist / Figure Drawing (ZH):** 大腿正面居中为纺锤状股直肌，外侧被浑厚长弧线的股外侧肌包绕，膝内上方则显露出低垂饱满的水滴状股内侧肌（VMO）。
+- **Sports Rehab & Training (EN):** Eccentric quadriceps strength absorbs 4–6× body weight on jump landings; VMO weakness or rectus femoris tightness directly drives anterior knee pain.
+- **Sports Rehab & Training (ZH):** 跳跃落地时股四头肌承担4–6倍体重的离心制动；VMO激活不足或股直肌过紧是膝前痛与跳跃膝的直接推手。
+- **Clinical Medicine (EN):** Patellar tendonitis localizes at the inferior patellar pole; femoral nerve L3–L4 compression diminishes patellar tendon reflex and terminal knee lock.
+- **Clinical Medicine (ZH):** 髌腱炎压痛多位于髌骨下极；股神经或L3–L4神经根受损可致膝跳反射减弱与终末伸膝无力。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Seated knee extension lock: trace the central longitudinal cord of rectus femoris up toward the AIIS; palpate the broad vastus lateralis sweep laterally and the teardrop VMO belly just medial-superior to the patella.
+- **Palpation (ZH):** 坐姿伸膝锁紧时：沿大腿正中向上摸到呈梭形纵行的股直肌并追至髂前下棘；外侧可大面积触及股外侧肌，髌骨内上方摸到如水滴般凸起的股内侧肌斜头（VMO）；下端紧绷白带即髌韧带止于胫骨粗隆。
+- **Pain & Compensation Signals:**
+  1. EN: Jumping / deep squat knee-front ache just below the patella points to patellar tendinopathy ("jumper’s knee") from overload.
+     ZH: 跳跃落地或深蹲底端时髌骨下极锐痛，典型提示髌腱炎（跳跃膝）负荷过载。
+  2. EN: Stair-descent or prolonged sitting pain behind the patella ("movie sign") reflects VMO lag letting the patella drift laterally.
+     ZH: 上下楼梯或久坐后髌后磨痛（电影院征），常因股内侧肌斜头（VMO）激活滞后、外侧过紧导致髌骨外移挤压。
+  3. EN: Tight rectus femoris pulls the pelvis anteriorly during split squats or kicks, pinching the anterior hip crease.
+     ZH: 股直肌长期紧张会在分腿蹲或抬腿时拉扯髂前下棘造成骨盆前倾及髋前侧卡压。
+- **1-Minute Screening Test:** Ely Rectus Femoris Test + Step-Down VMO Control / Ely 股直肌紧张筛查 + 单腿下台阶控制测试
+  - Procedure (EN): 1) Prone: passively flex the heel toward the glute; 2) Standing on a 15 cm box, lower the opposite heel slowly over 3 seconds.
+  - Procedure (ZH): ①俯卧位屈膝将脚跟推向臀部，观察骨盆是否代偿抬离床面；②站立15cm台阶做3秒慢速单腿下踩。
+  - Positive Sign (EN): Ipsilateral hip pops upward on heel-to-glute (short rectus femoris) or knee collapses medially / trembles during slow step-down.
+  - Positive Sign (ZH): 俯卧屈膝时同侧臀部翘起提示股直肌过短；单腿下台阶时膝内扣或抖动提示VMO与臀中肌控制不足。
+- **Prescriptions (3-Step Intervention):**
+  1. **Terminal Knee Extension (TKE) / Poliquin Step-Up (VMO Target) / 终末伸膝弹力带激活 / Poliquin 垫跟微蹲（靶向 VMO）** (3 sets × 12–15 reps / side | 每侧 3 组 × 12–15 次)
+     - Cue (EN): Track knee directly over the 2nd–3rd toe and pause 1s squeezing the teardrop VMO belly at top lockout.
+     - Cue (ZH): 膝盖正对第二三脚趾，蹬直顶端刻意挤压髌骨内上方VMO水滴状肌腹停留1秒。
+  2. **Heel-Elevated Eccentric Squat / Spanish Squat Hold / 垫跟慢速离心深蹲 / 西班牙带静蹲（修复髌腱耐受）** (3 sets × 30–45s hold or 3s down | 3 组 × 30–45 秒等长或 3 秒离心下蹲)
+     - Cue (EN): Keep torso upright to bias knees forward safely; load patellar tendon steadily without bouncing out of the bottom.
+     - Cue (ZH): 躯干直立安全前移膝盖，在无锐痛范围内平稳加载髌腱并杜绝底部反弹。
+  3. **Couch Stretch + Lateral Quad / ITB Roll / 沙发拉伸（股直肌）+ 股外侧肌轻柔松解** (60s stretch + 60s roll / side | 每侧拉伸 60 秒 + 滚压 60 秒)
+     - Cue (EN): Tuck pelvis posteriorly (squeeze glute) during couch stretch so tension hits rectus femoris rather than overarching the lower back.
+     - Cue (ZH): 做沙发拉伸时先夹臀骨盆后倾，把拉伸感锁在股直肌前侧而不是塌腰代偿。
+
+### Thigh Adductors & Lateral ITB / 大腿内外侧肌群（内收肌与髂胫束） (`thigh-adductor-lateral`)
+- **Latin Name:** *Mm. adductores femoris · M. TFL & Tractus iliotibialis*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/thigh-adductor-lateral
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/thigh-adductor-lateral
+- **Classification:** Chapter 11 · Category: skeletal · Tier: Pro · Regions: hip-pelvis, knee
+- **Tagline (EN):** Medial groin adductors & gracilis vs. lateral TFL and iliotibial band tension control
+- **Tagline (ZH):** 内侧耻骨/长/大收肌与股薄肌 vs 外侧阔筋膜张肌与髂胫束（ITB）对向稳定平衡
+
+#### Origin (起点)
+- EN: Medial Adductors (Pectineus, Longus, Magnus, Gracilis): Pubic body, superior/inferior pubic & ischial rami
+  ZH: 内收肌群（耻骨肌/长收肌/大收肌/股薄肌）：耻骨体、耻骨上下支及坐骨支
+- EN: Lateral Chain (TFL): Anterior superior iliac spine (ASIS) & anterior iliac crest
+  ZH: 外侧链（阔筋膜张肌 TFL）：髂前上棘（ASIS）及髂嵴前段
+
+#### Insertion (止点)
+- EN: Adductors: Linea aspera medial lip & adductor tubercle; Gracilis → medial proximal tibia (pes anserinus)
+  ZH: 耻骨/长/大收肌止于股骨粗线及收肌结节；股薄肌下行绕至胫骨近端内侧「鹅足」
+- EN: TFL → Iliotibial band (ITB): Anterolateral proximal tibia (Gerdy’s tubercle)
+  ZH: 阔筋膜张肌移行髂胫束（ITB），最终止于胫骨外侧髁前方 Gerdy 结节
+
+#### Primary Actions (主要功能)
+- EN: Adductors pull the femur medially across frontal plane & assist hip flexion/extension in deep squats
+  ZH: 内收肌群拉回股骨完成内收，大收肌后部更在深蹲底端强力协同伸髋
+- EN: TFL & ITB tense the lateral fascia lata to brace the femur/knee against medial collapse
+  ZH: 阔筋膜张肌拉紧髂胫束外侧张力带，对抗髋内收并协同稳定单腿站立与跑跳落地
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Obturator nerve (L2–L4) to adductors & gracilis (femoral nerve to pectineus; tibial nerve to ischial magnus); superior gluteal nerve to TFL | 闭孔神经（L2–L4）支配内收肌与股薄肌（大收肌兼受坐骨神经）；臀上神经支配 TFL
+- **Blood Supply:** Obturator artery & profunda femoris medial circumflex/perforating branches | 闭孔动脉及股深动脉穿支/旋股内侧动脉
+- **Synergists:** Sartorius & semitendinosus (pes anserinus); gluteus medius & maximus (ITB tensioning) | 缝匠肌与半腱肌（鹅足协同）；臀中肌与臀大肌（外侧髂胫束锚定）
+- **Antagonists:** Medial hip adductors directly balance lateral hip abductors (gluteus medius & TFL) | 内侧内收肌群与外侧外展肌（臀中肌/TFL）构成大腿内外侧力偶拮抗
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** Medial and lateral rigging cables holding a mast upright: if lateral ITB tightens while glute medius naps, the outer knee rubs; if adductors are weak, groin pulls during side-cuts.
+- **Mechanical Analogy (ZH):** 撑住桅杆两侧的左右钢索：若臀中肌偷懒而外侧TFL/髂胫束过紧，跑步时膝外侧易摩擦疼痛；若内收肌偏弱，急停变向极易拉伤腹股沟。
+- **Artist / Figure Drawing (EN):** Medially, the adductors fill the upper inner-thigh triangle while gracilis forms a crisp straight seam; laterally, the ITB flattens the outer thigh contour into a sleek plane above the knee.
+- **Artist / Figure Drawing (ZH):** 大腿内侧由内收肌群撑起上段三角体块、股薄肌画出笔直内缘；外侧则因髂胫束张紧而形成干净平整的切面轮廓，直插外膝前方。
+- **Sports Rehab & Training (EN):** Copenhagen planks protect soccer/basketball athletes from groin strains; lateral runner’s knee resolves faster by activating gluteus medius rather than painfully mashing the ITB itself.
+- **Sports Rehab & Training (ZH):** 哥本哈根内收平板是防腹股沟拉伤的金标准训练；跑者膝外侧痛应优先松解TFL肌腹并激活臀中肌，而非硬压筋膜带。
+- **Clinical Medicine (EN):** ITB friction syndrome irritates tissue over the lateral femoral epicondyle; pes anserinus bursitis affects medial knee (~4 cm below joint line); adductor longus strain tender near pubic origin.
+- **Clinical Medicine (ZH):** 髂胫束综合征压痛点在股骨外上髁；鹅足滑囊炎痛点在胫骨近端内侧；内收肌拉伤常位于耻骨端起点。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Supine hip slightly flexed/abducted: palpate the taut cord of adductor longus just inferior to the pubic tubercle and gracilis running medially down to pes anserinus; laterally palpate TFL distal to ASIS and trace the firm ITB strap down to Gerdy’s tubercle.
+- **Palpation (ZH):** 仰卧微屈髋外展：内侧在耻骨结节下方即可摸到紧绷如绳的长收肌，沿大腿最内侧向下摸到止于鹅足的股薄肌；外侧在髂前上棘下方触及阔筋膜张肌，顺大腿外侧缘向下直至胫骨外侧髁前方Gerdy结节可摸到坚韧髂胫束带。
+- **Pain & Compensation Signals:**
+  1. EN: Lateral knee friction ache during running downhill/5 km+ signals ITB compression over lateral femoral epicondyle ("runner’s knee").
+     ZH: 跑步5公里后或下坡时膝关节外侧针刺/摩擦痛，典型提示髂胫束（ITB）外上髁摩擦综合征。
+  2. EN: Groin pull / sharp pain during rapid change-of-direction or Copenhagen planks points to adductor longus origin overload.
+     ZH: 足球急停变向或侧向跨步时腹股沟/耻骨旁刺痛，多源于长收肌近端起止点拉伤或耻骨炎。
+  3. EN: Medial knee pain ~4 cm below joint line stems from pes anserinus bursitis (tight gracilis + semitendinosus + sartorius).
+     ZH: 膝关节内下方约4cm处按压痛，常见于股薄肌与半腱肌过度紧张牵拉引发的鹅足滑囊炎。
+- **1-Minute Screening Test:** Ober ITB Tension Test + Squeeze Adductor Pain Provocation / Ober 髂胫束紧张试验 + 屈膝45°内收挤压测试
+  - Procedure (EN): 1) Sidelying with pelvis stacked vertical, passively extend & lower top leg toward table (Ober); 2) Hook-lying, squeeze fist firmly between knees.
+  - Procedure (ZH): ①健侧卧稳定骨盆，患腿屈膝90°微后伸后放松下落观察是否卡在半空；②仰卧屈膝45°夹紧双拳评估腹股沟对称发力与疼痛。
+  - Positive Sign (EN): Top knee hovers above horizontal without dropping = tight TFL/ITB; sharp asymmetric groin pain on squeeze = adductor tendinopathy.
+  - Positive Sign (ZH): 上方大腿悬空难以下落提示TFL/髂胫束过紧；夹紧测试时单侧腹股沟刺痛提示内收肌群劳损。
+- **Prescriptions (3-Step Intervention):**
+  1. **Copenhagen Adductor Plank (Short/Long Lever) / 哥本哈根内收肌平板支撑（强效防腹股沟拉伤）** (2–3 sets × 15–30s / side | 每侧 2–3 组 × 15–30 秒)
+     - Cue (EN): Start with knee-supported short lever before progressing to ankle support; keep pelvis stacked without sagging.
+     - Cue (ZH): 初学者用膝盖支撑（短力臂）起步，逐步过渡到脚踝支撑；保持髋骨盆稳定不塌腰。
+  2. **TFL & Glute-Med Rebalance (Clamshell + Foam Roll Muscle Only) / 阔筋膜张肌肌肉滚压 + 臀中肌蚌式外展重平衡** (45s TFL roll + 3 × 15 clamshells | 滚压 TFL 45 秒 + 蚌式 3 组 × 15 次)
+     - Cue (EN): Roll the fleshy TFL belly & vastus lateralis rather than hammering directly on the bony lateral knee ITB insertion; strengthen glute medius to offload TFL.
+     - Cue (ZH): 只滚压髋外侧有肉的TFL与股外侧肌，切忌死压膝外侧骨突；配合臀中肌激活让TFL不再代偿绷紧。
+  3. **90/90 Adductor Rockback & Isometric Ball Squeeze / 跪姿侧伸腿动态滑移 + 坐姿夹球内收激活** (2 sets × 10 rockbacks / side | 每侧 2 组 × 10 次慢速动态拉伸)
+     - Cue (EN): Keep spine neutral as hips glide back so stretch distributes safely across adductor magnus and gracilis.
+     - Cue (ZH): 脊柱中立向后坐臀，让内收大肌与股薄肌在全长可控状态下舒展。
+
+### Hip Joint Complex / 髋关节复合体 (`hip-joint-complex`)
+- **Latin Name:** *Articulatio coxae · Gluteus / Iliopsoas Balance*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/hip-joint-complex
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/hip-joint-complex
+- **Classification:** Chapter 10 · Category: joint · Tier: Pro · Regions: hip-pelvis
+- **Tagline (EN):** Sagittal hip-hinge extension torque vs. coronal single-leg Trendelenburg stability
+- **Tagline (ZH):** 矢状面伸髋铰链与冠状面臀中肌骨盆防坠稳态（含特伦德伦堡征力学）
+
+#### Origin (起点)
+- EN: Gluteus maximus: Posterior gluteal line of ilium, sacrum, coccyx & sacrotuberous ligament
+  ZH: 臀大肌：髂骨臀后线后方、骶尾骨背面及骶结节韧带
+- EN: Gluteus medius: External surface of ilium between anterior & posterior gluteal lines
+  ZH: 臀中肌：髂骨翼外面（臀前线与臀后线之间）
+- EN: Iliopsoas: T12–L5 vertebral bodies/transverse processes (psoas major) & iliac fossa (iliacus)
+  ZH: 髂腰肌：T12–L5椎体及横突（腰大肌）与髂窝（髂肌）
+
+#### Insertion (止点)
+- EN: Gluteus maximus: Iliotibial tract (upper 3/4) & gluteal tuberosity of femur (lower 1/4)
+  ZH: 臀大肌：髂胫束（上部3/4）及股骨臀肌粗隆（深部1/4）
+- EN: Gluteus medius: Lateral & superoposterior surface of greater trochanter
+  ZH: 臀中肌：股骨大转子外侧面
+- EN: Iliopsoas: Lesser trochanter of femur via iliopsoas tendon
+  ZH: 髂腰肌：合并肌腱止于股骨小转子
+
+#### Primary Actions (主要功能)
+- EN: Gluteus maximus drives powerful hip extension and external rotation from deep squat/hinge flexion
+  ZH: 臀大肌主导深蹲站起与髋铰链伸髋发力，并产生股骨外旋扭矩
+- EN: Gluteus medius abducts the hip and acts as a Class-1 fulcrum holding the contralateral pelvis level during single-leg stance
+  ZH: 臀中肌外展髋关节，并在单腿站立/步态支撑期发挥第一类杠杆支点作用防止对侧骨盆下坠
+- EN: Iliopsoas flexes the hip and anteriorly tilts the pelvis/lumbar spine when tight or unopposed
+  ZH: 髂腰肌强力屈髋；若长期短缩且缺乏腹臀制衡，则会向前下拉骨盆引发骨盆前倾
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Inferior gluteal nerve (L5–S2, glute max), superior gluteal nerve (L4–S1, glute med), lumbar plexus L1–L3 & femoral nerve (iliopsoas) | 臀下神经（臀大肌）、臀上神经（臀中肌）、腰丛L1–L3及股神经（髂腰肌）
+- **Blood Supply:** Superior & inferior gluteal arteries, iliolumbar & medial circumflex femoral arteries | 臀上动脉、臀下动脉、髂腰动脉及旋股内侧动脉
+- **Synergists:** Hamstrings & adductor magnus (extension); gluteus minimus & TFL (abduction) | 腘绳肌与大收肌（伸髋）；臀小肌与阔筋膜张肌（外展防坠）
+- **Antagonists:** Gluteus maximus & core/hamstrings oppose iliopsoas anterior pelvic tilt; hip adductors oppose gluteus medius | 臀大肌+核心拮抗髂腰肌骨盆前倾；髋内收肌群拮抗臀中肌外展
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** A two-axis crane on a spherical socket: in the sagittal plane, glute max pulls the rear boom upright against iliopsoas tilt; on one leg, glute medius works like a side guy-wire preventing the pelvic crossbar from tipping down.
+- **Mechanical Analogy (ZH):** 装在深球窝上的双轴起重机：矢状面上臀大肌拉直躯干对抗髂腰肌前倾拉力；单脚站立时臀中肌像侧向缆绳拉住骨盆横梁避免向对侧倾倒。
+- **Artist / Figure Drawing (EN):** At the hip, the greater trochanter sits as a palpable dimple flanked by the upper gluteus medius fan above and the sweeping butterfly mass of gluteus maximus below.
+- **Artist / Figure Drawing (ZH):** 髋外侧大转子处形成标志性凹窝，上方托着扇形的臀中肌，后下方则是呈蝴蝶翼状斜向外下收进髂胫束的臀大肌。
+- **Sports Rehab & Training (EN):** True hip-hinge squats keep lumbar spine neutral while loading glutes posteriorly; single-leg control relies on gluteus medius keeping knee aligned over the 2nd toe without pelvic drop.
+- **Sports Rehab & Training (ZH):** 高质量深蹲与硬拉靠屈髋后移把张力交给臀大肌而非塌腰；单腿稳定性则取决于臀中肌防止对侧掉胯与支撑膝内扣。
+- **Clinical Medicine (EN):** Superior gluteal nerve injury or severe gluteus medius weakness causes a positive Trendelenburg sign—contralateral pelvis drops during single-leg stance; tight iliopsoas causes anterior pelvic tilt & lumbar facet stress.
+- **Clinical Medicine (ZH):** 臀上神经受损或臀中肌明显无力时，单腿站立对侧骨盆下坠（Trendelenburg征阳性）；髂腰肌短缩则导致骨盆前倾与下背代偿痛。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Locate the iliac crest and greater trochanter: palpate gluteus medius in the fan-shaped pocket just inferior to the iliac crest above the trochanter; find gluteus maximus across the posterior buttock mass; locate iliopsoas gently in the femoral triangle just lateral to the femoral pulse below the inguinal ligament.
+- **Palpation (ZH):** 摸到髂嵴与股骨大转子：两者之间的外侧扇形凹陷即为臀中肌；臀部后侧隆起主力为臀大肌；腹股沟韧带下方、股动脉搏动点外侧深部柔按（抬膝时收缩）可感知髂腰肌。
+- **Pain & Compensation Signals:**
+  1. EN: Lower-back arching and protruding abdomen at rest or during overhead squats caused by tight iliopsoas pulling anterior pelvic tilt.
+     ZH: 站姿或过顶深蹲时因髂腰肌紧绷、臀腹失活引发明显骨盆前倾与腰椎过度前凸。
+  2. EN: Contralateral hip drop (Trendelenburg drop) or knee valgus caving inward during single-leg stance, running, or split squats.
+     ZH: 单腿站立、跑步着地或弓箭步时对侧骨盆下坠（Trendelenburg征）或支撑侧膝盖内扣代偿。
+  3. EN: Anterior hip crease pinching at deep squat depth when glute max fails to glide the femoral head posteriorly.
+     ZH: 深蹲至底部时腹股沟前侧夹痛（FAI卡压感），常伴臀大肌募集延迟。
+- **1-Minute Screening Test:** Single-Leg Trendelenburg & Modified Thomas Screen / 单腿站立 Trendelenburg 骨盆测试 + 改良 Thomas 试验
+  - Procedure (EN): Stand on one leg for 30s watching iliac crests from behind; then sit on table edge, hug one knee to chest, and lower the opposite leg to test hip flexor length.
+  - Procedure (ZH): 单腿独立30秒从后方观察双侧髂嵴是否水平；随后坐床沿仰卧抱住一侧膝盖贴胸，观察对侧悬空大腿高度与外展度（改良Thomas测试）。
+  - Positive Sign (EN): Non-stance pelvis drops >2° (weak stance gluteus medius), or hanging thigh stays above horizontal (short iliopsoas driving anterior pelvic tilt).
+  - Positive Sign (ZH): 悬空侧骨盆下坠（支撑侧臀中肌无力），或仰卧抱膝时对侧大腿悬空无法贴平床面（髂腰肌短缩引发骨盆前倾）。
+- **Prescriptions (3-Step Intervention):**
+  1. **Posterior-Tilt Split-Stance Hip Flexor Mobilization / 后倾骨盆半跪姿髂腰肌动态激活牵伸** (2 sets × 30–40s / side | 每侧 2 组 × 30–40 秒（不塌腰）)
+     - Cue (EN): Tuck tailbone under and squeeze back-leg glute maximally before shifting 2 cm forward—you should feel a clean front-hip stretch without lumbar arching.
+     - Cue (ZH): 先收腹卷尾骨完成骨盆后倾，全力夹紧后侧臀肌后再微前移2厘米，腰椎全程保持中立不反弓。
+  2. **Wall-Push Hip Airplane / Banded Lateral Walk / 单腿靠墙髋关节水平稳姿 / 迷你带侧向螃蟹步** (3 sets × 10 controlled reps / side | 每侧 3 组 × 10 次控制稳定)
+     - Cue (EN): Keep stance knee stacked over 2nd–3rd toe and lift the non-stance iliac crest slightly higher using the stance gluteus medius.
+     - Cue (ZH): 支撑膝稳对第2–3脚趾方向，依靠支撑侧臀中肌发力将悬空侧骨盆微微抬平甚至略高。
+  3. **Glute-Led Squat & Tempo Hip Thrust / 屈髋主导深蹲与顶峰停顿臀推** (3 sets × 10–12 reps (2s pause) | 3 组 × 10–12 次（顶峰夹臀停顿 2 秒）)
+     - Cue (EN): Keep ribs stacked over pelvis at lockout so hip extension comes purely from gluteus maximus rather than lumbar hyperextension.
+     - Cue (ZH): 推起至顶点时肋骨下沉对准骨盆，确保伸髋力矩纯由臀大肌输出而非靠顶腰完成。
+
+### Core Cylinder & Spine Chain / 核心腹壁柱与脊柱链 (`core-spine`)
+- **Latin Name:** *M. rectus abdominis · M. transversus abdominis · M. erector spinae*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/core-spine
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/core-spine
+- **Classification:** Chapter 04 · Category: skeletal · Tier: Pro · Regions: spine-core
+- **Tagline (EN):** Anterior flexors, deep transverse corset & posterior spinal column stabilizers
+- **Tagline (ZH):** 前侧屈曲肌、深层腹横肌束腰与后侧竖脊肌构成的稳定力学柱
+
+#### Origin (起点)
+- EN: Rectus abdominis: Pubic crest & pubic symphysis
+  ZH: 腹直肌：耻骨嵴与耻骨联合前面
+- EN: Transversus abdominis: Thoracolumbar fascia, iliac crest & costal cartilages 7–12
+  ZH: 腹横肌：胸腰筋膜、髂嵴及第7–12肋软骨内面
+
+#### Insertion (止点)
+- EN: Rectus abdominis: Xiphoid process & costal cartilages 5–7 (divided by tendinous intersections)
+  ZH: 腹直肌：剑突及第5–7肋软骨（被3–4条腱划分隔）
+- EN: Transversus abdominis: Linea alba & pubic crest via conjoint aponeurosis
+  ZH: 腹横肌：经联合腱膜止于腹白线与耻骨嵴
+
+#### Primary Actions (主要功能)
+- EN: Flexes the lumbar/thoracic spine and posteriorly tilts the pelvis
+  ZH: 屈曲胸腰段脊柱并使骨盆后倾
+- EN: Compresses abdominal viscera to build hydraulic intra-abdominal pressure (IAP)
+  ZH: 向心收紧腹腔形成液压式腹内压（IAP），刚性支撑腰椎
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Thoracoabdominal nerves (T7–T11), subcostal nerve (T12) & L1 branches | 胸腹神经（T7–T11）、肋下神经（T12）及L1分支
+- **Blood Supply:** Superior & inferior epigastric arteries; lumbar segmental arteries | 腹壁上动脉、腹壁下动脉及腰动脉节段支
+- **Synergists:** External & internal obliques, diaphragm (top lid), pelvic floor (bottom lid) | 腹外/内斜肌、膈肌（顶盖）与盆底肌（底托）
+- **Antagonists:** Erector spinae & multifidus (spinal extension & anterior pelvic tilt) | 竖脊肌与多裂肌（伸展脊柱与骨盆前倾）
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** A pressurized soda can: rigid thoracic cage on top, pelvic bowl on bottom, and a pressurized muscular hoop converting soft visceral volume into a load-bearing spinal column.
+- **Mechanical Analogy (ZH):** 如同一个加压铝罐：上方是胸廓、下方是骨盆，环绕腹壁收紧后将内部压力转化为支撑脊柱抗弯折的液压柱。
+- **Artist / Figure Drawing (EN):** Rectus abdominis segments curve over the lower rib flare and taper cleanly toward the pubis; always wrap the tendinous intersections around a curved egg-shaped barrel rather than flat boxes.
+- **Artist / Figure Drawing (ZH):** 腹直肌腱划顺着胸廓下缘与卵形腹腔曲面弯曲，下端向耻骨显著收窄，切忌画成平面方格。
+- **Sports Rehab & Training (EN):** True core training pairs 360° diaphragmatic bracing with anti-rotation and anti-extension control, transmitting ground force efficiently from hips to shoulders.
+- **Sports Rehab & Training (ZH):** 高效核心训练强调360°腹压支撑与抗伸展/抗旋转能力，使下肢蹬地力量无损传导至上肢。
+- **Clinical Medicine (EN):** Delayed transversus abdominis feed-forward activation correlates with segmental lumbar instability; diastasis recti widens the linea alba midline.
+- **Clinical Medicine (ZH):** 腹横肌前馈激活延迟常与腰椎节段失稳相关；腹白线过度牵拉分离则形成腹直肌分离。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Slide fingers 2 cm medial and inferior to the ASIS (anterior superior iliac spine) and cough or exhale sharply through pursed lips to feel the deep transversus abdominis tauten beneath the obliques; trace rectus abdominis bellies from pubic symphysis to xiphoid/ribs 5–7.
+- **Palpation (ZH):** 手指置于髂前上棘（ASIS）内下方约2厘米处，做缩唇吹气或轻咳可触及深层腹横肌横行绷紧；沿腹白线两侧可触及带腱划的腹直肌及外侧腹斜肌。
+- **Pain & Compensation Signals:**
+  1. EN: Lower-back stiffness during standing, overhead pressing, or squats due to anterior pelvic tilt and rib flare ("open-scissor" posture).
+     ZH: 站立、过顶推举或深蹲时出现肋骨外翻与骨盆前倾（剪刀体态），导致腰椎小关节挤压酸痛。
+  2. EN: Abdominal midline doming/coning during sit-ups or leg raises, signaling poor transversus tension or diastasis recti.
+     ZH: 仰卧起坐或抬腿时腹部中线隆起“圆锥包”，提示腹横肌深层环抱不足或腹直肌分离风险。
+  3. EN: Breath-holding neck strain instead of 360° lateral/posterior waist expansion during heavy braces.
+     ZH: 发力憋气时仅胸口上耸、颈部青筋暴起，而腰腹两侧与后腰无法向外撑出360°腹内压。
+- **1-Minute Screening Test:** Dead-Bug Rib-Pelvis Stack & 360° IAP Brace Test / 死虫式肋骨-骨盆对位与 360° 腹压维持测试
+  - Procedure (EN): Lie supine with hips and knees at 90°, place two fingers under the lumbar curve, create gentle 360° abdominal pressure, and alternately extend one leg toward the floor.
+  - Procedure (ZH): 仰卧屈髋屈膝90°，双手轻垫在腰椎下方感知压力，建立温和360°腹压后缓慢交替下放单腿接近地面。
+  - Positive Sign (EN): Lumbar arch lifts off fingers, lower ribs pop upward, or belly domes forward before the heel reaches 30° from floor.
+  - Positive Sign (ZH): 单腿下放未接近地面时腰背即脱离手指拱起、下肋骨弹起或腹部中线凸起，提示核心抗伸展稳定不足。
+- **Prescriptions (3-Step Intervention):**
+  1. **Supine 90/90 Balloon / Exhale Dead-Bug / 呼气沉肋死虫式（重建肋骨-骨盆罐状对位）** (3 sets × 6–8 slow breaths / side | 每侧 3 组 × 6–8 次慢呼气控制)
+     - Cue (EN): Exhale fully to drop lower ribs down toward the pelvis, hold that 360° cylinder pressurized, then inhale smoothly into sides/back while extending one heel.
+     - Cue (ZH): 先完整吐气使下肋沉向骨盆、压稳腰背，维持360°罐状腹压同时向腰侧吸气并慢伸对侧腿。
+  2. **Pallof Press Anti-Rotation Isometric / 绳索/弹力带 Pallof 抗旋转推举** (3 sets × 10 presses (2s hold) / side | 每侧 3 组 × 10 次（前推停顿 2 秒）)
+     - Cue (EN): Stand square to the anchor, press handle straight out from sternum, and resist any trunk rotation or rib shifting.
+     - Cue (ZH): 身体正对前方、弹力带侧拉，双手从胸骨前笔直推出并停顿2秒，严防躯干被拉偏旋转。
+  3. **McGill Side Plank & Bird-Dog Trio / McGill 侧桥 + 鸟狗式脊柱抗剪切稳态** (2 sets × 20–30s / side | 每侧 2 组 × 20–30 秒高质量保持)
+     - Cue (EN): Maintain neutral spine alignment from ear to ankle; brace at ~30–40% effort with steady nasal breathing rather than maximal crunching.
+     - Cue (ZH): 耳-肩-髋-踝连成直线，以约30%–40%温和发力稳固脊柱并保持平稳鼻呼吸，不追求力竭憋气。
+
+### Achilles Tendon & Triceps Surae / 跟腱与小腿三头肌 (`achilles-tendon`)
+- **Latin Name:** *Tendo calcaneus · M. triceps surae*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/achilles-tendon
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/achilles-tendon
+- **Classification:** Chapter 12 · Category: tendon · Tier: Pro · Regions: ankle-foot
+- **Tagline (EN):** Thickest collagen spring in the human body storing elastic recoil at the heel
+- **Tagline (ZH):** 人体最粗壮的胶原弹力弹簧：将肌力转为跟骨跖屈与奔跑回弹
+
+#### Origin (起点)
+- EN: Gastrocnemius: Medial & lateral femoral condyles (crosses knee)
+  ZH: 腓肠肌：股骨内、外侧髁后面（跨过膝关节）
+- EN: Soleus: Soleal line of tibia & posterior head/shaft of fibula
+  ZH: 比目鱼肌：胫骨比目鱼肌线及腓骨头/体后面
+
+#### Insertion (止点)
+- EN: Posterior surface of calcaneal tuberosity (twisting ~90° distally)
+  ZH: 跟骨结节后面中下部（下行时纤维外旋约90°）
+
+#### Primary Actions (主要功能)
+- EN: Transmits triceps surae force to plantarflex the ankle against body weight
+  ZH: 传导小腿三头肌拉力，完成强力踝跖屈与踮脚推进
+- EN: Stores and returns up to ~35% of mechanical stride energy via elastic stretch-shortening
+  ZH: 通过拉长-缩短周期储存并释放步态与跳跃中约35%的弹性势能
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Tibial nerve (S1–S2) activating gastrocnemius and soleus motor units | 胫神经（S1–S2）支配腓肠肌与比目鱼肌收缩
+- **Blood Supply:** Posterior tibial & fibular arteries (notable hypovascular zone 2–6 cm above heel) | 胫后动脉与腓动脉（跟骨止点上方2–6 cm为相对少血供区）
+- **Synergists:** Plantaris, tibialis posterior, fibularis longus & brevis, flexor hallucis longus | 跖肌、胫骨后肌、腓骨长/短肌、踇长屈肌
+- **Antagonists:** Tibialis anterior, extensor digitorum longus & extensor hallucis longus (dorsiflexion) | 胫骨前肌、趾长伸肌与踇长伸肌（踝背屈）
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** A braided bowstring anchored to a rear lever arm (calcaneus): during landing the muscle holds near-isometric while the tendon stretches like rubber, then snaps back on push-off.
+- **Mechanical Analogy (ZH):** 如同拴在跟骨杠杆臂上的编织弓弦：落地缓冲时肌肉保持高刚度等长发力，由跟腱像橡皮筋般拉长储能并瞬间回弹。
+- **Artist / Figure Drawing (EN):** The gastrocnemius forms two asymmetric diamond bellies high on the calf (medial lower than lateral), tapering into a flat pearlescent ribbon flanked by deep hollow gutters behind the malleoli.
+- **Artist / Figure Drawing (ZH):** 腓肠肌在小腿上段形成内低外高的不对称菱形肌腹，向下急收为亮白色扁带，在内外踝后方留出深邃凹槽。
+- **Sports Rehab & Training (EN):** Heavy slow resistance (standing & seated calf raises) stimulates collagen remodeling, while plyometric hops train rapid tendon stiffness and elastic return.
+- **Sports Rehab & Training (ZH):** 大重量慢速抗阻（直腿与屈膝提踵）促进胶原重塑，快速跳深训练则强化肌腱刚度与弹性回弹效率。
+- **Clinical Medicine (EN):** The 2–6 cm hypovascular watershed zone above the calcaneus is the primary site of tendinopathy and acute rupture; positive Thompson test indicates complete loss of continuity.
+- **Clinical Medicine (ZH):** 跟骨上方2–6 cm少血供带是跟腱炎与急性断裂的高发区；挤压小腿无跖屈反应（Thompson征阳性）提示完全断裂。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Pinch the thick cord of the Achilles tendon between thumb and index finger from the calcaneal insertion up 6 cm (monitoring the 2–6 cm watershed zone for nodularity); follow upward to the broad soleus distally and the twin diamond bellies of gastrocnemius proximally.
+- **Palpation (ZH):** 用拇指与食指轻捏跟骨结节上方2–6 cm处的跟腱束（检查有无增厚或结节压痛）；向上可触及宽扁的比目鱼肌以及小腿上段呈内低外高菱形分布的腓肠肌双头。
+- **Pain & Compensation Signals:**
+  1. EN: Morning stiffness and first-step heel-cord ache that "warms up" during light jogging then worsens post-run.
+     ZH: 晨起下地第一步跟腱僵硬疼痛，慢跑热身后短暂缓解但跑后或次日加重的典型腱病表现。
+  2. EN: Heel-whip, early heel lift, or toe-out compensation during squats when gastroc/soleus stiffness restricts dorsiflexion.
+     ZH: 小腿三头肌僵硬限制踝背屈，导致深蹲时提前垫脚跟、外八字或塌足弓代偿。
+  3. EN: Loss of springy ankle bounce or asymmetric calf fatigue late in runs or jump landings.
+     ZH: 跳跃落地或长跑后段单侧小腿过早酸沉、推进弹性下降。
+- **1-Minute Screening Test:** Single-Leg Calf Raise Capacity & Thompson Check / 单腿直立提踵耐力 + 跟腱挤压（Thompson）筛查
+  - Procedure (EN): Stand barefoot beside a wall for fingertip balance; perform rhythmic full-range single-leg heel raises (1 rep / 2s) comparing height and reps left vs. right. (For acute trauma: squeeze prone calf to confirm plantarflexion.)
+  - Procedure (ZH): 赤足轻扶墙面保持平衡，单腿全幅度匀速提踵（每2秒1次）记录至力竭次数与跟骨抬起高度并对比双侧。（急性外伤时可俯卧挤压小腿腹确认足跖屈连续性。）
+  - Positive Sign (EN): Side-to-side deficit >20% (or <25 clean reps in runners), heel wobbling into inversion/eversion, or localized pain in the 2–6 cm mid-portion.
+  - Positive Sign (ZH): 双侧次数差异>20%（跑者常需≥25次）、跟骨抬起晃动失稳，或跟腱中段2–6 cm处诱发局限痛。
+- **Prescriptions (3-Step Intervention):**
+  1. **Isometric Mid-Range Heel-Raise Hold (Analgesic Load) / 中段位等长单/双腿提踵镇痛负荷** (4 sets × 30–45s hold (2 min rest) | 4 组 × 30–45 秒等长保持（组休 2 分钟）)
+     - Cue (EN): Press evenly through the 1st and 2nd metatarsal heads without rolling onto the outer pinky toes; reduces tendon pain before training.
+     - Cue (ZH): 前脚掌重心稳压第1、2跖骨球下方、避免向外翻倒向小趾侧，常用于跑跳前镇痛激活。
+  2. **Heavy Slow Resistance Straight & Bent-Knee Calf Raise / 大重量慢速直腿 + 屈膝提踵（胶原重塑）** (3 sets × 8–10 reps (3s up / 3s down) | 3 组 × 8–10 次（3 秒起 / 3 秒落）)
+     - Cue (EN): Include both straight-knee (gastrocnemius) and 30°-bent-knee (soleus) variations on a flat floor first if insertional pain is present.
+     - Cue (ZH): 同时覆盖直膝（腓肠肌）与屈膝30°（比目鱼肌）；若止点痛明显则先在平地起落，暂不下踩台阶过深。
+  3. **Soleus & Gastrocnemius Foam-Roll + Ankle Pogo Progression / 小腿肌腹滚压松解 + 轻弹性踝跳过渡** (60s release + 2 sets × 20s light pogo | 60 秒肌腹松解 + 2 组 × 20 秒轻快小跳)
+     - Cue (EN): Roll the muscular calf belly (never directly mash the bony tendon insertion); once pain-free, add crisp low-contact ankle pogos to restore elastic recoil.
+     - Cue (ZH): 只滚压中上段肌肉丰厚处（勿直接死压跟腱骨止点）；无痛后加入低振幅快触地踝跳恢复跟腱弹性储能。
+
+### Ankle Joint Complex & Windlass / 踝关节复合体与足底绞盘 (`ankle-joint-complex`)
+- **Latin Name:** *Articulatio talocruralis & subtalaris · Aponeurosis plantaris*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/ankle-joint-complex
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/ankle-joint-complex
+- **Classification:** Chapter 13 · Category: joint · Tier: Pro · Regions: ankle-foot
+- **Tagline (EN):** Talocrural DF/PF, subtalar eversion control & plantar fascia windlass arch stiffening
+- **Tagline (ZH):** 距小腿背屈跖屈、距下关节内外翻控制与足底筋膜绞盘抬弓机制
+
+#### Origin (起点)
+- EN: Tibialis anterior: Lateral condyle & proximal 2/3 lateral shaft of tibia + interosseous membrane
+  ZH: 胫骨前肌：胫骨外侧髁、胫骨体外侧面近2/3及骨间膜
+- EN: Fibularis (peroneus) longus & brevis: Head/lateral shaft of fibula (wrapping behind lateral malleolus)
+  ZH: 腓骨长/短肌：腓骨头及腓骨外侧面（绕行外踝后方滑槽）
+- EN: Plantar aponeurosis: Medial calcaneal tubercle extending forward as a tension band
+  ZH: 足底筋膜：跟骨内侧结节向前扇形延展至跖趾关节
+
+#### Insertion (止点)
+- EN: Tibialis anterior: Medial & plantar surface of medial cuneiform and 1st metatarsal base
+  ZH: 胫骨前肌：内侧楔骨及第1跖骨底内侧面
+- EN: Fibularis longus & brevis: 1st metatarsal/medial cuneiform plantar base (longus) & 5th metatarsal tuberosity (brevis)
+  ZH: 腓骨长肌绕足底止于第1跖骨/内楔骨；腓骨短肌止于第5跖骨粗隆
+- EN: Plantar aponeurosis: Plantar plates & flexor sheaths of the proximal phalanges (notably 1st MTP)
+  ZH: 足底筋膜：跖板及近节趾骨底（尤以第1跖趾关节绞盘绕轴为核心）
+
+#### Primary Actions (主要功能)
+- EN: Talocrural hinge: Dorsiflexion (tibialis anterior) and plantarflexion (triceps surae + fibularis)
+  ZH: 距小腿关节铰链：胫骨前肌主导背屈（深蹲膝前移基础），小腿三头肌协同腓骨肌主导跖屈
+- EN: Subtalar torque: Fibularis longus & brevis dynamically evert the foot to arrest sudden inversion sprains
+  ZH: 距下关节平衡：腓骨长短肌快速外翻制动，抵御突发内翻崴脚拉伤距腓前韧带（ATFL）
+- EN: Windlass mechanism: Extending the big toe winds the plantar fascia around the 1st metatarsal head, raising and stiffening the medial arch for push-off
+  ZH: 绞盘机制：蹬伸期大脚趾背伸将足底筋膜卷绕拉紧于第1跖骨头，使足弓自动抬高变硬成为高效推进杠杆
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Deep fibular nerve (L4–L5, tibialis anterior), superficial fibular nerve (L5–S2, fibularis longus/brevis), medial/lateral plantar nerves (intrinsic foot) | 腓深神经（胫骨前肌）、腓浅神经（腓骨长短肌）、足底内/外侧神经（足内在肌）
+- **Blood Supply:** Anterior tibial, fibular (peroneal) & medial/lateral plantar arteries | 胫前动脉、腓动脉及足底内/外侧动脉
+- **Synergists:** Tibialis posterior & flexor hallucis longus (arch support); extensor hallucis/digitorum longus (dorsiflexion) | 胫骨后肌与踇长屈肌（托举足弓）；踇长/趾长伸肌（协同背屈）
+- **Antagonists:** Tibialis anterior & posterior (inversion) oppose fibularis longus & brevis (eversion) | 胫骨前/后肌（足内翻）与腓骨长/短肌（足外翻）构成内外翻动态制衡
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** A dual-axis universal joint atop a rope-and-drum windlass: the upper hinge rocks the shin over the talus for squats, the lower axis tilts side-to-side on uneven ground, and lifting the big toe cranks the underfoot cable taut to lock the arch.
+- **Mechanical Analogy (ZH):** 装在绳索绞盘上的双轴万向节：上层距小腿轴决定深蹲背屈深度，下层距下轴应对凹凸地面侧倾，大脚趾上翘则像转动绞盘把足底缆绳拉紧锁弓。
+- **Artist / Figure Drawing (EN):** Note the asymmetric ankle malleoli—the lateral malleolus sits lower and further back than the medial malleolus, naturally angling the hinge axis and exposing the taut tibialis anterior bowstring across the front instep.
+- **Artist / Figure Drawing (ZH):** 内踝高而靠前、外踝低而靠后，形成斜向踝轴；脚背勾起时胫骨前肌腱在踝前内侧如弓弦般锐利凸起。
+- **Sports Rehab & Training (EN):** Squat depth collapses into medial arch pronation or heel lift whenever ankle dorsiflexion is blocked; reactive fibularis eversion strength prevents recurring lateral ankle sprains in court sports.
+- **Sports Rehab & Training (ZH):** 踝背屈受限会在深蹲时立刻转化为足弓塌陷或垫脚代偿；球类变向防崴脚的核心在于提升腓骨肌群的快速外翻反应力。
+- **Clinical Medicine (EN):** Inversion plantarflexion trauma ("崴脚") sequentially tears the anterior talofibular ligament (ATFL) then calcaneofibular ligament (CFL); plantar fasciitis flares at the medial calcaneal tubercle when windlass loading exceeds tissue capacity.
+- **Clinical Medicine (ZH):** 内翻跖屈崴脚最先拉伤外踝前方的距腓前韧带（ATFL），重者累及跟腓韧带（CFL）；绞盘反复超载则诱发跟骨内侧结节足底筋膜炎。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Identify the medial and lateral malleoli: palpate the anterior talofibular ligament (ATFL) in the soft hollow just anteroinferior to the lateral malleolus (classic sprain site), trace fibularis longus/brevis tendons wrapping behind the lateral malleolus, feel tibialis anterior cord across the anterior ankle crease, and trace the plantar fascia tautening under the medial arch when extending the big toe.
+- **Palpation (ZH):** 摸到内、外踝：外踝前下方软凹处为距腓前韧带（ATFL，崴脚最易拉伤位）；外踝后方沟槽可触及腓骨长/短肌腱；踝前内侧背屈时可摸到粗大的胫骨前肌腱；主动翘起大脚趾时，足底内侧弓可触及绷紧的足底筋膜。
+- **Pain & Compensation Signals:**
+  1. EN: Recurrent lateral ankle rolling ("giving way" / ATFL instability) from delayed fibularis eversion reflex.
+     ZH: 行走或变向时反复习惯性崴脚（外侧不稳感），常因腓骨长短肌外翻保护反射延迟。
+  2. EN: Heels lifting early, knee caving inward, or torso folding forward during squats due to restricted talocrural dorsiflexion (<10 cm knee-to-wall).
+     ZH: 距小腿关节背屈受限（靠墙屈膝测距<10 cm）导致深蹲时脚跟抬起、膝内扣或躯干过度前倾。
+  3. EN: Medial arch collapse (overpronation) or plantar heel pain when plantar fascia windlass tension fails during push-off.
+     ZH: 蹬伸推进时足底筋膜绞盘机制失效，出现足弓塌陷、足底痛或内踝牵拉酸胀。
+- **1-Minute Screening Test:** Weight-Bearing Knee-to-Wall Dorsiflexion & Jack Windlass Test / 负重靠墙屈膝背屈测距 + 大脚趾背伸绞盘测试
+  - Procedure (EN): Place bare toes facing a wall, keep heel glued flat to the floor, and lunge knee straight over 2nd toe to touch the wall—measure max toe-to-wall distance; then passively extend the 1st MTP (big toe) while standing.
+  - Procedure (ZH): 赤足面向墙面站立，脚跟始终死贴地面，膝盖正对第2脚趾向前顶触墙面，测量脚尖距墙最大距离；随后站立位被动背伸大脚趾观察足弓反应（Jack测试）。
+  - Positive Sign (EN): Knee-to-wall <10 cm (or >1.5 cm asymmetry) indicates talocrural dorsiflexion block; arch failing to rise on big-toe extension flags plantar windlass dysfunction.
+  - Positive Sign (ZH): 距墙<10厘米或双侧差>1.5厘米提示踝背屈受限；大脚趾上翘后内侧足弓未随之升高，提示足底筋膜绞盘/足内在肌功能不足。
+- **Prescriptions (3-Step Intervention):**
+  1. **Banded Talocrural Posterior-Glide Dorsiflexion / 弹力带距骨后滑辅助负重背屈松动** (2 sets × 12 slow lunges / side | 每侧 2 组 × 12 次慢速前顶)
+     - Cue (EN): Loop a heavy band low below the malleoli pulling backward onto the talus (not high on the shin) to clear anterior ankle pinching while driving knee over toes.
+     - Cue (ZH): 弹力带套在内外踝正下方距骨颈处向后拉（勿套在小腿高处），防踝前卡夹，同时压实脚跟前顶膝盖。
+  2. **Band-Resisted Eversion + Single-Leg Tripod Balance / 弹力带抗阻足外翻（腓骨肌）+ 单足三点稳姿** (3 sets × 15 reps + 20s tripod hold | 3 组 × 15 次外翻 + 20 秒三点单足平衡)
+     - Cue (EN): Anchor the heel and big-toe/pinky-toe tripod while turning the forefoot outward against the band without rotating the shin.
+     - Cue (ZH): 保持小腿骨不随动，纯粹由外踝后侧腓骨长短肌发力向外翻转脚掌；随后赤足三点踩稳做单脚平衡。
+  3. **Short-Foot Arch Dome & Big-Toe Windlass Raise / 短足足弓拱起 + 大脚趾负重绞盘提踵** (3 sets × 10 holds (5s) / side | 每侧 3 组 × 10 次（维持拱起 5 秒）)
+     - Cue (EN): Pull the 1st metatarsal head gently toward the heel to lift the medial arch without curling toes ("claws"), then perform controlled heel raises.
+     - Cue (ZH): 不勾抓脚趾，意念把第1跖骨球轻拉向脚跟使内侧足弓自然拱起，再过渡至控制提踵强化足底绞盘。
+
+### Thoracic Diaphragm / 胸腹膈肌 (`diaphragm`)
+- **Latin Name:** *Diaphragma*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/diaphragm
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/diaphragm
+- **Classification:** Chapter 02 · Category: organ · Tier: Pro · Regions: spine-core
+- **Tagline (EN):** Dome-shaped musculotendinous piston driving automatic inhalation & rib expansion
+- **Tagline (ZH):** 穹顶状肌腱隔板：自主升降抽吸空气并扩张下胸廓的呼吸引擎
+
+#### Origin (起点)
+- EN: Sternal part: Posterior aspect of xiphoid process
+  ZH: 胸骨部：剑突后面
+- EN: Costal part: Inner surfaces of lower 6 ribs & costal cartilages (7–12)
+  ZH: 肋部：第7–12肋及肋软骨内面
+- EN: Lumbar part: Right & left crura (L1–L3) and arcuate ligaments
+  ZH: 腰部：左、右膈脚（L1–L3椎体）及弓状韧带
+
+#### Insertion (止点)
+- EN: Central tendon of the diaphragm (trifoliate aponeurosis fused to pericardium)
+  ZH: 膈中心腱（三叶状腱膜，上方与纤维心包融合）
+
+#### Primary Actions (主要功能)
+- EN: Inspiration: Dome flattens and descends 1.5–4 cm, lowering intrathoracic pressure to draw air into the lungs
+  ZH: 吸气时穹顶收缩下降1.5–4 cm，降低胸腔负压使肺泡被动扩张吸气
+- EN: Elevates lower ribs ("bucket-handle" motion) once abdominal viscera brace the central tendon
+  ZH: 腹部脏器托住中心腱后，肋部肌纤维进一步将下肋骨向外上方“提桶柄”式扩张
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Phrenic nerve (C3, C4, C5 — motor & central sensory) | 膈神经（C3–C5：运动及中心部感觉）
+- **Blood Supply:** Pericardiacophrenic, musculophrenic, superior & inferior phrenic arteries | 心包膈动脉、肌膈动脉及膈上/下动脉
+- **Synergists:** External intercostals, scalenes, sternocleidomastoid (deep inhalation) | 肋间外肌、斜角肌、胸锁乳突肌（深吸气辅助）
+- **Antagonists:** Abdominal wall muscles & elastic recoil of lung parenchyma (exhalation) | 腹壁肌群与肺实质弹性回缩（呼气复位）
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** A flexible syringe plunger inside a ribcage cylinder: pulling the dome downward expands lung volume silently while gently pressurizing the belly below.
+- **Mechanical Analogy (ZH):** 如同胸廓圆筒内的柔性注射器活塞：穹顶下行时悄然扩大胸腔负压吸气，同时温和下压腹腔脏器。
+- **Artist / Figure Drawing (EN):** Even though hidden inside, diaphragmatic breathing visibly transforms posture—during inhalation the lower rib arch widens laterally and the upper belly softens outward.
+- **Artist / Figure Drawing (ZH):** 虽位于体腔内部，但膈肌呼吸直接决定体表动态：吸气时下肋弓向两侧展开，上腹壁随内压轻柔外隆。
+- **Sports Rehab & Training (EN):** Zone-of-apposition alignment (stacking ribcage over pelvis) restores full diaphragmatic piston power, improving endurance recovery and spinal bracing.
+- **Sports Rehab & Training (ZH):** 保持胸廓与骨盆对位（重建对合区ZOA）可恢复膈肌活塞效率，兼顾有氧耐力与核心稳定性。
+- **Clinical Medicine (EN):** Three major hiatuses pierce the diaphragm: caval opening (T8), esophageal hiatus (T10), and aortic hiatus (T12); phrenic irritation refers pain to the C4 shoulder dermatome.
+- **Clinical Medicine (ZH):** 膈肌有三大裂孔：腔静脉孔（T8）、食管裂孔（T10）与主动脉裂孔（T12）；膈神经受刺激常引起C4肩部牵涉痛。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Place thumbs gently along the inferior costal margin (ribs 7–10) laterally and anteriorly; instruct a slow nasal inhale so the lower ribs expand laterally outward ("bucket-handle") under your fingertips rather than lifting upward toward the chin.
+- **Palpation (ZH):** 双手轻贴第7–10肋弓下缘及侧胸廓，嘱受试者慢速鼻吸气：健康膈肌运动时手掌应感到下肋向两侧横向展开（提桶柄效应），而非胸骨向上耸向颈部。
+- **Pain & Compensation Signals:**
+  1. EN: Accessory-breathing neck fatigue: sternocleidomastoid and scalenes visibly firing on quiet inhalation.
+     ZH: 安静呼吸时即出现耸肩、胸锁乳突肌与斜角肌发硬，呈现代偿性“高位胸式呼吸”。
+  2. EN: Persistent lower rib flare and inability to stack thorax over pelvis during dead-bugs or overhead lifts.
+     ZH: 仰卧或举手时下肋骨持续向外翘起，膈肌无法与盆底形成平行“对合区（ZOA）”。
+  3. EN: Early stitch/side-cramp or rapid breathlessness under moderate aerobic or core-bracing demands.
+     ZH: 中等强度跑跳或核心支撑下极易出现肋下岔气或气短代偿。
+- **1-Minute Screening Test:** Hi-Lo Chest vs. Belly & 360° Lateral Rib Expansion Check / 胸腹高低手 + 侧肋 360° 呼吸扩张筛查
+  - Procedure (EN): Place one hand on the upper sternum and one on the lateral lower ribs/navel; observe 4 normal resting breaths followed by 2 deep nasal inhales and complete pursed-lip exhales.
+  - Procedure (ZH): 仰卧一手放上胸骨、一手贴侧下肋与脐周，先观察4次自然呼吸，再做2次深鼻吸气与完整缩唇吐气对比胸腹起伏顺序。
+  - Positive Sign (EN): Upper chest hand rises first while lateral ribs fail to widen, or lower ribs stay permanently flared even at end-exhale.
+  - Positive Sign (ZH): 吸气时上胸骨手先向上顶起而侧下肋毫无横向扩张，或完整吐气末肋弓仍无法向内下方回落对位。
+- **Prescriptions (3-Step Intervention):**
+  1. **90/90 Wall-Supported ZOA Crocodile/Balloon Breathing / 90/90 脚踩墙面重建对合区（ZOA）呼吸** (3 sets × 5 slow breath cycles | 3 组 × 5 次慢深呼吸周期)
+     - Cue (EN): Gently dig heels down the wall to tuck the pelvis slightly, exhale 6s until lower ribs melt down, pause 2s, then inhale softly through nose into the back ribs.
+     - Cue (ZH): 仰卧屈髋膝90°脚轻踩墙面下拉使骨盆微后倾，缓慢吐气6秒至下肋完全回落，屏息2秒后再温和鼻吸气撑开后背肋廓。
+  2. **Crocodile Belly Breathing (Prone Tactile Feedback) / 俯卧鳄鱼式 360° 腹腰呼吸** (2 min daily / pre-training | 每日或训前 2 分钟练习)
+     - Cue (EN): Rest forehead on hands, breathe softly against the floor so your lateral waist and lower back expand outward while neck stays completely relaxed.
+     - Cue (ZH): 额头枕手背俯卧，用轻柔鼻吸气将腹部轻推向地面并带动腰侧与后背微微鼓起，全程肩颈完全放松。
+  3. **Costal Margin & Sub-Diaphragmatic Gentle Sweep / 肋弓下缘温和呼吸同步松解** (4–5 exhale cycles / side | 每侧 4–5 次呼气同步滑按)
+     - Cue (EN): With knees bent and belly soft, slide fingertips gently just beneath the costal arch only during slow exhalation—stop immediately if sharp discomfort occurs.
+     - Cue (ZH): 仰卧屈膝放松腹壁，仅在缓慢呼气腹肌松软时用指腹顺肋弓内缘轻柔滑按，若有不适即刻停止。
+
+### Cardiac Myocardium & Valves / 心肌螺旋泵与心瓣膜 (`cardiac-myocardium`)
+- **Latin Name:** *Myocardium · Valvae cordis*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/cardiac-myocardium
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/cardiac-myocardium
+- **Classification:** Chapter 02 · Category: organ · Tier: Pro · Regions: systemic/micro
+- **Tagline (EN):** Involuntary helical muscle wringing ventricles while four valves enforce one-way flow
+- **Tagline (ZH):** 不随意螺旋心肌：以扭转绞挤射血，并由四组单向瓣膜精确锁流
+
+#### Origin (起点)
+- EN: Fibrous skeleton of the heart (collagenous valve rings & fibrous trigones)
+  ZH: 心脏纤维支架（四个致密胶原瓣环与纤维三角）
+
+#### Insertion (止点)
+- EN: Continuous helical myocardial band looping around ventricles back to fibrous rings
+  ZH: 螺旋走行的心室肌束环绕心室壁后折返锚定于纤维支架
+
+#### Primary Actions (主要功能)
+- EN: Systole: Helical wringing shortens & twists ventricles to eject stroke volume through aortic & pulmonary valves
+  ZH: 收缩期：螺旋肌束绞挤并缩短心室，冲开主动脉瓣与肺动脉瓣泵血
+- EN: Diastole: Rapid elastic untwisting creates suction while mitral & tricuspid valves open for passive filling
+  ZH: 舒张期：心肌弹性解旋产生抽吸力，二尖瓣与三尖瓣开放完成心室充盈
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Intrinsic SA/AV node pacemaker modulated by vagus (CN X) & T1–T4 sympathetic fibers | 窦房结/房室结自律起搏，受迷走神经（副交感）与T1–T4交感神经调节
+- **Blood Supply:** Left & right coronary arteries (perfusing myocardium primarily during diastole) | 左、右冠状动脉（主要在心室舒张期灌注心肌）
+- **Synergists:** Papillary muscles & chordae tendineae anchoring mitral/tricuspid leaflets against prolapse | 乳头肌与腱索牵拉房室瓣叶，防止收缩期向心房脱垂反流
+- **Antagonists:** No skeletal antagonist — diastolic elastic recoil & pericardial constraint govern filling | 无骨骼拮抗肌——依靠心肌弹性解旋与心包约束完成舒张充盈
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** Wringing a wet towel from apex to base while four check-valves snap open and shut: twisting achieves high ejection fraction with minimal wall thickening.
+- **Mechanical Analogy (ZH):** 如同从心尖向心底拧干湿毛巾，配合四组单向止回阀开闭：靠螺旋扭转而非单纯挤压实现高效射血。
+- **Artist / Figure Drawing (EN):** Notice the heart is asymmetrical and tilted down-left behind the sternum: its swirling apex twist gives animated anatomical plates a living rhythmic pulse rather than a stiff balloon.
+- **Artist / Figure Drawing (ZH):** 心脏斜位于胸骨后偏左下方；绘制动态剖面时应表现心尖螺旋微扭，而非机械气球式膨胀。
+- **Sports Rehab & Training (EN):** Endurance conditioning enlarges ventricular cavity compliance and vagal tone, raising stroke volume so resting heart rate drops while peak cardiac output climbs.
+- **Sports Rehab & Training (ZH):** 耐力训练可提升心室顺应性与迷走神经张力，提高每搏输出量，使静息心率下降而最大心输出量跃升。
+- **Clinical Medicine (EN):** Intercalated discs with gap junctions form an electrical syncytium ("all-or-none" beat); coronary occlusion causes regional wall motion akinesia visible on echocardiography.
+- **Clinical Medicine (ZH):** 闰盘内的缝隙连接使心肌形成功能性合胞体；冠状动脉阻塞可在超声心动图上表现为局部室壁运动减弱或消失。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Surface landmarking & pulse check: locate the apical impulse (point of maximal impulse) at the left 5th intercostal space along the midclavicular line; monitor radial pulse just lateral to flexor carpi radialis tendon at the wrist or carotid pulse softly below the jaw angle (one side at a time).
+- **Palpation (ZH):** 体表心尖搏动位于左锁骨中线第5肋间；运动现场监测心律可在腕部桡侧腕屈肌腱外侧触及桡动脉搏动，或单侧轻触下颌角下方颈动脉搏动（严禁双侧同时按压）。
+- **Pain & Compensation Signals:**
+  1. EN: RED FLAG: Chest pressure, tightness, jaw/left-arm radiating discomfort, unexplained dizziness, or syncope during exertion—stop immediately and seek medical evaluation.
+     ZH: 红色警报：运动中出现胸闷压榨痛、下颌/左臂放射痛、无诱因头晕或黑曚——立即停止运动并及时就医排查。
+  2. EN: Delayed post-exercise heart-rate recovery (<12 bpm drop in 1 minute) reflecting autonomic fatigue or poor aerobic conditioning.
+     ZH: 高强度运动停下后1分钟心率回落不足12次/分，提示自主神经恢复能力或有氧基础薄弱。
+  3. EN: Cardiac drift (heart rate climbing >10% at constant pace) indicating dehydration, thermal stress, or insufficient stroke volume endurance.
+     ZH: 配速不变但心率持续漂移攀升>10%，常提示脱水、热应激或每搏输出量耐力不足。
+- **1-Minute Screening Test:** 1-Minute Heart Rate Recovery (HRR1) & Talk Test / 1 分钟心率恢复测试（HRR1）+ 谈话负荷筛查
+  - Procedure (EN): Perform 3–5 minutes of steady submaximal cardio, verify conversational speaking comfort ("Talk Test"), record peak HR, then stop/walk gently and re-measure HR at exactly 60 seconds.
+  - Procedure (ZH): 完成3–5分钟中等强度稳态有氧后检验是否能完整说出短句（谈话测试），记录峰值心率后转为站立/慢走，精确在60秒时复测心率差值。
+  - Positive Sign (EN): HR drop <12–15 bpm at 60s or disproportionate breathlessness/palpitations at light effort warrants scaling intensity and baseline cardiac screening.
+  - Positive Sign (ZH): 停表60秒心率下降不足12–15次/分，或低负荷即出现不成比例的气促心悸，应下调训练负荷并建议医学评估。
+- **Prescriptions (3-Step Intervention):**
+  1. **Zone 2 Eccentric-Diastolic Volume Conditioning / Zone 2 稳态有氧（提升心室舒张充盈与每搏量）** (30–45 min × 3–4 sessions / week | 每周 3–4 次 × 30–45 分钟)
+     - Cue (EN): Hold nasal/conversational pace (~65–75% HRmax) to maximize ventricular diastolic filling time and capillary density without sympathetic burnout.
+     - Cue (ZH): 维持可顺畅交谈或鼻呼吸强度（约65%–75%最大心率），拉长舒张期充盈时间并促进心肌与骨骼肌毛细血管增生。
+  2. **Structured Cool-Down & Vagal Paced Breathing / 训练后渐进冷身与迷走神经慢呼吸回落** (3–5 min post-session (4s in / 6s out) | 每次练后 3–5 分钟（吸 4 秒 / 呼 6 秒）)
+     - Cue (EN): Never stop abruptly after heavy sets or sprints—walk smoothly while lengthening exhales to avoid venous pooling and accelerate parasympathetic rebound.
+     - Cue (ZH): 大负荷或冲刺后切忌原地骤停，保持缓步走动并延长呼气，防止静脉回流骤降并加速迷走神经恢复。
+  3. **Aerobic Interval Tolerance Block (Norwegian 4×4 Scaled) / 阶梯式有氧间歇（按基线缩放）** (1×/week: 4 × 2–4 min @ 85% HRmax | 每周 1 次：4 组 × 2–4 分钟高有氧间歇)
+     - Cue (EN): Only layer onto a solid Zone 2 base; maintain controlled rhythm and 2–3 min active recovery between intervals.
+     - Cue (ZH): 仅在具备4周以上Zone 2基线后叠加，间歇之间保持2–3分钟轻活动恢复，提升峰值心输出量。
+
+### Sarcomere Cross-Bridge Engine / 肌节横桥滑行微观引擎 (`sarcomere`)
+- **Latin Name:** *Sarcomerum myofibrillae*
+- **Canonical EN URL:** https://anatoflow.com/anatomy/sarcomere
+- **Canonical ZH URL:** https://anatoflow.com/zh/anatomy/sarcomere
+- **Classification:** Chapter 01 · Category: micro · Tier: Pro · Regions: systemic/micro
+- **Tagline (EN):** Actin & myosin filaments ratcheting between Z-discs via ATP-driven cross-bridges
+- **Tagline (ZH):** Z线之间的微观动力单元：ATP驱动肌球蛋白横桥拉动肌动蛋白滑行
+
+#### Origin (起点)
+- EN: Z-discs (alpha-actinin scaffolds anchoring thin actin filaments at both ends)
+  ZH: Z盘/Z线（α-辅肌动蛋白支架，在两端锚定细肌丝/肌动蛋白）
+
+#### Insertion (止点)
+- EN: M-line (myomesin bridge centering thick myosin filaments in the A-band)
+  ZH: M线（肌间蛋白桥，将粗肌丝/肌球蛋白居中锚定于A带中央）
+
+#### Primary Actions (主要功能)
+- EN: Concentric sliding: Myosin heads pull actin toward M-line, narrowing I-band & H-zone while A-band stays constant
+  ZH: 向心滑行：肌球蛋白横桥将细肌丝拉向M线，I带与H带变窄而A带长度恒定
+- EN: Eccentric braking: Cross-bridges resist forcible Z-disc separation, generating high passive + active force
+  ZH: 离心制动：横桥抗阻被外力拉开的Z线分离，同时叠加肌联蛋白的被动张力
+
+#### Neurovascular & Synergy (神经血供与协同拮抗)
+- **Innervation:** Neuromuscular junction ACh depolarization -> T-tubule -> SR Ca²⁺ release | 神经肌肉接头乙酰胆碱去极化 → T小管 → 肌浆网释放钙离子（Ca²⁺）
+- **Blood Supply:** Endomysial capillary plexus delivering O₂ & glucose to intermyofibrillar mitochondria | 肌内膜毛细血管网向肌原纤维间线粒体持续供氧与葡萄糖
+- **Synergists:** Titin (elastic molecular spring centering myosin) & troponin-tropomyosin Ca²⁺ switch | 肌联蛋白（Titin 分子弹簧）与肌钙蛋白-原肌球蛋白钙开关
+- **Antagonists:** Titin passive recoil & opposing antagonist muscle pull during relaxation/lengthening | 肌联蛋白被动回弹及拮抗肌在舒张/拉长阶段的反向牵拉力
+
+#### Mechanical Analogy & 3-Perspective Notes
+- **Mechanical Analogy (EN):** A tug-of-war team inside a telescoping hallway: oarsmen (myosin heads) grab two ropes (actin) and pull the hallway walls (Z-discs) closer without ever shrinking the oars or ropes themselves.
+- **Mechanical Analogy (ZH):** 如同伸缩走廊里的双边拔河队：划手（肌球蛋白头）交替抓拉绳索（肌动蛋白）把两端墙壁（Z线）拉近，而绳索与粗杆本身长度丝毫不变。
+- **Artist / Figure Drawing (EN):** Every macroscopic muscle bulge you sculpt is simply millions of Z-discs pulling closer together in parallel, displacing constant intracellular water volume sideways.
+- **Artist / Figure Drawing (ZH):** 体表见到的每一块肌肉隆起，本质上都是数百万个肌节同步缩短时，细胞内恒定体积向侧方挤出的结果。
+- **Sports Rehab & Training (EN):** Maximum active cross-bridge force occurs near optimal sarcomere length (~2.0–2.2 µm); overly shortened or overstretched joints drop active overlap.
+- **Sports Rehab & Training (ZH):** 肌节在最适初长度（约2.0–2.2 µm）时横桥重叠最多、主动发力最强；关节过度折叠或过度拉长都会削弱发力。
+- **Clinical Medicine (EN):** Rigor mortis occurs when ATP depletion locks myosin heads onto actin; dantrolene treats malignant hyperthermia by blocking excessive RyR1 Ca²⁺ release.
+- **Clinical Medicine (ZH):** ATP耗竭会使横桥无法与肌动蛋白解离（尸僵机制）；丹曲林通过阻断肌浆网RyR1钙通道治疗恶性高热。
+
+#### Field Card — Surface Palpation, Pain Signals, 1-Min Screening & Prescriptions
+- **Palpation (EN):** Microscopic unit (~2.0–2.6 µm) within every skeletal myofibril—cannot be palpated individually, yet millions aligned in series and parallel create every palpable muscle belly bulge, tendon stretch, and length-tension change across limb joints.
+- **Palpation (ZH):** 微观收缩单元（长约2.0–2.6 µm）无法单独触诊，但数百万个肌节串联（决定延展性与缩短速度）与并联（决定肌肉横截面积与最大肌力）共同构成了体表可触及的所有肌腹隆起。
+- **Pain & Compensation Signals:**
+  1. EN: Delayed-onset muscle soreness (DOMS, 24–72h peak) after unaccustomed eccentric Z-disc micro-disruption and titin strain.
+     ZH: 初次或超负荷离心训练后24–72小时出现延迟性肌肉酸痛（DOMS），源自Z线微损伤与肌联蛋白高张力。
+  2. EN: Active insufficiency cramping or rapid force drop when trying to squeeze a muscle at extremely shortened joint angles.
+     ZH: 在关节极度缩短位发力时出现主动不足或易抽筋（肌丝过度重叠、横桥有效结合位点下降）。
+  3. EN: Strength plateau from training only partial shortened ranges without loading the lengthened (~2.2–2.5 µm) mechanical tension zone.
+     ZH: 长期只做半程缩短位训练导致力量与肌肥大停滞，错失肌节在拉长位的高机械张力刺激。
+- **1-Minute Screening Test:** Full-ROM Length-Tension Control & Eccentric Tempo Check / 全幅度长度-张力控制与 3 秒离心稳态评估
+  - Procedure (EN): Perform a bodyweight or light-load multi-joint pattern (squat, push-up, or curl) using a strict 3-second eccentric descent and 1-second pause at the lengthened end-range.
+  - Procedure (ZH): 选取自重或轻负荷基础动作（如深蹲、俯卧撑或弯举），严格按“3秒离心下放 + 最低拉长位停顿1秒”执行5次。
+  - Positive Sign (EN): Loss of control, shaking, or bouncing through the bottom lengthened 25% of range indicates poor cross-bridge/titin eccentric capacity at long sarcomere lengths.
+  - Positive Sign (ZH): 在动作最后25%拉长区间出现失控坠落、抖动或必须借反弹起身，提示长肌节区间的离心控制与耐受不足。
+- **Prescriptions (3-Step Intervention):**
+  1. **Paused Lengthened-Position Resistance Training / 拉长位停顿全幅度抗阻（刺激肌节串联/并联适应）** (3 sets × 8–12 reps (1s pause at stretch) | 3 组 × 8–12 次（最深拉长位停顿 1 秒）)
+     - Cue (EN): Eliminate bottom-end bounce; pausing 1 second near optimal-to-long overlap maximizes mechanical tension across titin and myosin heads.
+     - Cue (ZH): 消除底部惯性反弹，在肌节充分拉长位可控停顿1秒，同时激活横桥机械张力与肌联蛋白信号通路。
+  2. **Controlled 3–4s Eccentric Overload Progression / 渐进式 3–4 秒离心收缩控制（预防 DOMS 撕裂）** (2–3 sets × 6–8 reps | 2–3 组 × 6–8 次)
+     - Cue (EN): Ramp eccentric volume gradually over 2–3 weeks ("repeated-bout effect") to reinforce Z-disc scaffolding and add sarcomeres in series.
+     - Cue (ZH): 利用“重复回合保护效应”，用2–3周循序加大离心时间或负荷，增强Z线稳定性并促进肌节串联增长。
+  3. **Post-Session Active Flush & Hydration/Electrolyte Recovery / 练后低负荷主动泵血与电解质恢复** (5–8 min light cycling/walking | 练后 5–8 分钟低阻力主动循环)
+     - Cue (EN): Gentle rhythmic contractions clear metabolic byproducts and support sarcoplasmic Ca²⁺ reuptake via SERCA pumps without adding tissue strain.
+     - Cue (ZH): 通过轻柔节律性收缩促进局部微循环代谢，辅助肌浆网SERCA钙泵回摄钙离子，缓解僵硬。

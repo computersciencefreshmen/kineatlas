@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { TISSUE_MAP } from './data/tissues';
 import type { JointRegion, Lang, TissueId } from './types/anatomy';
+import { buildRoutePath, getRouteMetadata, parseRoute, type ParsedRoute } from './utils/routing';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { Header } from './components/sections/Header';
 import { matchesTissueSearch } from './components/sections/FieldManualDirectory';
@@ -19,26 +20,48 @@ import { AuthModal } from './components/auth/AuthModal';
 import { UpgradeModal } from './components/billing/UpgradeModal';
 import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
 
-function getInitialLang(): Lang {
-  if (typeof window === 'undefined') return 'en';
-  const params = new URLSearchParams(window.location.search);
-  const langParam = params.get('lang');
-  if (langParam === 'zh' || langParam === 'en') return langParam;
-  const ref = params.get('ref');
-  if (ref && ref.toLowerCase().startsWith('bsu')) return 'zh';
-  if (typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('zh')) {
-    return 'zh';
+function getInitialRoute(): ParsedRoute {
+  if (typeof window === 'undefined') {
+    return { tissueId: 'biceps-brachii', lang: 'en', isTissueRoute: false };
   }
-  return 'en';
+  return parseRoute(
+    window.location.pathname,
+    window.location.search,
+    typeof navigator !== 'undefined' ? navigator.language : undefined,
+  );
+}
+
+function buildUpdatedSearch(search: string, nextLang: Lang): string {
+  if (!search) return '';
+  const params = new URLSearchParams(search);
+  if (params.has('lang')) {
+    params.set('lang', nextLang);
+    const serialized = params.toString();
+    return serialized ? `?${serialized}` : '';
+  }
+  return search;
 }
 
 function AppShell() {
-  const [lang, setLang] = useState<Lang>(getInitialLang);
-  const [selectedTissueId, setSelectedTissueId] = useState<TissueId>('biceps-brachii');
+  const initialRouteRef = useRef<ParsedRoute | null>(null);
+  if (initialRouteRef.current === null) {
+    initialRouteRef.current = getInitialRoute();
+  }
+
+  const [lang, setLang] = useState<Lang>(() => initialRouteRef.current!.lang);
+  const [selectedTissueId, setSelectedTissueId] = useState<TissueId>(
+    () => initialRouteRef.current!.tissueId,
+  );
+  const [isTissueRoute, setIsTissueRoute] = useState<boolean>(
+    () => initialRouteRef.current!.isTissueRoute,
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState<'all' | JointRegion>('all');
   const [fieldManualOpen, setFieldManualOpen] = useState(false);
   const [ambientPhase, setAmbientPhase] = useState(0.18);
+  const lastRouteKeyRef = useRef<string>(
+    typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '/',
+  );
 
   const {
     user,
@@ -67,14 +90,119 @@ function AppShell() {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  const handleToggleLang = useCallback(() => {
-    setLang((prev) => (prev === 'en' ? 'zh' : 'en'));
+  // Scroll #studio into view when landing directly on /anatomy/<id> or /zh/anatomy/<id>
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (initialRouteRef.current?.isTissueRoute && !window.location.hash) {
+      const studioEl = document.getElementById('studio');
+      if (studioEl) {
+        studioEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    }
   }, []);
+
+  // Synchronize document metadata on state changes
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const meta = getRouteMetadata(selectedTissueId, lang, isTissueRoute);
+    document.documentElement.lang = meta.htmlLang;
+    document.title = meta.title;
+
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) {
+      descEl.setAttribute('content', meta.description);
+    }
+
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.setAttribute('href', meta.canonicalUrl);
+    }
+  }, [isTissueRoute, lang, selectedTissueId]);
+
+  // Handle browser Back/Forward navigation (ignore same-route #anchor hash jumps)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onPopState = (event: PopStateEvent) => {
+      const currentRouteKey = `${window.location.pathname}${window.location.search}`;
+      if (currentRouteKey === lastRouteKeyRef.current) {
+        return;
+      }
+      lastRouteKeyRef.current = currentRouteKey;
+
+      const state = event.state as Partial<ParsedRoute> | null;
+      if (
+        state &&
+        (state.lang === 'en' || state.lang === 'zh') &&
+        state.tissueId &&
+        typeof state.isTissueRoute === 'boolean'
+      ) {
+        setLang(state.lang);
+        setSelectedTissueId(state.tissueId);
+        setIsTissueRoute(state.isTissueRoute);
+        return;
+      }
+
+      const parsed = parseRoute(
+        window.location.pathname,
+        window.location.search,
+        typeof navigator !== 'undefined' ? navigator.language : undefined,
+      );
+      setLang(parsed.lang);
+      setSelectedTissueId(parsed.tissueId);
+      setIsTissueRoute(parsed.isTissueRoute);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const handleSelectTissue = useCallback(
+    (id: TissueId) => {
+      setSelectedTissueId(id);
+      if (typeof window !== 'undefined' && isTissueRoute) {
+        const targetPath = buildRoutePath(id, lang, true);
+        if (window.location.pathname !== targetPath) {
+          const nextRouteKey = `${targetPath}${window.location.search}`;
+          lastRouteKeyRef.current = nextRouteKey;
+          window.history.pushState(
+            { tissueId: id, lang, isTissueRoute: true },
+            '',
+            nextRouteKey,
+          );
+        }
+      }
+    },
+    [isTissueRoute, lang],
+  );
+
+  const handleToggleLang = useCallback(() => {
+    const nextLang: Lang = lang === 'en' ? 'zh' : 'en';
+    setLang(nextLang);
+    if (typeof window !== 'undefined') {
+      const targetPath = buildRoutePath(selectedTissueId, nextLang, isTissueRoute);
+      let nextSearch = buildUpdatedSearch(window.location.search, nextLang);
+      const navLang = typeof navigator !== 'undefined' ? navigator.language : undefined;
+      if (!isTissueRoute && parseRoute(targetPath, nextSearch, navLang).lang !== nextLang) {
+        const params = new URLSearchParams(nextSearch);
+        params.set('lang', nextLang);
+        nextSearch = `?${params.toString()}`;
+      }
+      const nextRouteKey = `${targetPath}${nextSearch}`;
+      const nextUrl = `${nextRouteKey}${window.location.hash}`;
+      if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
+        lastRouteKeyRef.current = nextRouteKey;
+        window.history.pushState(
+          { tissueId: selectedTissueId, lang: nextLang, isTissueRoute },
+          '',
+          nextUrl,
+        );
+      }
+    }
+  }, [isTissueRoute, lang, selectedTissueId]);
 
   const handleOpenStudio = useCallback(
     (id?: TissueId) => {
       if (id) {
-        setSelectedTissueId(id);
+        handleSelectTissue(id);
         const target = TISSUE_MAP[id];
         if (target) {
           if (searchQuery.trim() !== '' && !matchesTissueSearch(target, searchQuery)) {
@@ -90,7 +218,7 @@ function AppShell() {
         studioEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     },
-    [regionFilter, searchQuery],
+    [handleSelectTissue, regionFilter, searchQuery],
   );
 
   const handleRequireUpgrade = useCallback(
@@ -178,7 +306,7 @@ function AppShell() {
 
         <TissueStudio
           selectedTissueId={selectedTissueId}
-          onSelectTissue={setSelectedTissueId}
+          onSelectTissue={handleSelectTissue}
           lang={lang}
           isPro={isPro}
           onRequireUpgrade={handleRequireUpgrade}
@@ -233,7 +361,7 @@ function AppShell() {
         onClose={() => setFieldManualOpen(false)}
         lang={lang}
         selectedTissueId={selectedTissueId}
-        onSelectTissue={setSelectedTissueId}
+        onSelectTissue={handleSelectTissue}
         onOpenInStudio={(id) => {
           setFieldManualOpen(false);
           handleOpenStudio(id);

@@ -1,0 +1,81 @@
+# AnatoFlow (肌动流)
+
+> Real-time living human anatomy & biomechanics atlas (https://anatoflow.com) featuring 16 live parametric 60 FPS SVG rigs, 15 curriculum chapters, 6 anatomical layers, 3 contraction modes (concentric/eccentric/isometric), and 16 open Training & Rehab Field Cards with 1-minute screening tests and prescriptions.
+
+## Canonical Entry Points
+- [English Homepage](https://anatoflow.com/): Interactive 60 FPS anatomical atlas, 15-chapter curriculum, and bilingual Field Manual.
+- [中文首页 (Chinese Homepage)](https://anatoflow.com/zh): 肌动流实时人体解剖与生物力学图谱（中英双语对照）。
+- [Full Bilingual Reference (llms-full.txt)](https://anatoflow.com/llms-full.txt): Complete origin/insertion, innervation, blood supply, biomechanics, palpation, 1-minute screening tests, and rehab prescriptions for all 16 anatomical tissues.
+
+## Access Tiers & Pricing
+- Free Forever: 3 core rigs (biceps-brachii, pectoralis-major, forearm-pronation) + 3 foundational layers + all 16 open Training & Rehab Field Cards.
+- Pro Lifetime: ¥99 (original ¥199) / $39 USD (original $229) — unlocks all 16 rigs, all 6 layers (Onion Skin, Simplified Form, Deep Layer), and 15 chapters.
+- Campus / Partner Code (BSU2026): ¥30 off Pro → ¥69; 5-seat campus group pack → ¥49/person.
+- Creator / 2-Device Courseware Plan: ¥249 (original ¥499) / $99 USD (original $459).
+
+## All 16 Interactive Anatomical Rigs & Bilingual Landing Pages
+- **Biceps Brachii / 肱二头肌** (*Musculus biceps brachii*) — Ch.07 · skeletal · Free
+  - EN: https://anatoflow.com/anatomy/biceps-brachii — Two-headed supinator & elbow flexor bridging scapula to radius
+  - ZH: https://anatoflow.com/zh/anatomy/biceps-brachii — 跨越肩肘双关节的双头肌：前臂旋后与屈肘主力
+- **Pectoralis Major / 胸大肌** (*Musculus pectoralis major*) — Ch.06 · skeletal · Free
+  - EN: https://anatoflow.com/anatomy/pectoralis-major — Convergent fan with twisted tendon crossing clavicle & sternum to humerus
+  - ZH: https://anatoflow.com/zh/anatomy/pectoralis-major — 扇形会聚与“扭转肌腱”结构：连接锁骨胸骨与肱骨
+- **Forearm Pronation & Supination / 前臂旋前与旋后** (*Articulatio radioulnaris · M. pronator teres / supinator*) — Ch.08 · joint · Free
+  - EN: https://anatoflow.com/anatomy/forearm-pronation — Radius pivoting diagonally across a stationary ulna around a single rotational axis
+  - ZH: https://anatoflow.com/zh/anatomy/forearm-pronation — 尺骨稳定为轴、桡骨斜向跨越翻腕的螺旋关节机制
+- **Deltoid Shoulder Complex / 三角肌肩部复合体** (*Musculus deltoideus*) — Ch.05 · skeletal · Pro
+  - EN: https://anatoflow.com/anatomy/deltoid-shoulder — Three-headed multipennate cap wrapping clavicle, acromion & scapular spine
+  - ZH: https://anatoflow.com/zh/anatomy/deltoid-shoulder — 前中后三束羽状肌帽：包覆锁骨、肩峰与肩胛冈的立体肩甲
+- **Scapulothoracic Complex / 肩胛胸壁复合体** (*Articulatio scapulothoracica · Force Couple*) — Ch.05 · joint · Pro
+  - EN: https://anatoflow.com/anatomy/scapulothoracic-complex — 2:1 scapulohumeral rhythm driven by trapezius & serratus anterior upward rotation
+  - ZH: https://anatoflow.com/zh/anatomy/scapulothoracic-complex — 上下斜方肌与前锯肌力偶协同：驱动 0°–180° 2:1 肩肱节律上回旋
+- **Rotator Cuff (4-Muscle Synergy) / 肩袖肌群（4肌协同稳定）** (*Musculi cuff rotatoria (SITS)*) — Ch.05 · skeletal · Pro
+  - EN: https://anatoflow.com/anatomy/rotator-cuff — Supraspinatus, infraspinatus, teres minor & subscapularis centering the humeral head
+  - ZH: https://anatoflow.com/zh/anatomy/rotator-cuff — 冈上肌、冈下肌、小圆肌与肩胛下肌协同下压居中，对抗肩峰下撞击
+- **Posterior Thigh Hamstrings / 腘绳肌群（股后肌群）** (*Musculi ischiocrurales*) — Ch.11 · skeletal · Pro
+  - EN: https://anatoflow.com/anatomy/hamstrings — Bi-articular posterior chain cables driving hip extension & knee flexion
+  - ZH: https://anatoflow.com/zh/anatomy/hamstrings — 跨越髋膝的双关节后链缆索：主导伸髋推进与屈膝制动
+- **Quadriceps Femoris (Anterior Thigh) / 股四头肌（大腿前群）** (*Musculus quadriceps femoris*) — Ch.11 · skeletal · Pro
+  - EN: https://anatoflow.com/anatomy/quadriceps-femoris — Four-headed anterior extensor powerhouse driving patellar tracking & knee lock
+  - ZH: https://anatoflow.com/zh/anatomy/quadriceps-femoris — 大腿前侧四头伸膝引擎：股直肌、股外侧肌、VMO 与深层股中间肌协同追踪髌骨
+- **Thigh Adductors & Lateral ITB / 大腿内外侧肌群（内收肌与髂胫束）** (*Mm. adductores femoris · M. TFL & Tractus iliotibialis*) — Ch.11 · skeletal · Pro
+  - EN: https://anatoflow.com/anatomy/thigh-adductor-lateral — Medial groin adductors & gracilis vs. lateral TFL and iliotibial band tension control
+  - ZH: https://anatoflow.com/zh/anatomy/thigh-adductor-lateral — 内侧耻骨/长/大收肌与股薄肌 vs 外侧阔筋膜张肌与髂胫束（ITB）对向稳定平衡
+- **Hip Joint Complex / 髋关节复合体** (*Articulatio coxae · Gluteus / Iliopsoas Balance*) — Ch.10 · joint · Pro
+  - EN: https://anatoflow.com/anatomy/hip-joint-complex — Sagittal hip-hinge extension torque vs. coronal single-leg Trendelenburg stability
+  - ZH: https://anatoflow.com/zh/anatomy/hip-joint-complex — 矢状面伸髋铰链与冠状面臀中肌骨盆防坠稳态（含特伦德伦堡征力学）
+- **Core Cylinder & Spine Chain / 核心腹壁柱与脊柱链** (*M. rectus abdominis · M. transversus abdominis · M. erector spinae*) — Ch.04 · skeletal · Pro
+  - EN: https://anatoflow.com/anatomy/core-spine — Anterior flexors, deep transverse corset & posterior spinal column stabilizers
+  - ZH: https://anatoflow.com/zh/anatomy/core-spine — 前侧屈曲肌、深层腹横肌束腰与后侧竖脊肌构成的稳定力学柱
+- **Achilles Tendon & Triceps Surae / 跟腱与小腿三头肌** (*Tendo calcaneus · M. triceps surae*) — Ch.12 · tendon · Pro
+  - EN: https://anatoflow.com/anatomy/achilles-tendon — Thickest collagen spring in the human body storing elastic recoil at the heel
+  - ZH: https://anatoflow.com/zh/anatomy/achilles-tendon — 人体最粗壮的胶原弹力弹簧：将肌力转为跟骨跖屈与奔跑回弹
+- **Ankle Joint Complex & Windlass / 踝关节复合体与足底绞盘** (*Articulatio talocruralis & subtalaris · Aponeurosis plantaris*) — Ch.13 · joint · Pro
+  - EN: https://anatoflow.com/anatomy/ankle-joint-complex — Talocrural DF/PF, subtalar eversion control & plantar fascia windlass arch stiffening
+  - ZH: https://anatoflow.com/zh/anatomy/ankle-joint-complex — 距小腿背屈跖屈、距下关节内外翻控制与足底筋膜绞盘抬弓机制
+- **Thoracic Diaphragm / 胸腹膈肌** (*Diaphragma*) — Ch.02 · organ · Pro
+  - EN: https://anatoflow.com/anatomy/diaphragm — Dome-shaped musculotendinous piston driving automatic inhalation & rib expansion
+  - ZH: https://anatoflow.com/zh/anatomy/diaphragm — 穹顶状肌腱隔板：自主升降抽吸空气并扩张下胸廓的呼吸引擎
+- **Cardiac Myocardium & Valves / 心肌螺旋泵与心瓣膜** (*Myocardium · Valvae cordis*) — Ch.02 · organ · Pro
+  - EN: https://anatoflow.com/anatomy/cardiac-myocardium — Involuntary helical muscle wringing ventricles while four valves enforce one-way flow
+  - ZH: https://anatoflow.com/zh/anatomy/cardiac-myocardium — 不随意螺旋心肌：以扭转绞挤射血，并由四组单向瓣膜精确锁流
+- **Sarcomere Cross-Bridge Engine / 肌节横桥滑行微观引擎** (*Sarcomerum myofibrillae*) — Ch.01 · micro · Pro
+  - EN: https://anatoflow.com/anatomy/sarcomere — Actin & myosin filaments ratcheting between Z-discs via ATP-driven cross-bridges
+  - ZH: https://anatoflow.com/zh/anatomy/sarcomere — Z线之间的微观动力单元：ATP驱动肌球蛋白横桥拉动肌动蛋白滑行
+
+## 15 Curriculum Chapters
+- Ch.01 Anatomy Basics (解剖基础与微观收缩) [Foundations & Micro / 基础与微观层] — Featured rig: https://anatoflow.com/anatomy/sarcomere
+- Ch.02 Spine & Breathing (脊柱、胸腔与呼吸) [Thorax & Vital Pump / 胸腔与内脏引擎] — Featured rig: https://anatoflow.com/anatomy/diaphragm
+- Ch.03 Neck & Cervical (颈部与颈椎链) [Cervical Axis / 颈椎轴线] — Featured rig: https://anatoflow.com/anatomy/core-spine
+- Ch.04 Abdomen & Core (腹部与核心稳定) [Trunk Cylinder / 躯干核心柱] — Featured rig: https://anatoflow.com/anatomy/core-spine
+- Ch.05 Shoulder Complex (肩部复合体) [Shoulder Girdle / 肩带关节群] — Featured rig: https://anatoflow.com/anatomy/deltoid-shoulder
+- Ch.06 Chest & Upper Back (胸部与上背部) [Upper Torso / 上躯干前后链] — Featured rig: https://anatoflow.com/anatomy/pectoralis-major
+- Ch.07 Upper Arm (上臂屈伸肌群) [Brachium / 上臂区域] — Featured rig: https://anatoflow.com/anatomy/biceps-brachii
+- Ch.08 Forearm & Rotation (前臂与旋转机制) [Antebrachium / 前臂区域] — Featured rig: https://anatoflow.com/anatomy/forearm-pronation
+- Ch.09 Hand & Wrist (手部与腕关节) [Distal Upper Limb / 远端上肢] — Featured rig: https://anatoflow.com/anatomy/forearm-pronation
+- Ch.10 Pelvis & Hip (骨盆与髋关节) [Pelvic Girdle / 骨盆带] — Featured rig: https://anatoflow.com/anatomy/hip-joint-complex
+- Ch.11 Thigh & Knee (大腿与膝关节) [Femur & Knee / 大腿与膝区] — Featured rig: https://anatoflow.com/anatomy/hamstrings
+- Ch.12 Lower Leg & Achilles (小腿与跟腱弹簧) [Crus & Ankle / 小腿与踝区] — Featured rig: https://anatoflow.com/anatomy/achilles-tendon
+- Ch.13 Foot Arches & Ankle (踝足复合体与足弓) [Pedal Foundation / 足部支撑基座] — Featured rig: https://anatoflow.com/anatomy/ankle-joint-complex
+- Ch.14 Jaw & Mastication (下颌与咀嚼肌群) [Mandibular Complex / 下颌区] — Featured rig: https://anatoflow.com/anatomy/sarcomere
+- Ch.15 Face & Cranium (面部表情与颅骨) [Craniofacial / 头面部] — Featured rig: https://anatoflow.com/anatomy/sarcomere

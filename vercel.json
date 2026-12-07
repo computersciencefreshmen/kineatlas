@@ -1,6 +1,14 @@
 {
+  "cleanUrls": true,
+  "trailingSlash": false,
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    { "source": "/anatomy/:id", "destination": "/anatomy/:id/index.html" },
+    { "source": "/zh/anatomy/:id", "destination": "/zh/anatomy/:id/index.html" },
+    { "source": "/zh", "destination": "/zh/index.html" },
+    {
+      "source": "/((?!api/|assets/|icons/|anatomy/|zh(?:/|$)|\\.well-known/|robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|sw\\.js|manifest\\.webmanifest|.*\\.[^/]+$).*)",
+      "destination": "/index.html"
+    }
   ]
 }

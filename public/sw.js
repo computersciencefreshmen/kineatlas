@@ -68,6 +68,17 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+const NON_HTML_SEO_PATHS = new Set([
+  '/robots.txt',
+  '/sitemap.xml',
+  '/llms.txt',
+  '/llms-full.txt',
+]);
+
+function isBypassNavigationPath(pathname) {
+  return NON_HTML_SEO_PATHS.has(pathname) || pathname.startsWith('/.well-known/');
+}
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -78,19 +89,36 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for document navigations with offline fallback to cached /index.html.
+  // Never intercept or cache crawler / verification files under navigation mode.
+  if (isBypassNavigationPath(url.pathname)) {
+    return;
+  }
+
+  // Network-first for HTML document navigations; never overwrite /index.html with subroute HTML.
   if (event.request.mode === 'navigate') {
+    const acceptHeader = event.request.headers.get('accept') || '';
+    if (acceptHeader && !acceptHeader.includes('text/html') && !acceptHeader.includes('*/*')) {
+      return;
+    }
+
     event.respondWith(
       (async () => {
         const cache = await caches.open(CACHE_NAME);
         try {
           const networkResponse = await fetch(event.request);
           if (isCacheableResponse(networkResponse)) {
-            await cache.put('/index.html', networkResponse.clone()).catch(() => {});
+            const contentType = networkResponse.headers.get('content-type') || '';
+            if (!contentType || contentType.includes('text/html')) {
+              await cache.put(event.request, networkResponse.clone()).catch(() => {});
+              if (url.pathname === '/' || url.pathname === '/index.html') {
+                await cache.put('/index.html', networkResponse.clone()).catch(() => {});
+              }
+            }
           }
           return networkResponse;
         } catch {
           return (
+            (await cache.match(event.request, { ignoreVary: true })) ||
             (await cache.match('/index.html', { ignoreVary: true })) ||
             (await cache.match('/', { ignoreVary: true })) ||
             Response.error()

@@ -1,26 +1,14 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUp, Code2, Sparkles } from 'lucide-react';
-import { TISSUE_MAP } from '../../data/tissues';
+import { TISSUES, TISSUE_MAP } from '../../data/tissues';
 import type { Lang, TissueId } from '../../types/anatomy';
+import { buildRoutePath } from '../../utils/routing';
 
 interface FooterAndStickyBarProps {
   lang: Lang;
   selectedTissueId: TissueId;
   onOpenStudio: (id?: TissueId) => void;
 }
-
-const SYSTEM_LINKS: Array<{
-  id: TissueId;
-  labelEn: string;
-  labelZh: string;
-}> = [
-  { id: 'biceps-brachii', labelEn: 'Skeletal · Biceps Brachii', labelZh: '骨骼肌 · 肱二头肌' },
-  { id: 'forearm-pronation', labelEn: 'Joint · Forearm Pronation', labelZh: '关节 · 前臂旋前' },
-  { id: 'achilles-tendon', labelEn: 'Tendon · Achilles Recoil', labelZh: '肌腱 · 跟腱弹性回弹' },
-  { id: 'diaphragm', labelEn: 'Organ · Thoracic Diaphragm', labelZh: '器官 · 胸腹膈肌呼吸' },
-  { id: 'cardiac-myocardium', labelEn: 'Organ · Cardiac Myocardium', labelZh: '器官 · 心肌螺旋扭转' },
-  { id: 'sarcomere', labelEn: 'Micro · Sarcomere Filament', labelZh: '微观 · 肌节微丝滑行' },
-];
 
 export function FooterAndStickyBar({
   lang,
@@ -77,23 +65,31 @@ export function FooterAndStickyBar({
               </p>
             </div>
 
-            {/* Col 2: Tissue Systems */}
+            {/* Col 2: All 16 Tissue Systems (crawlable static routes + SPA intercept) */}
             <div>
               <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#211D1B]">
-                {lang === 'zh' ? '组织与力学系统' : 'Tissue Systems'}
+                {lang === 'zh' ? '16 组组织与力学系统' : 'All 16 Tissue Systems'}
               </h4>
-              <ul className="mt-3 space-y-2 text-xs">
-                {SYSTEM_LINKS.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => onOpenStudio(item.id)}
-                      className="text-left text-[#5E5853] transition-colors hover:text-[#BB4D4D]"
-                    >
-                      {lang === 'zh' ? item.labelZh : item.labelEn}
-                    </button>
-                  </li>
-                ))}
+              <ul className="mt-3 grid grid-cols-1 gap-x-3 gap-y-1.5 text-xs sm:grid-cols-2 lg:grid-cols-1">
+                {TISSUES.map((tissue) => {
+                  const href = buildRoutePath(tissue.id, lang, true);
+                  return (
+                    <li key={tissue.id}>
+                      <a
+                        href={href}
+                        onClick={(e) => {
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                            e.preventDefault();
+                            onOpenStudio(tissue.id);
+                          }
+                        }}
+                        className="block truncate text-left text-[#5E5853] transition-colors hover:text-[#BB4D4D]"
+                      >
+                        {tissue.name[lang]}
+                      </a>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 

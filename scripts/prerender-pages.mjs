@@ -1,0 +1,808 @@
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import esbuild from 'esbuild';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+const DIST_DIR = path.join(ROOT_DIR, 'dist');
+const SITE_URL = 'https://anatoflow.com';
+
+async function loadSourceData() {
+  const virtualEntry = `
+    export { TISSUES, TISSUE_MAP } from './src/data/tissues.ts';
+    export { CHAPTERS } from './src/data/chapters.ts';
+    export { FREE_TISSUE_IDS, PLAN_PRICING } from './src/types/auth.ts';
+  `;
+
+  const result = await esbuild.build({
+    stdin: {
+      contents: virtualEntry,
+      resolveDir: ROOT_DIR,
+      sourcefile: 'prerender-data-entry.ts',
+      loader: 'ts',
+    },
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'neutral',
+    target: 'es2022',
+  });
+
+  const code = result.outputFiles[0].text;
+  const dataUrl = `data:text/javascript;base64,${Buffer.from(code, 'utf8').toString('base64')}`;
+  return import(dataUrl);
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function serializeJsonLd(obj) {
+  return JSON.stringify(obj, null, 2).replace(/</g, '\\u003c');
+}
+
+function getCategoryLabel(category, lang) {
+  const labels = {
+    skeletal: { en: 'Skeletal Muscle', zh: '骨骼肌' },
+    joint: { en: 'Joint Complex', zh: '关节复合体' },
+    tendon: { en: 'Elastic Tendon', zh: '肌腱弹簧' },
+    organ: { en: 'Vital Organ', zh: '呼吸与循环器官' },
+    micro: { en: 'Microscopic Unit', zh: '微观收缩单元' },
+  };
+  return labels[category]?.[lang] ?? category;
+}
+
+function getHomepageFaqs(lang, tissues, freeTissueIds, planPricing) {
+  if (lang === 'zh') {
+    return [
+      {
+        q: 'AnatoFlow（肌动流）与传统静态解剖图谱或重型 3D 软件有何不同？',
+        a: `AnatoFlow 无需下载庞大安装包，在浏览器内以 60 FPS 纯矢量渲染 ${tissues.length} 组参数化肌群与关节模型，支持起止点锚点、肌力矢量、洋葱皮运动轨迹、向心/离心/等长收缩模式切换，并开放全部 ${tissues.length} 份训练与康复现场卡。`,
+      },
+      {
+        q: '哪些解剖模型和康复现场卡（Field Card）可以免费使用？',
+        a: `永久免费版开放 ${freeTissueIds.length} 组核心交互模型（肱二头肌、胸大肌、前臂旋前与旋后）及全部 ${tissues.length} 组肌群的训练与康复现场卡（含体表触诊、疼痛信号、1 分钟筛查试验与 3 步处方）。`,
+      },
+      {
+        q: 'AnatoFlow 共覆盖多少组肌群、关节和教学章节？',
+        a: `目前完整覆盖 ${tissues.length} 组实时参数化组织与关节复合体，按 15 章系统解剖教学大纲编排，横跨上肢、肩带、髋膝、核心脊柱、踝足绞盘、胸腹膈肌、心肌与肌节微观层。`,
+      },
+      {
+        q: 'Pro 终身版和高校体院优惠码价格是多少？支持离线使用吗？',
+        a: `个人 Pro 终身买断价 ¥${planPricing.pro.rmb}（海外 $${planPricing.pro.usd} USD），使用体院/合作优惠码可享 ¥30 减免至 ¥${planPricing.pro.rmb - 30}，5 人拼团价 ¥49/人；同时内置离线 PWA 缓存，手机与平板课堂无网亦可随时演示。`,
+      },
+    ];
+  }
+
+  return [
+    {
+      q: 'What makes AnatoFlow different from static anatomy atlases or heavy 3D apps?',
+      a: `Instead of static textbook plates or heavy 3D downloads, AnatoFlow renders ${tissues.length} deterministic 60 FPS vector rigs in your browser with toggleable origin/insertion pins, force vectors, onion-skin arcs, concentric/eccentric/isometric modes, and ${tissues.length} open Training & Rehab Field Cards.`,
+    },
+    {
+      q: 'Which anatomical rigs and rehab Field Cards are free to use?',
+      a: `Three full interactive rigs (Biceps Brachii, Pectoralis Major, and Forearm Pronation & Supination) and all ${tissues.length} Training & Rehab Field Cards (palpation, pain signals, 1-minute screening tests, and 3-step prescriptions) are open for free.`,
+    },
+    {
+      q: 'How many muscles, joints, and chapters are covered in AnatoFlow?',
+      a: `AnatoFlow covers ${tissues.length} live parametric tissue and joint-complex rigs organized across a 15-chapter curriculum, spanning skeletal muscles, pivot and ball-and-socket joints, elastic tendons, respiratory/cardiac organs, and the microscopic sarcomere.`,
+    },
+    {
+      q: 'Does AnatoFlow work offline or on mobile devices?',
+      a: 'Yes. AnatoFlow ships as an offline-ready Progressive Web App (PWA) with zero external font CDNs and crisp vector rendering on desktop, tablet, and mobile browsers.',
+    },
+  ];
+}
+
+function getTissueFaqs(tissue, lang) {
+  const fc = tissue.fieldCard;
+  const originText = tissue.origin.map((o) => o[lang]).join('; ');
+  const insertionText = tissue.insertion.map((i) => i[lang]).join('; ');
+  const actionText = tissue.actions.map((a) => a[lang]).join('; ');
+  const painText = fc.painSignals.map((p) => p[lang]).join(' ');
+  const rxText = fc.prescriptions
+    .map((rx, idx) => `${idx + 1}. ${rx.title[lang]} (${rx.dosage[lang]}): ${rx.cue[lang]}`)
+    .join(' ');
+
+  if (lang === 'zh') {
+    return [
+      {
+        q: `${tissue.name.zh}（${tissue.latinName}）的起点与止点在哪里？`,
+        a: `起点：${originText}。止点：${insertionText}。`,
+      },
+      {
+        q: `${tissue.name.zh}的主要功能、神经支配与血液供应是什么？`,
+        a: `主要功能：${actionText}。神经支配：${tissue.innervation.zh}。血液供应：${tissue.bloodSupply.zh}。`,
+      },
+      {
+        q: `如何体表触诊${tissue.name.zh}？常见的疼痛或代偿信号有哪些？`,
+        a: `体表触诊：${fc.palpation.zh} 常见疼痛与代偿信号：${painText}`,
+      },
+      {
+        q: `${tissue.name.zh}的 1 分钟快速筛查试验怎么做？阳性意味着什么？`,
+        a: `筛查试验为「${fc.screeningTest.name.zh}」：${fc.screeningTest.procedure.zh} 阳性指征：${fc.screeningTest.positiveSign.zh}`,
+      },
+      {
+        q: `针对${tissue.name.zh}的激活、强化与松解训练处方有哪些？`,
+        a: rxText,
+      },
+    ];
+  }
+
+  return [
+    {
+      q: `What are the origin and insertion of ${tissue.name.en} (${tissue.latinName})?`,
+      a: `Origin: ${originText}. Insertion: ${insertionText}.`,
+    },
+    {
+      q: `What are the primary actions, innervation, and blood supply of ${tissue.name.en}?`,
+      a: `Primary actions: ${actionText}. Innervation: ${tissue.innervation.en}. Blood supply: ${tissue.bloodSupply.en}.`,
+    },
+    {
+      q: `How do you palpate ${tissue.name.en} and what pain or compensation signals appear?`,
+      a: `Palpation: ${fc.palpation.en} Pain & compensation signals: ${painText}`,
+    },
+    {
+      q: `How do you perform the 1-minute screening test for ${tissue.name.en}?`,
+      a: `${fc.screeningTest.name.en}: ${fc.screeningTest.procedure.en} Positive sign: ${fc.screeningTest.positiveSign.en}`,
+    },
+    {
+      q: `What are the recommended activation, strength, and release prescriptions for ${tissue.name.en}?`,
+      a: rxText,
+    },
+  ];
+}
+
+function buildOffers(planPricing) {
+  return [
+    { '@type': 'Offer', name: 'Free Plan', price: '0', priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Pro Lifetime (CNY)', price: String(planPricing.pro.rmb), priceCurrency: 'CNY' },
+    { '@type': 'Offer', name: 'Pro Lifetime (USD)', price: String(planPricing.pro.usd), priceCurrency: 'USD' },
+    { '@type': 'Offer', name: 'Creator 2-Device Plan (CNY)', price: String(planPricing.creator.rmb), priceCurrency: 'CNY' },
+    { '@type': 'Offer', name: 'Creator 2-Device Plan (USD)', price: String(planPricing.creator.usd), priceCurrency: 'USD' },
+  ];
+}
+
+function buildHeadMetaHtml({
+  lang,
+  title,
+  description,
+  canonicalUrl,
+  enUrl,
+  zhUrl,
+  ogType,
+  ogImageAlt,
+  jsonLdObj,
+}) {
+  const isZh = lang === 'zh';
+  const ogImage = isZh ? `${SITE_URL}/og-zh.png` : `${SITE_URL}/og-default.png`;
+  const ogLocale = isZh ? 'zh_CN' : 'en_US';
+  const ogLocaleAlt = isZh ? 'en_US' : 'zh_CN';
+
+  return `    <title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}" />
+    <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
+    <link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />
+    <link rel="alternate" hreflang="zh-CN" href="${escapeHtml(zhUrl)}" />
+    <link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}" />
+    <meta property="og:type" content="${escapeHtml(ogType)}" />
+    <meta property="og:site_name" content="AnatoFlow · 肌动流" />
+    <meta property="og:locale" content="${ogLocale}" />
+    <meta property="og:locale:alternate" content="${ogLocaleAlt}" />
+    <meta property="og:title" content="${escapeHtml(title)}" />
+    <meta property="og:description" content="${escapeHtml(description)}" />
+    <meta property="og:url" content="${escapeHtml(canonicalUrl)}" />
+    <meta property="og:image" content="${escapeHtml(ogImage)}" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="${escapeHtml(ogImageAlt)}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(title)}" />
+    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <meta name="twitter:image" content="${escapeHtml(ogImage)}" />
+    <script type="application/ld+json">
+${serializeJsonLd(jsonLdObj)}
+    </script>`;
+}
+
+function buildHomepageRootHtml({ lang, tissues, chapters, freeTissueIds, faqs }) {
+  const isZh = lang === 'zh';
+  const freeSet = new Set(freeTissueIds);
+  const altHref = isZh ? '/' : '/zh';
+  const altLabel = isZh ? 'English Version' : '切换中文图谱';
+
+  const tissueCardsHtml = tissues
+    .map((t) => {
+      const href = isZh ? `/zh/anatomy/${t.id}` : `/anatomy/${t.id}`;
+      const tier = freeSet.has(t.id)
+        ? isZh
+          ? '免费开放'
+          : 'Free'
+        : 'Pro';
+      const ch = String(t.chapterId).padStart(2, '0');
+      return `          <article class="rounded-xl border border-[#E7E1DD] bg-white p-4">
+            <div class="flex items-center justify-between gap-2 text-xs text-[#8E8781]">
+              <span>Ch.${ch} · ${escapeHtml(getCategoryLabel(t.category, lang))}</span>
+              <span>${escapeHtml(tier)}</span>
+            </div>
+            <h3 class="mt-1.5 text-base font-bold text-[#211D1B]">
+              <a href="${href}" class="hover:text-[#BB4D4D]">${escapeHtml(t.name[lang])}</a>
+            </h3>
+            <p class="font-serif text-xs italic text-[#5E5853]">${escapeHtml(t.latinName)}</p>
+            <p class="mt-2 text-sm text-[#5E5853]">${escapeHtml(t.tagline[lang])}</p>
+          </article>`;
+    })
+    .join('\n');
+
+  const chaptersHtml = chapters
+    .map((ch) => {
+      const href = isZh ? `/zh/anatomy/${ch.featuredTissueId}` : `/anatomy/${ch.featuredTissueId}`;
+      return `          <li class="rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] p-3">
+            <div class="font-mono text-xs text-[#BB4D4D]">Ch.${escapeHtml(ch.code)} · ${escapeHtml(ch.region[lang])}</div>
+            <a href="${href}" class="mt-1 block font-bold text-[#211D1B] hover:text-[#BB4D4D]">${escapeHtml(ch.title[lang])}</a>
+            <p class="mt-1 text-xs text-[#5E5853]">${escapeHtml(ch.subtitle[lang])}</p>
+          </li>`;
+    })
+    .join('\n');
+
+  const faqHtml = faqs
+    .map(
+      (item) => `        <article class="rounded-xl border border-[#E7E1DD] bg-white p-4">
+          <h3 class="text-base font-bold text-[#211D1B]">${escapeHtml(item.q)}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[#5E5853]">${escapeHtml(item.a)}</p>
+        </article>`,
+    )
+    .join('\n');
+
+  return `<div class="min-h-screen bg-white text-[#211D1B]">
+      <header class="border-b border-[#E7E1DD] bg-[#F8F7F6]">
+        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
+          <a href="${isZh ? '/zh' : '/'}" class="text-lg font-extrabold tracking-tight text-[#211D1B]">
+            Anato<span class="text-[#BB4D4D]">Flow</span>${isZh ? ' · 肌动流' : ''}
+          </a>
+          <nav aria-label="Primary" class="flex items-center gap-4 text-sm font-semibold">
+            <a href="#studio" class="text-[#5E5853] hover:text-[#BB4D4D]">${isZh ? '动态工作室' : 'Interactive Studio'}</a>
+            <a href="#chapters" class="text-[#5E5853] hover:text-[#BB4D4D]">${isZh ? '15 章大纲' : '15 Chapters'}</a>
+            <a href="#faq" class="text-[#5E5853] hover:text-[#BB4D4D]">FAQ</a>
+            <a href="${altHref}" class="rounded-full border border-[#E7E1DD] bg-white px-3 py-1 text-xs text-[#211D1B]">${altLabel}</a>
+          </nav>
+        </div>
+      </header>
+      <main class="mx-auto max-w-6xl space-y-12 px-4 py-10">
+        <section class="rounded-2xl border border-[#E7E1DD] bg-[#F8F7F6] p-6 sm:p-10">
+          <p class="font-mono text-xs font-semibold uppercase tracking-widest text-[#BB4D4D]">
+            ${isZh ? '16 组实时参数化模型 · 15 章图谱 · 60 FPS 运动学' : '16 Live Parametric Rigs · 15 Chapters · 60 FPS Kinematics'}
+          </p>
+          <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-[#211D1B] sm:text-4xl">
+            ${
+              isZh
+                ? 'AnatoFlow 肌动流 — 实时人体解剖与生物力学图谱'
+                : 'AnatoFlow — Living Human Anatomy & Tissue Motion Atlas'
+            }
+          </h1>
+          <p class="mt-4 max-w-3xl text-base leading-relaxed text-[#5E5853]">
+            ${
+              isZh
+                ? '告别死记硬背肌肉起止点与静态平面图谱。在浏览器内以 60 FPS 实时推演骨骼肌向心/离心/等长收缩、关节力矩、起止点锚点与洋葱皮轨迹，并免费查阅全部 16 组肌群的体表触诊、1 分钟筛查试验与康复训练处方。'
+                : 'See where muscles start, where they attach, and how human tissues move at 60 FPS. Explore toggleable origin/insertion pins, force vectors, onion-skin motion arcs, and 16 open Training & Rehab Field Cards with 1-minute screening protocols.'
+            }
+          </p>
+        </section>
+
+        <section id="tissues" aria-labelledby="tissues-heading">
+          <h2 id="tissues-heading" class="text-2xl font-bold text-[#211D1B]">
+            ${isZh ? `全部 ${tissues.length} 组动态解剖与关节复合体` : `All ${tissues.length} Interactive Anatomical Rigs & Field Cards`}
+          </h2>
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+${tissueCardsHtml}
+          </div>
+        </section>
+
+        <section id="chapters" aria-labelledby="chapters-heading">
+          <h2 id="chapters-heading" class="text-2xl font-bold text-[#211D1B]">
+            ${isZh ? `15 章系统解剖教学大纲` : `15-Chapter Structured Curriculum`}
+          </h2>
+          <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+${chaptersHtml}
+          </ul>
+        </section>
+
+        <section id="faq" aria-labelledby="faq-heading" class="space-y-3">
+          <h2 id="faq-heading" class="text-2xl font-bold text-[#211D1B]">
+            ${isZh ? '常见问题（FAQ）' : 'Frequently Asked Questions'}
+          </h2>
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+${faqHtml}
+          </div>
+        </section>
+      </main>
+    </div>`;
+}
+
+function buildTissueRootHtml({ tissue, lang, chapters, tissues, freeTissueIds, faqs }) {
+  const isZh = lang === 'zh';
+  const isFree = freeTissueIds.includes(tissue.id);
+  const chapter = chapters.find((c) => c.id === tissue.chapterId);
+  const chCode = String(tissue.chapterId).padStart(2, '0');
+  const homeHref = isZh ? '/zh' : '/';
+  const altLangHref = isZh ? `/anatomy/${tissue.id}` : `/zh/anatomy/${tissue.id}`;
+  const fc = tissue.fieldCard;
+
+  const originList = tissue.origin.map((o) => `<li>${escapeHtml(o[lang])}</li>`).join('\n            ');
+  const insertionList = tissue.insertion.map((i) => `<li>${escapeHtml(i[lang])}</li>`).join('\n            ');
+  const actionList = tissue.actions.map((a) => `<li>${escapeHtml(a[lang])}</li>`).join('\n            ');
+  const painList = fc.painSignals.map((p) => `<li>${escapeHtml(p[lang])}</li>`).join('\n            ');
+  const rxList = fc.prescriptions
+    .map(
+      (rx) => `          <article class="rounded-xl border border-[#E7E1DD] bg-white p-4">
+            <h3 class="font-bold text-[#211D1B]">${escapeHtml(rx.title[lang])}</h3>
+            <p class="mt-1 font-mono text-xs text-[#BB4D4D]">${escapeHtml(rx.dosage[lang])}</p>
+            <p class="mt-2 text-sm text-[#5E5853]">${escapeHtml(rx.cue[lang])}</p>
+          </article>`,
+    )
+    .join('\n');
+
+  const faqHtml = faqs
+    .map(
+      (item) => `          <article class="rounded-xl border border-[#E7E1DD] bg-white p-4">
+            <h3 class="text-base font-bold text-[#211D1B]">${escapeHtml(item.q)}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-[#5E5853]">${escapeHtml(item.a)}</p>
+          </article>`,
+    )
+    .join('\n');
+
+  const siblingLinks = tissues
+    .filter((t) => t.id !== tissue.id)
+    .map((t) => {
+      const href = isZh ? `/zh/anatomy/${t.id}` : `/anatomy/${t.id}`;
+      return `          <a href="${href}" class="rounded-lg border border-[#E7E1DD] bg-white px-3 py-2 text-xs font-semibold text-[#211D1B] hover:border-[#BB4D4D] hover:text-[#BB4D4D]">${escapeHtml(t.name[lang])}</a>`;
+    })
+    .join('\n');
+
+  return `<div class="min-h-screen bg-white text-[#211D1B]">
+      <header class="border-b border-[#E7E1DD] bg-[#F8F7F6]">
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+          <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-medium text-[#5E5853]">
+            <a href="${homeHref}" class="font-bold text-[#211D1B] hover:text-[#BB4D4D]">AnatoFlow${isZh ? ' 肌动流' : ''}</a>
+            <span>/</span>
+            <span>${isZh ? `第 ${chCode} 章` : `Chapter ${chCode}`}${chapter ? `: ${escapeHtml(chapter.title[lang])}` : ''}</span>
+            <span>/</span>
+            <span class="font-semibold text-[#BB4D4D]">${escapeHtml(tissue.name[lang])}</span>
+          </nav>
+          <div class="flex items-center gap-2 text-xs font-semibold">
+            <a href="${altLangHref}" class="rounded-full border border-[#E7E1DD] bg-white px-3 py-1 text-[#211D1B]">
+              ${isZh ? 'English' : '中文版'}
+            </a>
+            <a href="#studio" class="rounded-full bg-[#BB4D4D] px-3.5 py-1 text-white">
+              ${isZh ? '进入 60 FPS 动态工作室' : 'Open Interactive Studio'}
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main class="mx-auto max-w-5xl space-y-10 px-4 py-10">
+        <section class="rounded-2xl border border-[#E7E1DD] bg-[#F8F7F6] p-6 sm:p-8">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+            <span class="rounded-full bg-white px-2.5 py-0.5 text-[#5E5853]">Ch.${chCode} · ${escapeHtml(tissue.tissueTypeLabel[lang])}</span>
+            <span class="rounded-full bg-[#BB4D4D]/10 px-2.5 py-0.5 font-semibold text-[#BB4D4D]">${
+              isFree ? (isZh ? '免费完整交互模型' : 'Free Interactive Rig') : 'Pro Interactive Rig'
+            }</span>
+            <span class="rounded-full bg-white px-2.5 py-0.5 text-[#2E8B57]">${isZh ? '康复现场卡免费开放' : 'Open Rehab Field Card'}</span>
+          </div>
+          <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-[#211D1B] sm:text-4xl">
+            ${escapeHtml(tissue.name[lang])}
+          </h1>
+          <p class="mt-1 font-serif text-base italic text-[#5E5853]">${escapeHtml(tissue.latinName)}</p>
+          <p class="mt-3 text-base leading-relaxed text-[#211D1B]">${escapeHtml(tissue.tagline[lang])}</p>
+        </section>
+
+        <section class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div class="rounded-xl border border-[#E7E1DD] bg-white p-5">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#2E66B8]">${isZh ? '起点（Origin）' : 'Origin'}</h2>
+            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-[#211D1B]">
+            ${originList}
+            </ul>
+          </div>
+          <div class="rounded-xl border border-[#E7E1DD] bg-white p-5">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#2E8B57]">${isZh ? '止点（Insertion）' : 'Insertion'}</h2>
+            <ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-[#211D1B]">
+            ${insertionList}
+            </ul>
+          </div>
+        </section>
+
+        <section class="rounded-xl border border-[#E7E1DD] bg-white p-6 space-y-4">
+          <h2 class="text-xl font-bold text-[#211D1B]">${isZh ? '主要功能、神经血供与协同拮抗' : 'Primary Actions, Neurovascular & Synergy'}</h2>
+          <ul class="list-disc space-y-1.5 pl-5 text-sm text-[#211D1B]">
+            ${actionList}
+          </ul>
+          <dl class="grid grid-cols-1 gap-3 border-t border-[#E7E1DD] pt-4 text-sm sm:grid-cols-2">
+            <div><dt class="font-bold text-[#211D1B]">${isZh ? '神经支配' : 'Innervation'}</dt><dd class="text-[#5E5853]">${escapeHtml(tissue.innervation[lang])}</dd></div>
+            <div><dt class="font-bold text-[#211D1B]">${isZh ? '血液供应' : 'Blood Supply'}</dt><dd class="text-[#5E5853]">${escapeHtml(tissue.bloodSupply[lang])}</dd></div>
+            <div><dt class="font-bold text-[#211D1B]">${isZh ? '协同肌' : 'Synergists'}</dt><dd class="text-[#5E5853]">${escapeHtml(tissue.synergists[lang])}</dd></div>
+            <div><dt class="font-bold text-[#211D1B]">${isZh ? '拮抗肌' : 'Antagonists'}</dt><dd class="text-[#5E5853]">${escapeHtml(tissue.antagonists[lang])}</dd></div>
+          </dl>
+          <div class="rounded-lg bg-[#F8F7F6] p-4 text-sm text-[#211D1B]">
+            <strong>${isZh ? '力学比喻：' : 'Mechanical Analogy: '}</strong>${escapeHtml(tissue.mechanicalAnalogy[lang])}
+          </div>
+        </section>
+
+        <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <article class="rounded-xl border border-[#E7E1DD] bg-white p-4">
+            <h2 class="text-sm font-bold text-[#BB4D4D]">${isZh ? '艺用解剖视角' : 'Artist Perspective'}</h2>
+            <p class="mt-2 text-sm text-[#5E5853]">${escapeHtml(tissue.notes.artist[lang])}</p>
+          </article>
+          <article class="rounded-xl border border-[#E7E1DD] bg-white p-4">
+            <h2 class="text-sm font-bold text-[#2E66B8]">${isZh ? '运动康复与训练视角' : 'Sports & Rehab Perspective'}</h2>
+            <p class="mt-2 text-sm text-[#5E5853]">${escapeHtml(tissue.notes.sports[lang])}</p>
+          </article>
+          <article class="rounded-xl border border-[#E7E1DD] bg-white p-4">
+            <h2 class="text-sm font-bold text-[#2E8B57]">${isZh ? '临床医学视角' : 'Clinical Medicine Perspective'}</h2>
+            <p class="mt-2 text-sm text-[#5E5853]">${escapeHtml(tissue.notes.medical[lang])}</p>
+          </article>
+        </section>
+
+        <section class="rounded-2xl border border-[#E7E1DD] bg-[#F8F7F6] p-6 space-y-6">
+          <h2 class="text-2xl font-bold text-[#211D1B]">
+            ${isZh ? '训练与康复现场卡（Field Card）：触诊、筛查与处方' : 'Training & Rehab Field Card: Palpation, Screening & Prescriptions'}
+          </h2>
+          <div>
+            <h3 class="font-bold text-[#211D1B]">${isZh ? '体表触诊定位' : 'Surface Palpation'}</h3>
+            <p class="mt-1 text-sm text-[#5E5853]">${escapeHtml(fc.palpation[lang])}</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#211D1B]">${isZh ? '常见代偿与疼痛信号' : 'Pain & Compensation Signals'}</h3>
+            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm text-[#5E5853]">
+            ${painList}
+            </ul>
+          </div>
+          <div class="rounded-xl border border-[#E7E1DD] bg-white p-4">
+            <h3 class="font-bold text-[#BB4D4D]">${isZh ? '1 分钟筛查试验：' : '1-Minute Screening Test: '}${escapeHtml(fc.screeningTest.name[lang])}</h3>
+            <p class="mt-2 text-sm text-[#211D1B]"><strong>${isZh ? '操作方法：' : 'Procedure: '}</strong>${escapeHtml(fc.screeningTest.procedure[lang])}</p>
+            <p class="mt-1.5 text-sm text-[#5E5853]"><strong>${isZh ? '阳性指征：' : 'Positive Sign: '}</strong>${escapeHtml(fc.screeningTest.positiveSign[lang])}</p>
+          </div>
+          <div>
+            <h3 class="font-bold text-[#211D1B]">${isZh ? '3 步激活、强化与松解处方' : '3-Step Activation, Strength & Release Prescriptions'}</h3>
+            <div class="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
+${rxList}
+            </div>
+          </div>
+        </section>
+
+        <section id="faq" aria-labelledby="tissue-faq-heading" class="space-y-4">
+          <h2 id="tissue-faq-heading" class="text-2xl font-bold text-[#211D1B]">
+            ${isZh ? `${tissue.name.zh}常见问题（FAQ）` : `${tissue.name.en} FAQ`}
+          </h2>
+          <div class="space-y-3">
+${faqHtml}
+          </div>
+        </section>
+
+        <nav aria-label="${isZh ? '其他 15 组肌群与关节导航' : 'Other 15 Anatomical Rigs'}" class="border-t border-[#E7E1DD] pt-6">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-[#5E5853]">
+            ${isZh ? '探索全部 16 组肌群与关节模型' : 'Explore All 16 Anatomical Rigs'}
+          </h2>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <a href="${homeHref}" class="rounded-lg border border-[#BB4D4D]/40 bg-[#F9ECEC] px-3 py-2 text-xs font-semibold text-[#BB4D4D]">${isZh ? '返回首页图谱' : 'Atlas Home'}</a>
+${siblingLinks}
+          </div>
+        </nav>
+      </main>
+    </div>`;
+}
+
+function renderTemplate(templateHtml, { lang, headMetaHtml, rootHtml }) {
+  const htmlLang = lang === 'zh' ? 'zh-CN' : 'en';
+  let output = templateHtml.replace(/<html\s+lang="[^"]*"/i, `<html lang="${htmlLang}"`);
+
+  const seoPattern = /<!--\s*SEO_META_START\s*-->[\s\S]*?<!--\s*SEO_META_END\s*-->/;
+  if (!seoPattern.test(output)) {
+    throw new Error('Missing SEO_META_START/END markers in dist/index.html');
+  }
+  output = output.replace(
+    seoPattern,
+    `<!-- SEO_META_START -->\n${headMetaHtml}\n    <!-- SEO_META_END -->`,
+  );
+
+  const rootMarkerPattern = /<!--\s*APP_ROOT_START\s*-->[\s\S]*?<!--\s*APP_ROOT_END\s*-->/;
+  const fallbackRootPattern = /<div\s+id="root"><\/div>/i;
+  if (rootMarkerPattern.test(output)) {
+    output = output.replace(
+      rootMarkerPattern,
+      `<!-- APP_ROOT_START --><div id="root">${rootHtml}</div><!-- APP_ROOT_END -->`,
+    );
+  } else if (fallbackRootPattern.test(output)) {
+    output = output.replace(fallbackRootPattern, `<div id="root">${rootHtml}</div>`);
+  } else {
+    throw new Error('Could not locate #root container in dist/index.html');
+  }
+
+  return output;
+}
+
+function collectFilesRecursively(dir) {
+  if (!existsSync(dir)) return [];
+  const entries = readdirSync(dir, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      files.push(...collectFilesRecursively(fullPath));
+    } else if (entry.isFile()) {
+      files.push(fullPath);
+    }
+  }
+  return files;
+}
+
+function shouldPrecacheAsset(relPosixPath) {
+  const lower = relPosixPath.toLowerCase();
+  if (lower.endsWith('.js') || lower.endsWith('.css')) return true;
+  if (lower.endsWith('.woff2') && lower.includes('-latin-')) return true;
+  return false;
+}
+
+function syncDistServiceWorkerHash() {
+  const swPath = path.join(DIST_DIR, 'sw.js');
+  if (!existsSync(swPath)) return null;
+
+  const assetsDir = path.join(DIST_DIR, 'assets');
+  const assetFiles = collectFilesRecursively(assetsDir)
+    .map((absPath) => ({
+      absPath,
+      urlPath: '/' + path.relative(DIST_DIR, absPath).split(path.sep).join('/'),
+    }))
+    .filter(({ urlPath }) => shouldPrecacheAsset(urlPath))
+    .sort((a, b) => a.urlPath.localeCompare(b.urlPath));
+
+  const hash = createHash('sha256');
+  const shellFiles = [
+    'index.html',
+    'manifest.webmanifest',
+    'icon.svg',
+    'apple-touch-icon.png',
+    'icons/icon-192.png',
+    'icons/icon-512.png',
+    'icons/icon-maskable-512.png',
+  ];
+  for (const rel of shellFiles) {
+    const abs = path.join(DIST_DIR, rel);
+    if (existsSync(abs)) {
+      hash.update(rel);
+      hash.update(readFileSync(abs));
+    }
+  }
+  for (const item of assetFiles) {
+    hash.update(item.urlPath);
+    hash.update(readFileSync(item.absPath));
+  }
+  const newBuildHash = hash.digest('hex').slice(0, 12);
+
+  const rawSw = readFileSync(swPath, 'utf8');
+  const match = rawSw.match(/const BUILD_HASH = '([a-f0-9]{12})';/);
+  if (!match) {
+    throw new Error('Could not find 12-char BUILD_HASH token inside dist/sw.js');
+  }
+  const oldBuildHash = match[1];
+  const updatedSw = rawSw.split(oldBuildHash).join(newBuildHash);
+  writeFileSync(swPath, updatedSw, 'utf8');
+  return { oldBuildHash, newBuildHash };
+}
+
+async function main() {
+  const distIndexPath = path.join(DIST_DIR, 'index.html');
+  if (!existsSync(distIndexPath)) {
+    throw new Error('dist/index.html not found. Run vite build first.');
+  }
+
+  const templateHtml = readFileSync(distIndexPath, 'utf8');
+  const { TISSUES, CHAPTERS, FREE_TISSUE_IDS, PLAN_PRICING } = await loadSourceData();
+  const offers = buildOffers(PLAN_PRICING);
+
+  // 1. Render EN homepage -> dist/index.html & ZH homepage -> dist/zh/index.html
+  for (const lang of ['en', 'zh']) {
+    const isZh = lang === 'zh';
+    const canonicalUrl = isZh ? `${SITE_URL}/zh` : `${SITE_URL}/`;
+    const title = isZh
+      ? 'AnatoFlow · 肌动流 — 实时人体解剖与生物力学图谱'
+      : 'AnatoFlow — Living Human Anatomy & Tissue Motion Atlas';
+    const description = isZh
+      ? '16 组实时参数化肌群与关节模型、15 章图谱、60 FPS 运动学推演与 16 份免费康复现场卡：起止点锚点、神经血供、体表触诊与 1 分钟筛查测试。'
+      : 'Real-time living human anatomy & biomechanics atlas with 16 parametric 60 FPS SVG rigs, 15 curriculum chapters, origin-to-insertion vectors, and 16 open Training & Rehab Field Cards.';
+    const faqs = getHomepageFaqs(lang, TISSUES, FREE_TISSUE_IDS, PLAN_PRICING);
+
+    const jsonLdObj = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'SoftwareApplication',
+          name: title,
+          applicationCategory: 'EducationalApplication',
+          operatingSystem: 'Web',
+          url: canonicalUrl,
+          inLanguage: isZh ? 'zh-CN' : 'en',
+          description,
+          offers,
+        },
+        {
+          '@type': 'MedicalWebPage',
+          name: title,
+          url: canonicalUrl,
+          inLanguage: isZh ? 'zh-CN' : 'en',
+          description,
+          about: {
+            '@type': 'AnatomicalStructure',
+            name: isZh ? '人体骨骼肌、关节、肌腱与呼吸循环运动系统' : 'Human Musculoskeletal & Cardiorespiratory Motion Systems',
+            description,
+          },
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: faqs.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.a,
+            },
+          })),
+        },
+      ],
+    };
+
+    const headMetaHtml = buildHeadMetaHtml({
+      lang,
+      title,
+      description,
+      canonicalUrl,
+      enUrl: `${SITE_URL}/`,
+      zhUrl: `${SITE_URL}/zh`,
+      ogType: 'website',
+      ogImageAlt: title,
+      jsonLdObj,
+    });
+
+    const rootHtml = buildHomepageRootHtml({
+      lang,
+      tissues: TISSUES,
+      chapters: CHAPTERS,
+      freeTissueIds: FREE_TISSUE_IDS,
+      faqs,
+    });
+
+    const finalHtml = renderTemplate(templateHtml, { lang, headMetaHtml, rootHtml });
+    const outPath = isZh ? path.join(DIST_DIR, 'zh', 'index.html') : distIndexPath;
+    mkdirSync(path.dirname(outPath), { recursive: true });
+    writeFileSync(outPath, finalHtml, 'utf8');
+  }
+
+  // 2. Render 32 tissue pages (16 EN + 16 ZH)
+  let tissuePagesCount = 0;
+  for (const tissue of TISSUES) {
+    const chCode = String(tissue.chapterId).padStart(2, '0');
+    const enUrl = `${SITE_URL}/anatomy/${tissue.id}`;
+    const zhUrl = `${SITE_URL}/zh/anatomy/${tissue.id}`;
+
+    for (const lang of ['en', 'zh']) {
+      const isZh = lang === 'zh';
+      const canonicalUrl = isZh ? zhUrl : enUrl;
+      const title = isZh
+        ? `${tissue.name.zh}（${tissue.latinName}）起止点、功能、1分钟筛查与康复处方 | AnatoFlow 肌动流`
+        : `${tissue.name.en} (${tissue.latinName}) — Origin, Insertion, Screening & Rehab | AnatoFlow`;
+      const description = isZh
+        ? `${tissue.name.zh}（${tissue.latinName}，第${chCode}章）：${tissue.tagline.zh}。含起点、止点、神经血供、体表触诊、${tissue.fieldCard.screeningTest.name.zh}与3步训练处方。`
+        : `${tissue.name.en} (${tissue.latinName}, Ch.${chCode}): ${tissue.tagline.en}. Includes origin, insertion, innervation, palpation, ${tissue.fieldCard.screeningTest.name.en}, and 3 rehab prescriptions.`;
+
+      const faqs = getTissueFaqs(tissue, lang);
+      const structureType = tissue.category === 'skeletal' ? 'Muscle' : 'AnatomicalStructure';
+
+      const jsonLdObj = {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'SoftwareApplication',
+            name: isZh
+              ? `AnatoFlow 肌动流 — ${tissue.name.zh} 60 FPS 动态模型`
+              : `AnatoFlow — ${tissue.name.en} 60 FPS Interactive Rig`,
+            applicationCategory: 'EducationalApplication',
+            operatingSystem: 'Web',
+            url: canonicalUrl,
+            inLanguage: isZh ? 'zh-CN' : 'en',
+            description,
+            offers,
+          },
+          {
+            '@type': 'MedicalWebPage',
+            name: title,
+            url: canonicalUrl,
+            inLanguage: isZh ? 'zh-CN' : 'en',
+            description,
+            about: {
+              '@type': structureType,
+              name: tissue.name[lang],
+              alternateName: tissue.latinName,
+              description: tissue.tagline[lang],
+            },
+            breadcrumb: {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                {
+                  '@type': 'ListItem',
+                  position: 1,
+                  name: isZh ? 'AnatoFlow 肌动流首页' : 'AnatoFlow Atlas',
+                  item: isZh ? `${SITE_URL}/zh` : `${SITE_URL}/`,
+                },
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: tissue.name[lang],
+                  item: canonicalUrl,
+                },
+              ],
+            },
+          },
+          {
+            '@type': 'FAQPage',
+            mainEntity: faqs.map((item) => ({
+              '@type': 'Question',
+              name: item.q,
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.a,
+              },
+            })),
+          },
+        ],
+      };
+
+      const headMetaHtml = buildHeadMetaHtml({
+        lang,
+        title,
+        description,
+        canonicalUrl,
+        enUrl,
+        zhUrl,
+        ogType: 'article',
+        ogImageAlt: `${tissue.name[lang]} (${tissue.latinName}) — AnatoFlow`,
+        jsonLdObj,
+      });
+
+      const rootHtml = buildTissueRootHtml({
+        tissue,
+        lang,
+        chapters: CHAPTERS,
+        tissues: TISSUES,
+        freeTissueIds: FREE_TISSUE_IDS,
+        faqs,
+      });
+
+      const finalHtml = renderTemplate(templateHtml, { lang, headMetaHtml, rootHtml });
+      const outDir = isZh
+        ? path.join(DIST_DIR, 'zh', 'anatomy', tissue.id)
+        : path.join(DIST_DIR, 'anatomy', tissue.id);
+      mkdirSync(outDir, { recursive: true });
+      writeFileSync(path.join(outDir, 'index.html'), finalHtml, 'utf8');
+      tissuePagesCount += 1;
+    }
+  }
+
+  // 3. Re-sync dist/sw.js precache hash after updating dist/index.html
+  const swSync = syncDistServiceWorkerHash();
+  console.log(
+    `Prerendered 2 homepages + ${tissuePagesCount} tissue pages (${2 + tissuePagesCount} total).` +
+      (swSync ? ` Synced dist/sw.js precache hash: ${swSync.oldBuildHash} -> ${swSync.newBuildHash}` : ''),
+  );
+}
+
+main().catch((err) => {
+  console.error('Prerender failed:', err);
+  process.exit(1);
+});

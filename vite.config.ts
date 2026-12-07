@@ -87,6 +87,56 @@ function pwaServiceWorkerPrecachePlugin(): Plugin {
   };
 }
 
+function prerenderPreviewRewritePlugin(): Plugin {
+  let resolvedConfig: ResolvedConfig | null = null;
+
+  return {
+    name: 'anatoflow-preview-prerender-rewrite',
+    configResolved(config) {
+      resolvedConfig = config;
+    },
+    configurePreviewServer(server) {
+      const rootDir = resolvedConfig?.root ?? process.cwd();
+      const outDir = path.resolve(rootDir, resolvedConfig?.build.outDir ?? 'dist');
+
+      server.middlewares.use((req, _res, next) => {
+        if (!req.url || (req.method !== 'GET' && req.method !== 'HEAD')) {
+          next();
+          return;
+        }
+
+        const qIndex = req.url.indexOf('?');
+        const rawPathname = qIndex >= 0 ? req.url.slice(0, qIndex) : req.url;
+        const rawSearch = qIndex >= 0 ? req.url.slice(qIndex) : '';
+        const cleanPath = rawPathname.replace(/\/+$/, '') || '/';
+
+        let candidateRel: string | null = null;
+        if (cleanPath === '/zh') {
+          candidateRel = 'zh/index.html';
+        } else {
+          const enMatch = cleanPath.match(/^\/anatomy\/([^/]+)$/);
+          const zhMatch = cleanPath.match(/^\/zh\/anatomy\/([^/]+)$/);
+          if (enMatch && !enMatch[1].includes('.')) {
+            candidateRel = path.join('anatomy', enMatch[1], 'index.html');
+          } else if (zhMatch && !zhMatch[1].includes('.')) {
+            candidateRel = path.join('zh', 'anatomy', zhMatch[1], 'index.html');
+          }
+        }
+
+        if (candidateRel) {
+          const candidateAbs = path.join(outDir, candidateRel);
+          if (existsSync(candidateAbs)) {
+            const rewrittenPath = '/' + candidateRel.split(path.sep).join('/');
+            req.url = `${rewrittenPath}${rawSearch}`;
+          }
+        }
+
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), pwaServiceWorkerPrecachePlugin()],
+  plugins: [react(), pwaServiceWorkerPrecachePlugin(), prerenderPreviewRewritePlugin()],
 });
