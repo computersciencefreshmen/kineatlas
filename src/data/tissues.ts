@@ -649,6 +649,10 @@ const RAW_TISSUES: RawTissueSpec[] = [
       zh: '双关节骨骼肌群',
     },
     supportsContractionModes: true,
+    viewModes: {
+      primary: { en: 'Side View', zh: '侧面动态图' },
+      coronal: { en: 'Posterior View', zh: '后正面直视图' },
+    },
     origin: [
       {
         en: 'Ischial tuberosity (long head of biceps femoris, semitendinosus, semimembranosus)',
@@ -726,6 +730,207 @@ const RAW_TISSUES: RawTissueSpec[] = [
         return level > 0.6
           ? { en: 'Popliteal Cord Peak', zh: '腘窝肌腱显形峰值' }
           : { en: 'Hip Hinge Initiation', zh: '伸髋铰链发力' };
+      },
+      strainPercent: (phase: number, mode: ContractionMode) =>
+        Math.round(getTensionIntensity(phase, mode) * 100),
+    },
+  },
+  {
+    id: 'quadriceps-femoris',
+    category: 'skeletal',
+    chapterId: 11,
+    name: {
+      en: 'Quadriceps Femoris (Anterior Thigh)',
+      zh: '股四头肌（大腿前群）',
+    },
+    latinName: 'Musculus quadriceps femoris',
+    tagline: {
+      en: 'Four-headed anterior extensor powerhouse driving patellar tracking & knee lock',
+      zh: '大腿前侧四头伸膝引擎：股直肌、股外侧肌、VMO 与深层股中间肌协同追踪髌骨',
+    },
+    tissueTypeLabel: {
+      en: 'Four-Headed Skeletal Extensor',
+      zh: '四头伸膝骨骼肌群',
+    },
+    supportsContractionModes: true,
+    viewModes: {
+      primary: { en: 'Anterior View', zh: '正面直视图' },
+      coronal: { en: 'Side Lever', zh: '侧面伸膝杠杆' },
+    },
+    origin: [
+      {
+        en: 'Rectus femoris: Anterior inferior iliac spine (AIIS) & superior acetabular rim',
+        zh: '股直肌：髂前下棘（AIIS）及髋臼上缘',
+      },
+      {
+        en: 'Vastus lateralis / medialis / intermedius: Trochanteric ridge, linea aspera & anterior femoral shaft',
+        zh: '股外侧/内侧/中间肌：大转子基部、股骨粗线内外侧唇及股骨干前面',
+      },
+    ],
+    insertion: [
+      {
+        en: 'Superior/lateral/medial borders of patella → patellar ligament → tibial tuberosity',
+        zh: '汇合为股四头肌共腱止于髌骨，经髌韧带最终止于胫骨粗隆',
+      },
+    ],
+    actions: [
+      {
+        en: 'All 4 heads extend the knee strongly during squats, jumping, sprinting, and stair climbing',
+        zh: '四头协同强力伸直膝关节，主导深蹲起立、跳跃蹬伸与上下楼梯制动',
+      },
+      {
+        en: 'Rectus femoris crosses the hip to assist hip flexion; VMO pulls patella medially to counter lateral Q-angle drift',
+        zh: '股直肌跨过髋关节辅助屈髋；股内侧肌斜头（VMO）向内上方拉稳髌骨抵抗外偏',
+      },
+    ],
+    innervation: {
+      en: 'Femoral nerve (L2–L4)',
+      zh: '股神经（L2–L4）',
+    },
+    bloodSupply: {
+      en: 'Lateral circumflex femoral artery & muscular branches of profunda femoris',
+      zh: '旋股外侧动脉及股深动脉肌支',
+    },
+    synergists: {
+      en: 'Gluteus maximus (knee-extension squat chain), tensor fasciae latae (via lateral retinaculum)',
+      zh: '臀大肌（深蹲双关节伸展链）、阔筋膜张肌',
+    },
+    antagonists: {
+      en: 'Hamstrings & gastrocnemius (knee flexion); gluteus maximus (opposes rectus femoris hip flexion)',
+      zh: '腘绳肌与腓肠肌（屈膝）；臀大肌（拮抗股直肌屈髋）',
+    },
+    mechanicalAnalogy: {
+      en: 'A four-cable hoist routed over a floating ceramic pulley (patella): lifting the pulley ~30% further from the knee center multiplies extension leverage.',
+      zh: '绕过浮动陶瓷滑轮（髌骨）的四缆提升机：髌骨将绳索垫离膝轴使伸膝力臂放大约30%，同时需内侧VMO与外侧肌平衡不跑偏。',
+    },
+    notes: {
+      artist: {
+        en: 'Rectus femoris sits vertically down the center like a tapered spindle flanked on the outside by the sweeping vastus lateralis and just above the inner knee by the low teardrop bulge of VMO.',
+        zh: '大腿正面居中为纺锤状股直肌，外侧被浑厚长弧线的股外侧肌包绕，膝内上方则显露出低垂饱满的水滴状股内侧肌（VMO）。',
+      },
+      sports: {
+        en: 'Eccentric quadriceps strength absorbs 4–6× body weight on jump landings; VMO weakness or rectus femoris tightness directly drives anterior knee pain.',
+        zh: '跳跃落地时股四头肌承担4–6倍体重的离心制动；VMO激活不足或股直肌过紧是膝前痛与跳跃膝的直接推手。',
+      },
+      medical: {
+        en: 'Patellar tendonitis localizes at the inferior patellar pole; femoral nerve L3–L4 compression diminishes patellar tendon reflex and terminal knee lock.',
+        zh: '髌腱炎压痛多位于髌骨下极；股神经或L3–L4神经根受损可致膝跳反射减弱与终末伸膝无力。',
+      },
+    },
+    telemetry: {
+      metricLabel: { en: 'Knee Extension', zh: '伸膝角度' },
+      metricValue: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        return `${Math.round(lerp(105, 5, level))}°`;
+      },
+      stateLabel: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        if (mode === 'isometric') return { en: 'Wall-Sit Quadriceps Load', zh: '靠墙静蹲高压承重' };
+        if (mode === 'eccentric') return { en: 'Controlled Squat Descent', zh: '离心屈膝下蹲制动' };
+        return level > 0.55
+          ? { en: 'Terminal Extension & VMO Lock', zh: '终末伸膝 · VMO 锁定' }
+          : { en: 'Patellar Pulley Drive', zh: '髌骨滑轮伸膝启动' };
+      },
+      strainPercent: (phase: number, mode: ContractionMode) =>
+        Math.round(getTensionIntensity(phase, mode) * 100),
+    },
+  },
+  {
+    id: 'thigh-adductor-lateral',
+    category: 'skeletal',
+    chapterId: 11,
+    name: {
+      en: 'Thigh Adductors & Lateral ITB',
+      zh: '大腿内外侧肌群（内收肌与髂胫束）',
+    },
+    latinName: 'Mm. adductores femoris · M. TFL & Tractus iliotibialis',
+    tagline: {
+      en: 'Medial groin adductors & gracilis vs. lateral TFL and iliotibial band tension control',
+      zh: '内侧耻骨/长/大收肌与股薄肌 vs 外侧阔筋膜张肌与髂胫束（ITB）对向稳定平衡',
+    },
+    tissueTypeLabel: {
+      en: 'Coronal Medial-Lateral Stabilizers',
+      zh: '冠状面内外侧稳定链',
+    },
+    supportsContractionModes: true,
+    origin: [
+      {
+        en: 'Medial Adductors (Pectineus, Longus, Magnus, Gracilis): Pubic body, superior/inferior pubic & ischial rami',
+        zh: '内收肌群（耻骨肌/长收肌/大收肌/股薄肌）：耻骨体、耻骨上下支及坐骨支',
+      },
+      {
+        en: 'Lateral Chain (TFL): Anterior superior iliac spine (ASIS) & anterior iliac crest',
+        zh: '外侧链（阔筋膜张肌 TFL）：髂前上棘（ASIS）及髂嵴前段',
+      },
+    ],
+    insertion: [
+      {
+        en: 'Adductors: Linea aspera medial lip & adductor tubercle; Gracilis → medial proximal tibia (pes anserinus)',
+        zh: '耻骨/长/大收肌止于股骨粗线及收肌结节；股薄肌下行绕至胫骨近端内侧「鹅足」',
+      },
+      {
+        en: 'TFL → Iliotibial band (ITB): Anterolateral proximal tibia (Gerdy’s tubercle)',
+        zh: '阔筋膜张肌移行髂胫束（ITB），最终止于胫骨外侧髁前方 Gerdy 结节',
+      },
+    ],
+    actions: [
+      {
+        en: 'Adductors pull the femur medially across frontal plane & assist hip flexion/extension in deep squats',
+        zh: '内收肌群拉回股骨完成内收，大收肌后部更在深蹲底端强力协同伸髋',
+      },
+      {
+        en: 'TFL & ITB tense the lateral fascia lata to brace the femur/knee against medial collapse',
+        zh: '阔筋膜张肌拉紧髂胫束外侧张力带，对抗髋内收并协同稳定单腿站立与跑跳落地',
+      },
+    ],
+    innervation: {
+      en: 'Obturator nerve (L2–L4) to adductors & gracilis (femoral nerve to pectineus; tibial nerve to ischial magnus); superior gluteal nerve to TFL',
+      zh: '闭孔神经（L2–L4）支配内收肌与股薄肌（大收肌兼受坐骨神经）；臀上神经支配 TFL',
+    },
+    bloodSupply: {
+      en: 'Obturator artery & profunda femoris medial circumflex/perforating branches',
+      zh: '闭孔动脉及股深动脉穿支/旋股内侧动脉',
+    },
+    synergists: {
+      en: 'Sartorius & semitendinosus (pes anserinus); gluteus medius & maximus (ITB tensioning)',
+      zh: '缝匠肌与半腱肌（鹅足协同）；臀中肌与臀大肌（外侧髂胫束锚定）',
+    },
+    antagonists: {
+      en: 'Medial hip adductors directly balance lateral hip abductors (gluteus medius & TFL)',
+      zh: '内侧内收肌群与外侧外展肌（臀中肌/TFL）构成大腿内外侧力偶拮抗',
+    },
+    mechanicalAnalogy: {
+      en: 'Medial and lateral rigging cables holding a mast upright: if lateral ITB tightens while glute medius naps, the outer knee rubs; if adductors are weak, groin pulls during side-cuts.',
+      zh: '撑住桅杆两侧的左右钢索：若臀中肌偷懒而外侧TFL/髂胫束过紧，跑步时膝外侧易摩擦疼痛；若内收肌偏弱，急停变向极易拉伤腹股沟。',
+    },
+    notes: {
+      artist: {
+        en: 'Medially, the adductors fill the upper inner-thigh triangle while gracilis forms a crisp straight seam; laterally, the ITB flattens the outer thigh contour into a sleek plane above the knee.',
+        zh: '大腿内侧由内收肌群撑起上段三角体块、股薄肌画出笔直内缘；外侧则因髂胫束张紧而形成干净平整的切面轮廓，直插外膝前方。',
+      },
+      sports: {
+        en: 'Copenhagen planks protect soccer/basketball athletes from groin strains; lateral runner’s knee resolves faster by activating gluteus medius rather than painfully mashing the ITB itself.',
+        zh: '哥本哈根内收平板是防腹股沟拉伤的金标准训练；跑者膝外侧痛应优先松解TFL肌腹并激活臀中肌，而非硬压筋膜带。',
+      },
+      medical: {
+        en: 'ITB friction syndrome irritates tissue over the lateral femoral epicondyle; pes anserinus bursitis affects medial knee (~4 cm below joint line); adductor longus strain tender near pubic origin.',
+        zh: '髂胫束综合征压痛点在股骨外上髁；鹅足滑囊炎痛点在胫骨近端内侧；内收肌拉伤常位于耻骨端起点。',
+      },
+    },
+    telemetry: {
+      metricLabel: { en: 'Hip Add / Abd Balance', zh: '内外收展平衡角' },
+      metricValue: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        const deg = Math.round(lerp(16, -4, level));
+        return deg >= 0 ? `${deg}° Abd` : `${Math.abs(deg)}° Add`;
+      },
+      stateLabel: (phase: number, mode: ContractionMode) => {
+        const level = getContractionLevel(phase, mode);
+        if (mode === 'isometric') return { en: 'Copenhagen Plank Lock', zh: '哥本哈根内收等长锁定' };
+        if (mode === 'eccentric') return { en: 'Lateral Cut Deceleration', zh: '侧向变向离心制动' };
+        return level > 0.55
+          ? { en: 'Peak Adduction Drive', zh: '内收肌向心收拢峰值' }
+          : { en: 'Lateral ITB Tensioning', zh: '外侧髂胫束张力预紧' };
       },
       strainPercent: (phase: number, mode: ContractionMode) =>
         Math.round(getTensionIntensity(phase, mode) * 100),
@@ -962,6 +1167,10 @@ const RAW_TISSUES: RawTissueSpec[] = [
       zh: '高弹力胶原肌腱',
     },
     supportsContractionModes: true,
+    viewModes: {
+      primary: { en: 'Side View', zh: '侧面动态图' },
+      coronal: { en: 'Posterior View', zh: '后正面直视图' },
+    },
     origin: [
       {
         en: 'Gastrocnemius: Medial & lateral femoral condyles (crosses knee)',

@@ -8,6 +8,7 @@ import {
   type JointRegion,
   type Lang,
   type LayerState,
+  type StageViewMode,
   type TissueCategory,
   type TissueId,
 } from '../../types/anatomy';
@@ -89,6 +90,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   const [phase, setPhase] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [mode, setMode] = useState<ContractionMode>('concentric');
+  const [stageView, setStageView] = useState<StageViewMode>('primary');
   const [layers, setLayers] = useState<LayerState>(() => createInitialLayers(isPro));
 
   const searchQuery =
@@ -127,6 +129,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
 
   // Automatically clear conflicting categoryFilter if selectedTissueId changes externally
   useEffect(() => {
+    setStageView('primary');
     if (prevSelectedTissueIdRef.current === selectedTissueId) return;
     prevSelectedTissueIdRef.current = selectedTissueId;
     const target = TISSUE_MAP[selectedTissueId];
@@ -498,6 +501,36 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
+                  {selectedTissue.viewModes && (
+                    <div
+                      role="group"
+                      aria-label={lang === 'zh' ? '切换观察视角' : 'Switch viewing angle'}
+                      className="inline-flex items-center rounded-full border border-[#E7E1DD] bg-white p-0.5"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setStageView('primary')}
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors ${
+                          stageView === 'primary'
+                            ? 'bg-[#211D1B] text-white'
+                            : 'text-[#5E5853] hover:text-[#211D1B]'
+                        }`}
+                      >
+                        {selectedTissue.viewModes.primary[lang]}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setStageView('coronal')}
+                        className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors ${
+                          stageView === 'coronal'
+                            ? 'bg-[#BB4D4D] text-white'
+                            : 'text-[#5E5853] hover:text-[#211D1B]'
+                        }`}
+                      >
+                        {selectedTissue.viewModes.coronal[lang]}
+                      </button>
+                    </div>
+                  )}
                   <button
                     type="button"
                     onClick={() => onOpenFieldManual?.()}
@@ -506,7 +539,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                     <BookOpen className="h-3 w-3" />
                     <span>{lang === 'zh' ? '实践速查卡' : 'Field Card'}</span>
                   </button>
-                  <span className="font-mono text-[10px] font-medium text-[#5E5853]">
+                  <span className="hidden font-mono text-[10px] font-medium text-[#5E5853] sm:inline">
                     PLATE {String(selectedTissue.chapterId).padStart(2, '0')} · 600×480
                   </span>
                 </div>
@@ -527,6 +560,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                     mode={effectiveMode}
                     layers={effectiveLayers}
                     lang={lang}
+                    viewMode={stageView}
                   />
                 </div>
 
@@ -561,15 +595,15 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                           onClick={() =>
                             onRequireUpgrade?.(
                               lang === 'zh'
-                                ? `解锁「${selectedTissue.name.zh}」及全部 14 组动画`
-                                : `Unlock ${selectedTissue.name.en} and all 14 tissue rigs`,
+                                ? `解锁「${selectedTissue.name.zh}」及全部 16 组动画`
+                                : `Unlock ${selectedTissue.name.en} and all 16 tissue rigs`,
                             )
                           }
                           className="inline-flex w-full items-center justify-center rounded-full bg-[#BB4D4D] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D] sm:text-sm"
                         >
                           {lang === 'zh'
-                            ? '立即解锁全部 14 组动画 →'
-                            : 'Unlock All 14 Tissue Rigs →'}
+                            ? '立即解锁全部 16 组动画 →'
+                            : 'Unlock All 16 Tissue Rigs →'}
                         </button>
                         <button
                           type="button"

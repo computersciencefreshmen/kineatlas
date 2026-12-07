@@ -1521,4 +1521,233 @@ export const TISSUE_FIELD_DATA: Record<TissueId, TissueFieldData> = {
       ],
     },
   },
+  'quadriceps-femoris': {
+    regions: ['hip-pelvis', 'knee'],
+    searchKeywords: {
+      en: [
+        'quadriceps',
+        'rectus femoris',
+        'vastus lateralis',
+        'vastus medialis',
+        'vmo',
+        'vastus intermedius',
+        'patellar tendinitis',
+        'patellofemoral pain',
+        'runner knee',
+        'squat',
+        'knee extension',
+      ],
+      zh: [
+        '股四头肌',
+        '大腿前群',
+        '股直肌',
+        '股外侧肌',
+        '股内侧肌',
+        'VMO',
+        '股中间肌',
+        '髌腱炎',
+        '跳跃膝',
+        '膝前痛',
+        '深蹲',
+        '伸膝',
+        '髌骨轨迹',
+      ],
+    },
+    fieldCard: {
+      palpation: {
+        en: 'Seated knee extension lock: trace the central longitudinal cord of rectus femoris up toward the AIIS; palpate the broad vastus lateralis sweep laterally and the teardrop VMO belly just medial-superior to the patella.',
+        zh: '坐姿伸膝锁紧时：沿大腿正中向上摸到呈梭形纵行的股直肌并追至髂前下棘；外侧可大面积触及股外侧肌，髌骨内上方摸到如水滴般凸起的股内侧肌斜头（VMO）；下端紧绷白带即髌韧带止于胫骨粗隆。',
+      },
+      painSignals: [
+        {
+          en: 'Jumping / deep squat knee-front ache just below the patella points to patellar tendinopathy ("jumper’s knee") from overload.',
+          zh: '跳跃落地或深蹲底端时髌骨下极锐痛，典型提示髌腱炎（跳跃膝）负荷过载。',
+        },
+        {
+          en: 'Stair-descent or prolonged sitting pain behind the patella ("movie sign") reflects VMO lag letting the patella drift laterally.',
+          zh: '上下楼梯或久坐后髌后磨痛（电影院征），常因股内侧肌斜头（VMO）激活滞后、外侧过紧导致髌骨外移挤压。',
+        },
+        {
+          en: 'Tight rectus femoris pulls the pelvis anteriorly during split squats or kicks, pinching the anterior hip crease.',
+          zh: '股直肌长期紧张会在分腿蹲或抬腿时拉扯髂前下棘造成骨盆前倾及髋前侧卡压。',
+        },
+      ],
+      screeningTest: {
+        name: {
+          en: 'Ely Rectus Femoris Test + Step-Down VMO Control',
+          zh: 'Ely 股直肌紧张筛查 + 单腿下台阶控制测试',
+        },
+        procedure: {
+          en: '1) Prone: passively flex the heel toward the glute; 2) Standing on a 15 cm box, lower the opposite heel slowly over 3 seconds.',
+          zh: '①俯卧位屈膝将脚跟推向臀部，观察骨盆是否代偿抬离床面；②站立15cm台阶做3秒慢速单腿下踩。',
+        },
+        positiveSign: {
+          en: 'Ipsilateral hip pops upward on heel-to-glute (short rectus femoris) or knee collapses medially / trembles during slow step-down.',
+          zh: '俯卧屈膝时同侧臀部翘起提示股直肌过短；单腿下台阶时膝内扣或抖动提示VMO与臀中肌控制不足。',
+        },
+      },
+      prescriptions: [
+        {
+          title: {
+            en: 'Terminal Knee Extension (TKE) / Poliquin Step-Up (VMO Target)',
+            zh: '终末伸膝弹力带激活 / Poliquin 垫跟微蹲（靶向 VMO）',
+          },
+          dosage: {
+            en: '3 sets × 12–15 reps / side',
+            zh: '每侧 3 组 × 12–15 次',
+          },
+          cue: {
+            en: 'Track knee directly over the 2nd–3rd toe and pause 1s squeezing the teardrop VMO belly at top lockout.',
+            zh: '膝盖正对第二三脚趾，蹬直顶端刻意挤压髌骨内上方VMO水滴状肌腹停留1秒。',
+          },
+        },
+        {
+          title: {
+            en: 'Heel-Elevated Eccentric Squat / Spanish Squat Hold',
+            zh: '垫跟慢速离心深蹲 / 西班牙带静蹲（修复髌腱耐受）',
+          },
+          dosage: {
+            en: '3 sets × 30–45s hold or 3s down',
+            zh: '3 组 × 30–45 秒等长或 3 秒离心下蹲',
+          },
+          cue: {
+            en: 'Keep torso upright to bias knees forward safely; load patellar tendon steadily without bouncing out of the bottom.',
+            zh: '躯干直立安全前移膝盖，在无锐痛范围内平稳加载髌腱并杜绝底部反弹。',
+          },
+        },
+        {
+          title: {
+            en: 'Couch Stretch + Lateral Quad / ITB Roll',
+            zh: '沙发拉伸（股直肌）+ 股外侧肌轻柔松解',
+          },
+          dosage: {
+            en: '60s stretch + 60s roll / side',
+            zh: '每侧拉伸 60 秒 + 滚压 60 秒',
+          },
+          cue: {
+            en: 'Tuck pelvis posteriorly (squeeze glute) during couch stretch so tension hits rectus femoris rather than overarching the lower back.',
+            zh: '做沙发拉伸时先夹臀骨盆后倾，把拉伸感锁在股直肌前侧而不是塌腰代偿。',
+          },
+        },
+      ],
+    },
+  },
+  'thigh-adductor-lateral': {
+    regions: ['hip-pelvis', 'knee'],
+    searchKeywords: {
+      en: [
+        'adductor',
+        'groin',
+        'gracilis',
+        'adductor longus',
+        'adductor magnus',
+        'pectineus',
+        'tfl',
+        'iliotibial band',
+        'it band',
+        'itb syndrome',
+        'runner knee',
+        'gerdy tubercle',
+        'pes anserinus',
+        'knee valgus',
+      ],
+      zh: [
+        '大腿内侧',
+        '大腿外侧',
+        '内收肌',
+        '腹股沟痛',
+        '长收肌',
+        '大收肌',
+        '耻骨肌',
+        '股薄肌',
+        '鹅足炎',
+        '阔筋膜张肌',
+        'TFL',
+        '髂胫束',
+        'ITB',
+        '跑步膝',
+        '膝外侧痛',
+        '膝内扣',
+        'X型腿',
+      ],
+    },
+    fieldCard: {
+      palpation: {
+        en: 'Supine hip slightly flexed/abducted: palpate the taut cord of adductor longus just inferior to the pubic tubercle and gracilis running medially down to pes anserinus; laterally palpate TFL distal to ASIS and trace the firm ITB strap down to Gerdy’s tubercle.',
+        zh: '仰卧微屈髋外展：内侧在耻骨结节下方即可摸到紧绷如绳的长收肌，沿大腿最内侧向下摸到止于鹅足的股薄肌；外侧在髂前上棘下方触及阔筋膜张肌，顺大腿外侧缘向下直至胫骨外侧髁前方Gerdy结节可摸到坚韧髂胫束带。',
+      },
+      painSignals: [
+        {
+          en: 'Lateral knee friction ache during running downhill/5 km+ signals ITB compression over lateral femoral epicondyle ("runner’s knee").',
+          zh: '跑步5公里后或下坡时膝关节外侧针刺/摩擦痛，典型提示髂胫束（ITB）外上髁摩擦综合征。',
+        },
+        {
+          en: 'Groin pull / sharp pain during rapid change-of-direction or Copenhagen planks points to adductor longus origin overload.',
+          zh: '足球急停变向或侧向跨步时腹股沟/耻骨旁刺痛，多源于长收肌近端起止点拉伤或耻骨炎。',
+        },
+        {
+          en: 'Medial knee pain ~4 cm below joint line stems from pes anserinus bursitis (tight gracilis + semitendinosus + sartorius).',
+          zh: '膝关节内下方约4cm处按压痛，常见于股薄肌与半腱肌过度紧张牵拉引发的鹅足滑囊炎。',
+        },
+      ],
+      screeningTest: {
+        name: {
+          en: 'Ober ITB Tension Test + Squeeze Adductor Pain Provocation',
+          zh: 'Ober 髂胫束紧张试验 + 屈膝45°内收挤压测试',
+        },
+        procedure: {
+          en: '1) Sidelying with pelvis stacked vertical, passively extend & lower top leg toward table (Ober); 2) Hook-lying, squeeze fist firmly between knees.',
+          zh: '①健侧卧稳定骨盆，患腿屈膝90°微后伸后放松下落观察是否卡在半空；②仰卧屈膝45°夹紧双拳评估腹股沟对称发力与疼痛。',
+        },
+        positiveSign: {
+          en: 'Top knee hovers above horizontal without dropping = tight TFL/ITB; sharp asymmetric groin pain on squeeze = adductor tendinopathy.',
+          zh: '上方大腿悬空难以下落提示TFL/髂胫束过紧；夹紧测试时单侧腹股沟刺痛提示内收肌群劳损。',
+        },
+      },
+      prescriptions: [
+        {
+          title: {
+            en: 'Copenhagen Adductor Plank (Short/Long Lever)',
+            zh: '哥本哈根内收肌平板支撑（强效防腹股沟拉伤）',
+          },
+          dosage: {
+            en: '2–3 sets × 15–30s / side',
+            zh: '每侧 2–3 组 × 15–30 秒',
+          },
+          cue: {
+            en: 'Start with knee-supported short lever before progressing to ankle support; keep pelvis stacked without sagging.',
+            zh: '初学者用膝盖支撑（短力臂）起步，逐步过渡到脚踝支撑；保持髋骨盆稳定不塌腰。',
+          },
+        },
+        {
+          title: {
+            en: 'TFL & Glute-Med Rebalance (Clamshell + Foam Roll Muscle Only)',
+            zh: '阔筋膜张肌肌肉滚压 + 臀中肌蚌式外展重平衡',
+          },
+          dosage: {
+            en: '45s TFL roll + 3 × 15 clamshells',
+            zh: '滚压 TFL 45 秒 + 蚌式 3 组 × 15 次',
+          },
+          cue: {
+            en: 'Roll the fleshy TFL belly & vastus lateralis rather than hammering directly on the bony lateral knee ITB insertion; strengthen glute medius to offload TFL.',
+            zh: '只滚压髋外侧有肉的TFL与股外侧肌，切忌死压膝外侧骨突；配合臀中肌激活让TFL不再代偿绷紧。',
+          },
+        },
+        {
+          title: {
+            en: '90/90 Adductor Rockback & Isometric Ball Squeeze',
+            zh: '跪姿侧伸腿动态滑移 + 坐姿夹球内收激活',
+          },
+          dosage: {
+            en: '2 sets × 10 rockbacks / side',
+            zh: '每侧 2 组 × 10 次慢速动态拉伸',
+          },
+          cue: {
+            en: 'Keep spine neutral as hips glide back so stretch distributes safely across adductor magnus and gracilis.',
+            zh: '脊柱中立向后坐臀，让内收大肌与股薄肌在全长可控状态下舒展。',
+          },
+        },
+      ],
+    },
+  },
 };

@@ -50,8 +50,8 @@ export function HeroStack({ lang, phase, onOpenStudio }: HeroStackProps) {
               <span className="h-2 w-2 animate-pulse rounded-full bg-[#BB4D4D]" />
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#5E5853]">
                 {lang === 'zh'
-                  ? '14 组实时生物力学模型 · 矢量动解与实践手册引擎'
-                  : '14 LIVE BIOMECHANICAL RIGS · REAL-TIME TISSUE ENGINE'}
+                  ? '16 组实时生物力学模型 · 矢量动解与实践手册引擎'
+                  : '16 LIVE BIOMECHANICAL RIGS · REAL-TIME TISSUE ENGINE'}
               </span>
             </div>
 

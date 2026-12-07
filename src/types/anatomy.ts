@@ -4,6 +4,8 @@ export type TissueCategory = 'skeletal' | 'joint' | 'tendon' | 'organ' | 'micro'
 
 export type ContractionMode = 'concentric' | 'eccentric' | 'isometric';
 
+export type StageViewMode = 'primary' | 'coronal';
+
 export interface LayerState {
   originInsertion: boolean;
   vectors: boolean;
@@ -29,6 +31,8 @@ export type TissueId =
   | 'scapulothoracic-complex'
   | 'rotator-cuff'
   | 'hamstrings'
+  | 'quadriceps-femoris'
+  | 'thigh-adductor-lateral'
   | 'hip-joint-complex'
   | 'core-spine'
   | 'achilles-tendon'
@@ -65,6 +69,7 @@ export interface TissueAnimationProps {
   layers: LayerState;
   lang: Lang;
   compact?: boolean;
+  viewMode?: StageViewMode;
 }
 
 export interface TissueTelemetry {
@@ -89,6 +94,10 @@ export interface TissueSpec {
   tagline: BilingualText;
   tissueTypeLabel: BilingualText;
   supportsContractionModes: boolean;
+  viewModes?: {
+    primary: BilingualText;
+    coronal: BilingualText;
+  };
   origin: BilingualText[];
   insertion: BilingualText[];
   actions: BilingualText[];

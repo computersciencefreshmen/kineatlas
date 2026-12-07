@@ -245,7 +245,7 @@ export function Header({
               className="flex items-center gap-2 rounded-lg border border-[#BB4D4D]/25 bg-[#F9ECEC] px-3 py-2 text-left text-sm font-bold text-[#BB4D4D] transition-colors hover:bg-[#BB4D4D] hover:text-white"
             >
               <BookOpen className="h-4 w-4" />
-              <span>{lang === 'zh' ? '实践手册 (14 组速查卡)' : 'Field Manual (14 Cards)'}</span>
+              <span>{lang === 'zh' ? '实践手册 (16 组速查卡)' : 'Field Manual (16 Cards)'}</span>
             </button>
             {NAV_ITEMS.map((item) => (
               <a

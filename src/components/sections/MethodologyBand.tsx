@@ -45,7 +45,7 @@ const PILLARS = [
 
 const METRICS = [
   {
-    value: '14',
+    value: '16',
     labelEn: 'Live Tissue & Joint Rigs',
     labelZh: '组实时生物力学与关节模型',
   },

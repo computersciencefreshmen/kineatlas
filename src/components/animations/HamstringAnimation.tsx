@@ -1,5 +1,5 @@
 import React from 'react';
-import type { TissueAnimationProps } from '../../types/anatomy';
+import type { ContractionMode, Lang, LayerState, TissueAnimationProps } from '../../types/anatomy';
 import {
   fascicleLines,
   getContractionLevel,
@@ -10,8 +10,398 @@ import {
   tensionColor,
 } from '../../utils/kinematics';
 
+interface PosteriorViewProps {
+  svgRef: React.Ref<SVGSVGElement>;
+  phase: number;
+  mode: ContractionMode;
+  layers: LayerState;
+  lang: Lang;
+  compact: boolean;
+}
+
+function HamstringPosteriorView({
+  svgRef,
+  phase,
+  mode,
+  layers,
+  lang,
+  compact,
+}: PosteriorViewProps) {
+  const contraction = getContractionLevel(phase, mode);
+  const tension = getTensionIntensity(phase, mode);
+  const showLabels = layers.labels && !compact;
+  const kneeFlexDeg = Math.round(lerp(10, 115, contraction));
+
+  // Posterior Right Thigh Coronal Anatomy (Left side = LATERAL, Right side = MEDIAL)
+  const ischialTuberosity = { x: 330, y: 112 };
+  const lineaAsperaLat = { x: 284, y: 204 };
+  const liftY = contraction * 18; // Lower leg & distal tendons draw upward toward ischium
+  const kneeJointY = 304 - liftY * 0.45;
+  const fibularHead = { x: 256, y: kneeJointY + 18 };
+  const tibialMedCondylePost = { x: 334, y: kneeJointY + 6 };
+  const pesAnserinus = { x: 338, y: kneeJointY + 34 };
+
+  const muscleFill = tensionColor(tension);
+  const superficialOpacity = layers.deepLayer ? 0.3 : 0.94;
+
+  // 1. Semimembranosus (Deep medial belly: Ischial tuberosity -> Medial tibial condyle posterior)
+  const smOrigin = { x: ischialTuberosity.x + 5, y: ischialTuberosity.y + 4 };
+  const smBellyEnd = { x: 342, y: kneeJointY - 26 };
+  const smPath = muscleBellyPath(smOrigin, smBellyEnd, contraction * 0.92, 24, 6);
+  const smFascicles = fascicleLines(smOrigin, smBellyEnd, contraction * 0.92, 22, 4, 6);
+
+  // 2. Semitendinosus (Superficial medial strap: Ischial tuberosity -> Pes anserinus cord tendon)
+  const stOrigin = { x: ischialTuberosity.x - 1, y: ischialTuberosity.y + 3 };
+  const stBellyEnd = { x: 326, y: 240 - liftY * 0.65 };
+  const stPath = muscleBellyPath(stOrigin, stBellyEnd, contraction, 20, 4);
+  const stFascicles = fascicleLines(stOrigin, stBellyEnd, contraction, 18, 4, 4);
+
+  // 3. Biceps Femoris Long Head (Superficial lateral: Ischial tuberosity -> Fibular head)
+  const bflOrigin = { x: ischialTuberosity.x - 10, y: ischialTuberosity.y + 2 };
+  const bflBellyEnd = { x: 274, y: 258 - liftY * 0.7 };
+  const bflPath = muscleBellyPath(bflOrigin, bflBellyEnd, contraction, 23, -6);
+  const bflFascicles = fascicleLines(bflOrigin, bflBellyEnd, contraction, 21, 5, -6);
+
+  // 4. Biceps Femoris Short Head (Lateral deep: Linea aspera -> Fibular head)
+  const bfsBellyEnd = { x: 266, y: 282 - liftY * 0.55 };
+  const bfsPath = muscleBellyPath(lineaAsperaLat, bfsBellyEnd, contraction * 0.88, 16, -5);
+  const bfsFascicles = fascicleLines(lineaAsperaLat, bfsBellyEnd, contraction * 0.88, 14, 3, -5);
+
+  const vecLen = 36 + tension * 22;
+
+  return (
+    <svg
+      ref={svgRef}
+      viewBox="0 0 600 480"
+      className="w-full h-full select-none"
+      role="img"
+      aria-label={
+        lang === 'zh'
+          ? '腘绳肌后正面直视图：股二头肌、半腱肌与半膜肌起止点'
+          : 'Posterior coronal view of the hamstrings: biceps femoris, semitendinosus, and semimembranosus'
+      }
+    >
+      <defs>
+        <linearGradient id="hamc-bone-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#f8f4ee" />
+          <stop offset="60%" stopColor="#ede4d7" />
+          <stop offset="100%" stopColor="#dcd0bf" />
+        </linearGradient>
+        <linearGradient id="hamc-deep-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#9d3e3e" />
+          <stop offset="100%" stopColor="#7b2b2b" />
+        </linearGradient>
+        <marker id="hamc-arrow-crimson" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#bb4d4d" />
+        </marker>
+        <marker id="hamc-arrow-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2e66b8" />
+        </marker>
+      </defs>
+
+      {/* Top Orientation Badges & View Status Pill */}
+      <g pointerEvents="none">
+        <rect x="16" y="14" width="122" height="22" rx="11" fill="#F8F7F6" stroke="#E4DDD6" />
+        <text x="77" y="28.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#5E5853">
+          {lang === 'zh' ? '外侧 · LATERAL' : 'LATERAL (RIGHT)'}
+        </text>
+
+        <rect x="206" y="14" width="188" height="22" rx="11" fill="#FFFFFF" stroke="#E4DDD6" />
+        <text x="300" y="28.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="#211D1B">
+          {lang === 'zh' ? `后正面直视图 · 屈膝 ${kneeFlexDeg}°` : `Posterior View · Flexion ${kneeFlexDeg}°`}
+        </text>
+
+        <rect x="462" y="14" width="122" height="22" rx="11" fill="#F8F7F6" stroke="#E4DDD6" />
+        <text x="523" y="28.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#5E5853">
+          {lang === 'zh' ? '内侧 · MEDIAL' : 'MEDIAL (MIDLINE)'}
+        </text>
+      </g>
+
+      {/* ONION SKIN: Unshortened lower-leg reference */}
+      {layers.onionSkin && (
+        <g opacity="0.18" pointerEvents="none">
+          <rect x="278" y="302" width="44" height="128" rx="10" fill="none" stroke="#8e8781" strokeWidth="2" strokeDasharray="5 4" />
+          <line x1="256" y1="322" x2="256" y2="432" stroke="#8e8781" strokeWidth="7" strokeLinecap="round" strokeDasharray="5 4" />
+        </g>
+      )}
+
+      {/* OSTEOLOGY: Posterior Pelvis (Right Innominate), Femur, Tibia & Fibula */}
+      <g id="hamc-skeleton">
+        {/* Right Iliac Wing & Sacral Rim + Ischial Tuberosity */}
+        <path
+          d="M 244 62 C 266 44, 326 42, 356 64 C 368 78, 360 112, 342 122 C 324 128, 304 120, 294 110 C 276 122, 246 112, 244 62 Z"
+          fill="url(#hamc-bone-grad)"
+          stroke="#5e5853"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        {/* Femoral Neck, Greater Trochanter & Posterior Shaft + Linea Aspera */}
+        <path
+          d={`M 272 102 C 254 96, 238 112, 240 132 L 266 144 L 274 ${(kneeJointY - 22).toFixed(1)} C 268 ${(kneeJointY - 4).toFixed(1)}, 276 ${(kneeJointY + 6).toFixed(1)}, 292 ${(kneeJointY + 4).toFixed(1)} Q 300 ${(kneeJointY - 6).toFixed(1)} 308 ${(kneeJointY + 4).toFixed(1)} C 324 ${(kneeJointY + 6).toFixed(1)}, 332 ${(kneeJointY - 4).toFixed(1)}, 324 ${(kneeJointY - 22).toFixed(1)} L 304 130 Z`}
+          fill="url(#hamc-bone-grad)"
+          stroke="#5e5853"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        {/* Linea aspera posterior crest */}
+        <line x1="286" y1="158" x2="294" y2={(kneeJointY - 38).toFixed(1)} stroke="#b5ada3" strokeWidth="2.4" strokeLinecap="round" />
+
+        {/* Posterior Tibia (Medial-Central) */}
+        <path
+          d={`M 274 ${(kneeJointY + 8).toFixed(1)} L 332 ${(kneeJointY + 8).toFixed(1)} L 324 440 L 284 440 Z`}
+          fill="url(#hamc-bone-grad)"
+          stroke="#5e5853"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        {/* Lateral Fibula & Fibular Head */}
+        <path
+          d={`M 248 ${(fibularHead.y - 4).toFixed(1)} C 254 ${(fibularHead.y - 12).toFixed(1)}, 266 ${(fibularHead.y - 8).toFixed(1)}, 266 ${(fibularHead.y + 8).toFixed(1)} L 264 438 L 250 438 Z`}
+          fill="#eae0d2"
+          stroke="#5e5853"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+      </g>
+
+      {/* DEEP LAYER: Semimembranosus (highlighted) + Sciatic / Tibial / Fibular Nerves */}
+      <g opacity={layers.deepLayer ? 1 : 0.72}>
+        <path d={smPath} fill="url(#hamc-deep-grad)" stroke="#5b1e1e" strokeWidth={layers.deepLayer ? 1.6 : 1.1} />
+        {smFascicles.map((d, i) => (
+          <path key={`sm-${i}`} d={d} fill="none" stroke="#ffd8d8" strokeWidth="1" strokeOpacity="0.45" />
+        ))}
+        {/* Semimembranosus short broad tendon to posterior medial tibial condyle */}
+        <path
+          d={`M ${smBellyEnd.x} ${smBellyEnd.y} L ${tibialMedCondylePost.x} ${tibialMedCondylePost.y}`}
+          stroke="#efe3cf"
+          strokeWidth="6.5"
+          strokeLinecap="round"
+        />
+      </g>
+
+      {layers.deepLayer && (
+        <g id="hamc-nerves" pointerEvents="none">
+          {/* Sciatic Nerve -> Tibial & Common Fibular bifurcation */}
+          <path d="M 308 112 Q 302 192 298 258" fill="none" stroke="#e2b44f" strokeWidth="4.2" strokeLinecap="round" />
+          <path d={`M 298 258 Q 302 316 304 426`} fill="none" stroke="#e2b44f" strokeWidth="2.8" strokeDasharray="5 3" strokeLinecap="round" />
+          <path d={`M 298 258 Q ${(fibularHead.x + 12).toFixed(1)} ${(fibularHead.y - 4).toFixed(1)} 256 418`} fill="none" stroke="#e2b44f" strokeWidth="2.4" strokeDasharray="5 3" strokeLinecap="round" />
+        </g>
+      )}
+
+      {/* SUPERFICIAL MUSCLES: Biceps Femoris (L+S, Lateral) & Semitendinosus (Medial) */}
+      <g id="hamc-muscles" opacity={superficialOpacity}>
+        {/* Semitendinosus */}
+        <path d={stPath} fill={muscleFill} stroke="#6d2929" strokeWidth="1.25" />
+        {stFascicles.map((d, i) => (
+          <path key={`st-${i}`} d={d} fill="none" stroke="#ffd5d5" strokeWidth="1" strokeOpacity="0.52" />
+        ))}
+        {/* Long cord-like tendon curving around medial tibial condyle to Pes Anserinus */}
+        <path
+          d={`M ${stBellyEnd.x} ${stBellyEnd.y} Q 344 ${(kneeJointY + 6).toFixed(1)} ${pesAnserinus.x} ${pesAnserinus.y}`}
+          fill="none"
+          stroke="#f3eadb"
+          strokeWidth="4.8"
+          strokeLinecap="round"
+        />
+        <path
+          d={`M ${stBellyEnd.x} ${stBellyEnd.y} Q 344 ${(kneeJointY + 6).toFixed(1)} ${pesAnserinus.x} ${pesAnserinus.y}`}
+          fill="none"
+          stroke="#bfaf95"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
+
+        {/* Biceps Femoris Short Head */}
+        <path d={bfsPath} fill="#ad4646" stroke="#6d2929" strokeWidth="1.15" />
+        {bfsFascicles.map((d, i) => (
+          <path key={`bfs-${i}`} d={d} fill="none" stroke="#ffd5d5" strokeWidth="0.95" strokeOpacity="0.48" />
+        ))}
+
+        {/* Biceps Femoris Long Head */}
+        <path d={bflPath} fill={muscleFill} stroke="#6d2929" strokeWidth="1.3" />
+        {bflFascicles.map((d, i) => (
+          <path key={`bfl-${i}`} d={d} fill="none" stroke="#ffd5d5" strokeWidth="1.05" strokeOpacity="0.56" />
+        ))}
+        {/* Lateral conjoint biceps tendon to Fibular Head */}
+        <path
+          d={`M ${bflBellyEnd.x} ${bflBellyEnd.y} L ${fibularHead.x} ${fibularHead.y}`}
+          fill="none"
+          stroke="#f3eadb"
+          strokeWidth="5.8"
+          strokeLinecap="round"
+        />
+        <path
+          d={`M ${bflBellyEnd.x} ${bflBellyEnd.y} L ${fibularHead.x} ${fibularHead.y}`}
+          fill="none"
+          stroke="#bfaf95"
+          strokeWidth="1.1"
+          strokeLinecap="round"
+        />
+      </g>
+
+      {/* ORIGIN & INSERTION MARKERS */}
+      {layers.originInsertion && (
+        <g pointerEvents="none">
+          {/* Origins (#2E66B8) */}
+          <circle cx={ischialTuberosity.x} cy={ischialTuberosity.y} r="6.5" fill="#2e66b8" stroke="#ffffff" strokeWidth="1.8" />
+          <line x1={lineaAsperaLat.x - 1} y1={lineaAsperaLat.y - 10} x2={lineaAsperaLat.x + 1} y2={lineaAsperaLat.y + 12} stroke="#2e66b8" strokeWidth="5.5" strokeLinecap="round" />
+          {/* Insertions (#2E8B57) */}
+          <circle cx={fibularHead.x} cy={fibularHead.y} r="5.8" fill="#2e8b57" stroke="#ffffff" strokeWidth="1.8" />
+          <circle cx={tibialMedCondylePost.x} cy={tibialMedCondylePost.y} r="5" fill="#2e8b57" stroke="#ffffff" strokeWidth="1.5" />
+          <circle cx={pesAnserinus.x} cy={pesAnserinus.y} r="5.5" fill="#2e8b57" stroke="#ffffff" strokeWidth="1.6" />
+        </g>
+      )}
+
+      {/* FORCE VECTORS */}
+      {layers.vectors && (
+        <g pointerEvents="none">
+          {/* Lateral pull toward Ischium */}
+          <line
+            x1={fibularHead.x}
+            y1={fibularHead.y}
+            x2={fibularHead.x + 12}
+            y2={fibularHead.y - vecLen}
+            stroke="#bb4d4d"
+            strokeWidth="2.8"
+            markerEnd="url(#hamc-arrow-crimson)"
+          />
+          {/* Medial pull toward Ischium */}
+          <line
+            x1={pesAnserinus.x}
+            y1={pesAnserinus.y}
+            x2={pesAnserinus.x - 6}
+            y2={pesAnserinus.y - vecLen}
+            stroke="#2e66b8"
+            strokeWidth="2.6"
+            markerEnd="url(#hamc-arrow-blue)"
+          />
+        </g>
+      )}
+
+      {/* SIMPLIFIED FORM */}
+      {layers.simplifiedForm && (
+        <g pointerEvents="none">
+          <polyline
+            points={`${fibularHead.x},${fibularHead.y} ${ischialTuberosity.x},${ischialTuberosity.y} ${pesAnserinus.x},${pesAnserinus.y}`}
+            fill="#BB4D4D"
+            fillOpacity="0.08"
+            stroke="#211D1B"
+            strokeWidth="2"
+            strokeDasharray="5 3"
+          />
+          <rect x="184" y="426" width="232" height="32" rx="8" fill="#1F1B18" fillOpacity="0.9" />
+          <text x="300" y="446" textAnchor="middle" fontSize="10" fontWeight="700" fill="#F6F1E9">
+            {lang === 'zh'
+              ? '倒「V」字双缆索：外旋胫骨 vs 内旋胫骨平衡'
+              : 'Inverted-V Balance: Lateral vs Medial Cables'}
+          </text>
+        </g>
+      )}
+
+      {/* NON-OVERLAPPING BILINGUAL LABELS */}
+      {showLabels && (
+        <g fontSize="10.2" fontWeight="600" fill="#211d1b" pointerEvents="none">
+          {/* Left Side: Lateral Biceps Femoris + Short Head + Fibular Head */}
+          <line x1="278" y1="184" x2="188" y2="112" stroke="#8e8781" strokeWidth="1" />
+          <rect x="16" y="94" width="172" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#e7e1dd" />
+          <text x="24" y="109" fill="#bb4d4d">
+            {lang === 'zh' ? '股二头肌长头 (外侧)' : 'Biceps Femoris Long Head'}
+          </text>
+          <text x="24" y="123" fontSize="9.2" fill="#5e5853">
+            {lang === 'zh' ? '起: 坐骨结节 → 外侧下行' : 'O: Ischial Tuberosity'}
+          </text>
+
+          <line x1={lineaAsperaLat.x - 4} y1={lineaAsperaLat.y} x2="188" y2="204" stroke="#8e8781" strokeWidth="1" />
+          <rect x="16" y="186" width="172" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#e7e1dd" />
+          <text x="24" y="201" fill="#bb4d4d">
+            {lang === 'zh' ? '股二头肌短头 (深外侧)' : 'Biceps Femoris Short Head'}
+          </text>
+          <text x="24" y="215" fontSize="9.2" fill="#2e66b8">
+            {lang === 'zh' ? '起: 股骨粗线外侧唇' : 'O: Linea Aspera (Lat. Lip)'}
+          </text>
+
+          <line x1={fibularHead.x - 4} y1={fibularHead.y} x2="188" y2="322" stroke="#2e8b57" strokeWidth="1" />
+          <rect x="16" y="304" width="172" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#2e8b57" />
+          <circle cx="26" cy="316" r="3.2" fill="#2e8b57" />
+          <text x="34" y="320" fill="#211d1b">
+            {lang === 'zh' ? '腓骨头 (股二头肌总止点)' : 'Fibular Head (BF Insertion)'}
+          </text>
+          <text x="24" y="333" fontSize="9.2" fill="#5e5853">
+            {lang === 'zh' ? '止: 腓骨头外侧 · 屈膝+外旋' : 'I: Head of Fibula'}
+          </text>
+
+          {/* Right Side: Medial Ischial Tuberosity + Semitendinosus + Semimembranosus + Pes Anserinus */}
+          <line x1={ischialTuberosity.x + 6} y1={ischialTuberosity.y - 2} x2="410" y2="96" stroke="#2e66b8" strokeWidth="1" />
+          <rect x="410" y="78" width="174" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#2e66b8" />
+          <circle cx="420" cy="90" r="3.2" fill="#2e66b8" />
+          <text x="428" y="94" fill="#211d1b">
+            {lang === 'zh' ? '坐骨结节 (三肌共同起点)' : 'Ischial Tuberosity (Origin)'}
+          </text>
+          <text x="418" y="107" fontSize="9.2" fill="#5e5853">
+            {lang === 'zh' ? '股二长头 / 半腱 / 半膜起点' : 'BF Long / SemiT / SemiM'}
+          </text>
+
+          <line x1="334" y1="196" x2="410" y2="180" stroke="#8e8781" strokeWidth="1" />
+          <rect x="410" y="162" width="174" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#e7e1dd" />
+          <text x="418" y="177" fill="#bb4d4d">
+            {lang === 'zh' ? '半腱肌 (浅层内侧)' : 'Semitendinosus'}
+          </text>
+          <text x="418" y="191" fontSize="9.2" fill="#5e5853">
+            {lang === 'zh' ? '细长肌腱下行绕向内前' : 'Cord Tendon → Pes Anserinus'}
+          </text>
+
+          <line x1="346" y1="264" x2="410" y2="256" stroke="#8e8781" strokeWidth="1" />
+          <rect x="410" y="238" width="174" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#e7e1dd" />
+          <text x="418" y="253" fill="#8f2d2d">
+            {lang === 'zh' ? '半膜肌 (深层宽腹)' : 'Semimembranosus (Deep)'}
+          </text>
+          <text x="418" y="267" fontSize="9.2" fill="#2e8b57">
+            {lang === 'zh' ? '止: 胫骨内侧髁后面' : 'I: Post. Medial Tibial Condyle'}
+          </text>
+
+          <line x1={pesAnserinus.x + 4} y1={pesAnserinus.y} x2="410" y2="338" stroke="#2e8b57" strokeWidth="1" />
+          <rect x="410" y="320" width="174" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#2e8b57" />
+          <circle cx="420" cy="332" r="3.2" fill="#2e8b57" />
+          <text x="428" y="336" fill="#211d1b">
+            {lang === 'zh' ? '鹅足 · 胫骨内侧止点' : 'Pes Anserinus (SemiT I.)'}
+          </text>
+          <text x="418" y="349" fontSize="9.2" fill="#5e5853">
+            {lang === 'zh' ? '止: 胫骨近端内侧 (屈+内旋)' : 'I: Prox. Medial Tibia'}
+          </text>
+
+          {layers.deepLayer && (
+            <g>
+              <line x1="298" y1="258" x2="188" y2="392" stroke="#c99a49" strokeWidth="1" />
+              <rect x="16" y="374" width="172" height="36" rx="6" fill="#fffdf8" fillOpacity="0.96" stroke="#c99a49" />
+              <text x="24" y="389" fill="#8f6b18">
+                {lang === 'zh' ? '坐骨神经主干 → 分叉' : 'Sciatic Nerve Bifurcation'}
+              </text>
+              <text x="24" y="403" fontSize="9.2" fill="#5e5853">
+                {lang === 'zh' ? '胫神经 & 腓总神经 (腓骨头)' : 'Tibial & Common Fibular'}
+              </text>
+            </g>
+          )}
+        </g>
+      )}
+    </svg>
+  );
+}
+
 export const HamstringAnimation = React.forwardRef<SVGSVGElement, TissueAnimationProps>(
-  ({ phase, mode, layers, lang, compact = false }, ref) => {
+  ({ phase, mode, layers, lang, compact = false, viewMode = 'primary' }, ref) => {
+    if (viewMode === 'coronal') {
+      return (
+        <HamstringPosteriorView
+          svgRef={ref}
+          phase={phase}
+          mode={mode}
+          layers={layers}
+          lang={lang}
+          compact={compact}
+        />
+      );
+    }
+
     const contraction = getContractionLevel(phase, mode);
     const tension = getTensionIntensity(phase, mode);
     const showLabels = layers.labels && !compact;

@@ -24,6 +24,7 @@ type PosterRigId =
   | 'rotator-cuff'
   | 'hip-joint-complex'
   | 'ankle-joint-complex'
+  | 'quadriceps-femoris'
   | 'biceps-brachii';
 
 const POSTER_RIG_OPTIONS: Array<{
@@ -35,6 +36,7 @@ const POSTER_RIG_OPTIONS: Array<{
   { id: 'rotator-cuff', label: '肩袖肌群（4肌协同）', badge: '防肩峰撞击' },
   { id: 'hip-joint-complex', label: '髋关节复合体', badge: '臀中肌稳骨盆' },
   { id: 'ankle-joint-complex', label: '踝关节复合体', badge: '防崴脚力学' },
+  { id: 'quadriceps-femoris', label: '股四头肌（正面直视）', badge: 'VMO 护膝' },
   { id: 'biceps-brachii', label: '肱二头肌（免费试玩）', badge: '经典入门' },
 ];
 
@@ -261,7 +263,7 @@ export function PromoPosterGenerator({
       ctx.fillStyle = '#5E5853';
       ctx.font = `600 23px ${fontSans}`;
       ctx.fillText(
-        '14组实时力学动图 · 体表触诊 · 代偿信号 · 1分钟筛查 · 激活强化处方',
+        '16组实时力学动图 · 体表触诊 · 代偿信号 · 1分钟筛查 · 激活强化处方',
         60,
         192,
       );
@@ -414,7 +416,7 @@ export function PromoPosterGenerator({
         ctx.fillText('一次性永久买断 ¥99（无年费）', footX + 64, footY + 172);
         ctx.fillStyle = '#FFFFFF';
         ctx.font = `700 24px ${fontSans}`;
-        ctx.fillText('解锁全站 14 组动画 + 实践卡 · 5 人拼团 ¥49/人', footX + 64, footY + 216);
+        ctx.fillText('解锁全站 16 组动画 + 实践卡 · 5 人拼团 ¥49/人', footX + 64, footY + 216);
       }
 
       // Direct URL Pill at Bottom-Left

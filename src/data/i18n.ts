@@ -24,7 +24,7 @@ const en = {
     secondaryCta: 'Explore 15 Chapters',
     liveBadge: 'Interactive SVG Kinematics · 60 fps',
     stats: [
-      { value: '14', label: 'Live Tissue Engines' },
+      { value: '16', label: 'Live Tissue Engines' },
       { value: '15', label: 'Regional Chapters' },
       { value: '6', label: 'Diagnostic Layers' },
       { value: '3', label: 'Contraction Modes' },
@@ -98,7 +98,7 @@ const en = {
     micro: 'Micro-Mechanics',
   } satisfies Record<TissueCategory, string>,
   regions: {
-    all: 'All (14)',
+    all: 'All (16)',
     'neck-shoulder': 'Neck & Shoulder',
     'elbow-wrist': 'Elbow & Wrist',
     'spine-core': 'Spine & Core',
@@ -107,7 +107,7 @@ const en = {
     'ankle-foot': 'Ankle & Foot',
   } satisfies Record<'all' | JointRegion, string>,
   fieldManual: {
-    eyebrow: 'Training & Rehab Field Manual · 14 Rigs',
+    eyebrow: 'Training & Rehab Field Manual · 16 Rigs',
     title: 'Quick Symptom Search & Joint Region Directory',
     searchPlaceholder:
       'Search muscles, joints, or pain scenarios (impingement, ankle sprain, squat, winged scapula, anterior pelvic tilt, tennis elbow)...',
@@ -307,10 +307,10 @@ const en = {
         price: '$0',
         period: 'forever',
         badge: 'Interactive Demo',
-        description: 'Explore 3 free core tissue rigs + 11 Pro joint & clinical plates across the 15-chapter atlas.',
+        description: 'Explore 3 free core tissue rigs + 13 Pro joint & clinical plates across the 15-chapter atlas.',
         features: [
-          '3 Free interactive rigs + preview access to all 14 engines',
-          'Full Training & Rehab Field Cards across all 14 rigs',
+          '3 Free interactive rigs + preview access to all 16 engines',
+          'Full Training & Rehab Field Cards across all 16 rigs',
           'Bilingual EN / 中文 + Latin nomenclature & offline PWA manual',
         ],
         cta: 'Explore Studio Free',
@@ -321,9 +321,9 @@ const en = {
         price: '$14',
         period: '/ month',
         badge: 'Most Popular',
-        description: 'Unlock all 14 live rigs (3 Free + 11 Pro), deep diagnostic layers & vector exports.',
+        description: 'Unlock all 16 live rigs (3 Free + 13 Pro), deep diagnostic layers & vector exports.',
         features: [
-          'All 14 live interactive rigs (including 11 Pro joint & deep plates)',
+          'All 16 live interactive rigs (including 13 Pro joint & deep plates)',
           '6 diagnostic layer toggles, eccentric/isometric & angle presets',
           'High-res transparent vector exports for lectures & slides',
         ],
@@ -378,7 +378,7 @@ const zh: typeof en = {
     secondaryCta: '浏览 15 章课程',
     liveBadge: '实时矢量动力学引擎 · 60 fps',
     stats: [
-      { value: '14', label: '交互组织与关节引擎' },
+      { value: '16', label: '交互组织与关节引擎' },
       { value: '15', label: '分区解剖章节' },
       { value: '6', label: '可拆解视觉图层' },
       { value: '3', label: '肌肉收缩模式' },
@@ -452,7 +452,7 @@ const zh: typeof en = {
     micro: '微观肌节',
   } satisfies Record<TissueCategory, string>,
   regions: {
-    all: '全部 (14)',
+    all: '全部 (16)',
     'neck-shoulder': '肩颈',
     'elbow-wrist': '肘腕',
     'spine-core': '脊柱核心',
@@ -461,7 +461,7 @@ const zh: typeof en = {
     'ankle-foot': '踝足',
   } satisfies Record<'all' | JointRegion, string>,
   fieldManual: {
-    eyebrow: '训练与康复便携实战手册 · 14 组引擎',
+    eyebrow: '训练与康复便携实战手册 · 16 组引擎',
     title: '痛点快速检索与关节分区目录',
     searchPlaceholder:
       '输入肌肉名称、动作或痛点关键词（如：肩峰撞击 / 崴脚 / 深蹲 / 翼状肩 / 骨盆前倾 / 网球肘）...',
@@ -660,10 +660,10 @@ const zh: typeof en = {
         price: '¥0',
         period: '永久免费',
         badge: '即刻体验',
-        description: '免费体验 3 组核心骨骼肌引擎 + 全 14 组实践卡与 15 章课程地图。',
+        description: '免费体验 3 组核心骨骼肌引擎 + 全 16 组实践卡与 15 章课程地图。',
         features: [
-          '3 套免费交互引擎 + 全 14 组解剖与关节图谱目录预览',
-          '全部 14 组训练与康复实践卡（触诊 / 筛查 / 处方）',
+          '3 套免费交互引擎 + 全 16 组解剖与关节图谱目录预览',
+          '全部 16 组训练与康复实践卡（触诊 / 筛查 / 处方）',
           '中英双语、拉丁学名切换与离线 PWA 便携手册',
         ],
         cta: '免费进入工作室',
@@ -674,9 +674,9 @@ const zh: typeof en = {
         price: '¥98',
         period: '/ 月',
         badge: '最受欢迎',
-        description: '解锁全部 14 组实时引擎（3 免费 + 11 Pro 专业模型）、深层图层与矢量导出。',
+        description: '解锁全部 16 组实时引擎（3 免费 + 13 Pro 专业模型）、深层图层与矢量导出。',
         features: [
-          '解锁全部 14 套交互引擎（含 11 组 Pro 关节复合体与深层图版）',
+          '解锁全部 16 套交互引擎（含 13 组 Pro 关节复合体与深层图版）',
           '6 项诊断图层、离心/等长模式与自定义角度对比',
           '支持高清透明矢量图版导出，用于课件与演示',
         ],

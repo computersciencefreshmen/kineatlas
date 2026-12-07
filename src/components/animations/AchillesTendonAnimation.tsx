@@ -1,5 +1,5 @@
 import React from 'react';
-import type { TissueAnimationProps } from '../../types/anatomy';
+import type { ContractionMode, Lang, LayerState, TissueAnimationProps } from '../../types/anatomy';
 import {
   fascicleLines,
   getContractionLevel,
@@ -69,8 +69,365 @@ function buildCoilSpring(
   return pts.join(' ');
 }
 
+interface AchillesPosteriorProps {
+  svgRef: React.Ref<SVGSVGElement>;
+  phase: number;
+  mode: ContractionMode;
+  layers: LayerState;
+  lang: Lang;
+  compact: boolean;
+}
+
+function AchillesPosteriorView({
+  svgRef,
+  phase,
+  mode,
+  layers,
+  lang,
+  compact,
+}: AchillesPosteriorProps) {
+  const contraction = getContractionLevel(phase, mode);
+  const tension = getTensionIntensity(phase, mode);
+  const showLabels = layers.labels && !compact;
+  const plantarDeg = Math.round(lerp(-15, 45, contraction));
+
+  // Right Posterior Lower Leg Coronal View (Left = LATERAL, Right = MEDIAL)
+  const latCondyle = { x: 274, y: 76 };
+  const medCondyle = { x: 326, y: 74 };
+  const soleusFibHead = { x: 268, y: 136 };
+  const soleusTibLine = { x: 324, y: 150 };
+
+  const heelLift = contraction * 18; // Heel rises toward knee on plantarflexion
+  const calcInsertion = { x: 300, y: 386 - heelLift };
+  const gastShift = contraction * 12;
+
+  const latGastEnd = { x: 286, y: 214 - gastShift };
+  const medGastEnd = { x: 314, y: 230 - gastShift };
+  const soleusEnd = { x: 300, y: 274 - gastShift * 0.7 };
+  const achillesTop = { x: 300, y: 234 - gastShift };
+
+  const muscleFill = tensionColor(tension);
+  const superficialOpacity = layers.deepLayer ? 0.34 : 0.94;
+  const crimpAmp = 2.8 * (1 - tension * 0.85);
+  const glowOpacity = Math.max(0.08, (tension - 0.25) * 1.1);
+
+  const latGastPath = muscleBellyPath(latCondyle, latGastEnd, contraction, 26, -8);
+  const latGastFascicles = fascicleLines(latCondyle, latGastEnd, contraction, 22, 4, -8);
+
+  const medGastPath = muscleBellyPath(medCondyle, medGastEnd, contraction, 29, 8);
+  const medGastFascicles = fascicleLines(medCondyle, medGastEnd, contraction, 25, 4, 8);
+
+  const soleusOriginMid = { x: 298, y: 140 };
+  const soleusPath = muscleBellyPath(soleusOriginMid, soleusEnd, contraction * 0.75, 48, 0);
+
+  return (
+    <svg
+      ref={svgRef}
+      viewBox="0 0 600 480"
+      className="w-full h-full select-none"
+      role="img"
+      aria-label={
+        lang === 'zh'
+          ? '小腿三头肌与跟腱后正面直视图：腓肠肌内外侧头与比目鱼肌'
+          : 'Posterior coronal view of gastrocnemius medial/lateral heads, soleus, and Achilles tendon'
+      }
+    >
+      <defs>
+        <linearGradient id="achc-bone-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#f8f4ee" />
+          <stop offset="60%" stopColor="#ede4d7" />
+          <stop offset="100%" stopColor="#dcd0bf" />
+        </linearGradient>
+        <linearGradient id="achc-soleus-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#c95d5d" />
+          <stop offset="100%" stopColor="#8d3333" />
+        </linearGradient>
+        <linearGradient id="achc-tendon-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f9f5ee" />
+          <stop offset="55%" stopColor="#efe2cb" />
+          <stop offset="100%" stopColor="#c99a49" />
+        </linearGradient>
+        <marker id="achc-arrow-crimson" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#bb4d4d" />
+        </marker>
+        <marker id="achc-arrow-ochre" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#c99a49" />
+        </marker>
+      </defs>
+
+      {/* Top Orientation Badges & View Status Pill */}
+      <g pointerEvents="none">
+        <rect x="16" y="14" width="122" height="22" rx="11" fill="#F8F7F6" stroke="#E4DDD6" />
+        <text x="77" y="28.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#5E5853">
+          {lang === 'zh' ? '外侧 · LATERAL' : 'LATERAL (FIBULA)'}
+        </text>
+
+        <rect x="206" y="14" width="188" height="22" rx="11" fill="#FFFFFF" stroke="#E4DDD6" />
+        <text x="300" y="28.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="#211D1B">
+          {lang === 'zh'
+            ? `后正面直视图 · 跖屈 ${plantarDeg > 0 ? `+${plantarDeg}` : plantarDeg}°`
+            : `Posterior View · PF ${plantarDeg > 0 ? `+${plantarDeg}` : plantarDeg}°`}
+        </text>
+
+        <rect x="462" y="14" width="122" height="22" rx="11" fill="#F8F7F6" stroke="#E4DDD6" />
+        <text x="523" y="28.5" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#5E5853">
+          {lang === 'zh' ? '内侧 · MEDIAL' : 'MEDIAL (TIBIA)'}
+        </text>
+      </g>
+
+      {/* ONION SKIN: Heel Resting Position */}
+      {layers.onionSkin && (
+        <g opacity="0.2" pointerEvents="none">
+          <rect x="276" y="378" width="48" height="58" rx="14" fill="none" stroke="#8e8781" strokeWidth="2" strokeDasharray="5 4" />
+        </g>
+      )}
+
+      {/* OSTEOLOGY: Distal Femur Condyles, Tibia, Fibula, Posterior Calcaneus */}
+      <g id="achc-skeleton">
+        {/* Distal Femur */}
+        <path
+          d="M 278 36 L 322 36 L 324 64 C 336 72, 336 90, 320 94 Q 300 84 280 94 C 264 90, 264 72, 276 64 Z"
+          fill="url(#achc-bone-grad)"
+          stroke="#5e5853"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        {/* Posterior Tibia */}
+        <path
+          d="M 274 102 L 330 102 L 322 366 C 328 374, 334 384, 324 388 L 284 380 Z"
+          fill="url(#achc-bone-grad)"
+          stroke="#5e5853"
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        {/* Oblique Soleal Line on Posterior Tibia */}
+        <line x1="274" y1="126" x2="324" y2="156" stroke="#9e9488" strokeWidth="2.4" strokeLinecap="round" />
+
+        {/* Lateral Fibula */}
+        <path
+          d="M 260 124 C 264 114, 276 116, 276 128 L 274 390 C 274 400, 260 400, 258 390 Z"
+          fill="#eae0d2"
+          stroke="#5e5853"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+
+        {/* Posterior Calcaneus (elevates on plantarflexion) */}
+        <path
+          d={`M 276 ${(372 - heelLift).toFixed(1)} Q 300 ${(364 - heelLift).toFixed(1)} 324 ${(372 - heelLift).toFixed(1)} L 328 ${(414 - heelLift).toFixed(1)} C 324 ${(432 - heelLift).toFixed(1)}, 276 ${(432 - heelLift).toFixed(1)}, 272 ${(414 - heelLift).toFixed(1)} Z`}
+          fill="url(#achc-bone-grad)"
+          stroke="#5e5853"
+          strokeWidth="1.7"
+          strokeLinejoin="round"
+        />
+      </g>
+
+      {/* DEEP LAYER FLANKERS: Tibialis Posterior (Medial) & Fibularis Longus (Lateral) */}
+      {layers.deepLayer && (
+        <g id="achc-deep-flankers" pointerEvents="none">
+          <path d="M 322 174 Q 338 258 328 378" fill="none" stroke="#c99a49" strokeWidth="4.5" strokeLinecap="round" />
+          <path d="M 264 172 Q 252 258 264 388" fill="none" stroke="#c99a49" strokeWidth="4.5" strokeLinecap="round" />
+        </g>
+      )}
+
+      {/* SOLEUS: Deep broad muscle flanking gastrocnemius medially & laterally */}
+      <g id="achc-soleus" opacity={layers.deepLayer ? 1 : 0.92}>
+        <path d={soleusPath} fill="url(#achc-soleus-grad)" stroke="#5e2121" strokeWidth="1.3" />
+      </g>
+
+      {/* SUPERFICIAL GASTROCNEMIUS: Lateral Head + Medial Head (larger & lower) */}
+      <g id="achc-gastroc" opacity={superficialOpacity}>
+        <path d={latGastPath} fill={muscleFill} stroke="#6d2929" strokeWidth="1.3" />
+        {latGastFascicles.map((d, i) => (
+          <path key={`lg-${i}`} d={d} fill="none" stroke="#ffd5d5" strokeWidth="1" strokeOpacity="0.52" />
+        ))}
+
+        <path d={medGastPath} fill={muscleFill} stroke="#6d2929" strokeWidth="1.35" />
+        {medGastFascicles.map((d, i) => (
+          <path key={`mg-${i}`} d={d} fill="none" stroke="#ffd5d5" strokeWidth="1" strokeOpacity="0.52" />
+        ))}
+      </g>
+
+      {/* ACHILLES TENDON (90 deg fiber torsion + collagen crimp + elastic glow) */}
+      <g id="achc-tendon">
+        <line
+          x1={achillesTop.x}
+          y1={achillesTop.y}
+          x2={calcInsertion.x}
+          y2={calcInsertion.y}
+          stroke="#c99a49"
+          strokeWidth="22"
+          strokeLinecap="round"
+          opacity={glowOpacity}
+        />
+        <path
+          d={`M ${(achillesTop.x - 24).toFixed(1)} ${achillesTop.y.toFixed(1)} C ${(achillesTop.x - 14).toFixed(1)} ${(achillesTop.y + 42).toFixed(1)}, ${(calcInsertion.x - 11).toFixed(1)} ${(calcInsertion.y - 42).toFixed(1)}, ${(calcInsertion.x - 11).toFixed(1)} ${calcInsertion.y.toFixed(1)} L ${(calcInsertion.x + 11).toFixed(1)} ${calcInsertion.y.toFixed(1)} C ${(calcInsertion.x + 11).toFixed(1)} ${(calcInsertion.y - 42).toFixed(1)}, ${(achillesTop.x + 14).toFixed(1)} ${(achillesTop.y + 42).toFixed(1)}, ${(achillesTop.x + 24).toFixed(1)} ${achillesTop.y.toFixed(1)} Z`}
+          fill="url(#achc-tendon-grad)"
+          stroke="#b88835"
+          strokeWidth="1.35"
+        />
+        {[-6, -2, 2, 6].map((offset, idx) => (
+          <path
+            key={`tw-${idx}`}
+            d={buildCrimpStrand(
+              { x: achillesTop.x + offset * 1.4, y: achillesTop.y + 8 },
+              { x: calcInsertion.x - offset * 0.9, y: calcInsertion.y },
+              offset * 0.3,
+              crimpAmp,
+              5,
+            )}
+            fill="none"
+            stroke={tension > 0.65 ? '#9f6c19' : '#b59d78'}
+            strokeWidth="1.1"
+            strokeLinecap="round"
+          />
+        ))}
+      </g>
+
+      {/* ORIGIN & INSERTION MARKERS */}
+      {layers.originInsertion && (
+        <g pointerEvents="none">
+          <circle cx={latCondyle.x} cy={latCondyle.y} r="5.6" fill="#2e66b8" stroke="#ffffff" strokeWidth="1.7" />
+          <circle cx={medCondyle.x} cy={medCondyle.y} r="5.6" fill="#2e66b8" stroke="#ffffff" strokeWidth="1.7" />
+          <circle cx={soleusFibHead.x} cy={soleusFibHead.y} r="4.6" fill="#2e66b8" stroke="#ffffff" strokeWidth="1.4" />
+          <circle cx={soleusTibLine.x} cy={soleusTibLine.y} r="4.6" fill="#2e66b8" stroke="#ffffff" strokeWidth="1.4" />
+          <circle cx={calcInsertion.x} cy={calcInsertion.y} r="6.4" fill="#2e8b57" stroke="#ffffff" strokeWidth="1.8" />
+        </g>
+      )}
+
+      {/* FORCE VECTORS */}
+      {layers.vectors && (
+        <g pointerEvents="none">
+          <line x1={calcInsertion.x} y1={calcInsertion.y} x2={calcInsertion.x} y2={calcInsertion.y - 48 - tension * 22} stroke="#c99a49" strokeWidth="3.2" markerEnd="url(#achc-arrow-ochre)" />
+          <line x1={latCondyle.x} y1={latCondyle.y + 42} x2={latCondyle.x} y2={latCondyle.y + 10} stroke="#bb4d4d" strokeWidth="2.4" markerEnd="url(#achc-arrow-crimson)" />
+          <line x1={medCondyle.x} y1={medCondyle.y + 42} x2={medCondyle.x} y2={medCondyle.y + 10} stroke="#bb4d4d" strokeWidth="2.4" markerEnd="url(#achc-arrow-crimson)" />
+        </g>
+      )}
+
+      {/* SIMPLIFIED FORM */}
+      {layers.simplifiedForm && (
+        <g pointerEvents="none">
+          <polygon
+            points={`${latCondyle.x},${latCondyle.y} ${medCondyle.x},${medCondyle.y} ${calcInsertion.x},${calcInsertion.y}`}
+            fill="#C99A49"
+            fillOpacity="0.1"
+            stroke="#211D1B"
+            strokeWidth="2"
+            strokeDasharray="5 3"
+          />
+          <rect x="170" y="438" width="260" height="28" rx="8" fill="#1F1B18" fillOpacity="0.9" />
+          <text x="300" y="456" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#F6F1E9">
+            {lang === 'zh'
+              ? '三头汇合「Y」形弹性吊索 · 跟腱90°外旋'
+              : 'Y-Convergence Sling · 90° Tendon Torsion'}
+          </text>
+        </g>
+      )}
+
+      {/* NON-OVERLAPPING BILINGUAL CALLOUTS */}
+      {showLabels && (
+        <g fontSize="10.2" fontWeight="600" fill="#211d1b" pointerEvents="none">
+          {/* Left Side */}
+          <line x1={latCondyle.x - 4} y1={latCondyle.y} x2="188" y2="86" stroke="#2e66b8" strokeWidth="1" />
+          <rect x="16" y="68" width="172" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#2e66b8" />
+          <circle cx="26" cy="80" r="3.2" fill="#2e66b8" />
+          <text x="34" y="84" fill="#211d1b">
+            {lang === 'zh' ? '股骨外侧髁 (起点)' : 'Lat. Femoral Condyle (O)'}
+          </text>
+          <text x="24" y="97" fontSize="9.2" fill="#5e5853">
+            {lang === 'zh' ? '腓肠肌外侧头起点' : 'Lat. Gastroc Origin'}
+          </text>
+
+          <line x1="266" y1="154" x2="188" y2="178" stroke="#8e8781" strokeWidth="1" />
+          <rect x="16" y="160" width="172" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#e7e1dd" />
+          <text x="24" y="175" fill="#bb4d4d">
+            {lang === 'zh' ? '腓肠肌外侧头' : 'Lat. Gastrocnemius'}
+          </text>
+          <text x="24" y="189" fontSize="9.2" fill="#5e5853">
+            {lang === 'zh' ? '跨膝+踝双关节 · 肌腹偏短' : 'Bi-articular · Higher Belly'}
+          </text>
+
+          <line x1="254" y1="244" x2="188" y2="266" stroke="#8e8781" strokeWidth="1" />
+          <rect x="16" y="248" width="172" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#e7e1dd" />
+          <text x="24" y="263" fill="#8f2d2d">
+            {lang === 'zh' ? '比目鱼肌 (深层宽阔)' : 'Soleus (Deep & Broad)'}
+          </text>
+          <text x="24" y="277" fontSize="9.2" fill="#2e66b8">
+            {lang === 'zh' ? '起: 胫骨比目鱼肌线/腓骨头' : 'O: Tibia Soleal Line & Fibula'}
+          </text>
+
+          {/* Right Side */}
+          <line x1={medCondyle.x + 4} y1={medCondyle.y} x2="412" y2="86" stroke="#2e66b8" strokeWidth="1" />
+          <rect x="412" y="68" width="172" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#2e66b8" />
+          <circle cx="422" cy="80" r="3.2" fill="#2e66b8" />
+          <text x="430" y="84" fill="#211d1b">
+            {lang === 'zh' ? '股骨内侧髁 (起点)' : 'Med. Femoral Condyle (O)'}
+          </text>
+          <text x="420" y="97" fontSize="9.2" fill="#5e5853">
+            {lang === 'zh' ? '腓肠肌内侧头起点' : 'Med. Gastroc Origin'}
+          </text>
+
+          <line x1="334" y1="164" x2="412" y2="178" stroke="#8e8781" strokeWidth="1" />
+          <rect x="412" y="160" width="172" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#e7e1dd" />
+          <text x="420" y="175" fill="#bb4d4d">
+            {lang === 'zh' ? '腓肠肌内侧头 (更大更低)' : 'Med. Gastrocnemius'}
+          </text>
+          <text x="420" y="189" fontSize="9.2" fill="#5e5853">
+            {lang === 'zh' ? '共同汇入跟腱浅层' : 'Larger & Extends Lower'}
+          </text>
+
+          <line x1="312" y1="296" x2="412" y2="274" stroke="#c99a49" strokeWidth="1.2" />
+          <rect x="412" y="256" width="172" height="36" rx="6" fill="#fffdf8" fillOpacity="0.96" stroke="#c99a49" />
+          <text x="420" y="271" fill="#8f6b18">
+            {lang === 'zh' ? '跟腱 · 胶原90°扭转汇合' : 'Achilles · 90° Torsion'}
+          </text>
+          <text x="420" y="285" fontSize="9.2" fill="#5e5853">
+            {lang === 'zh' ? `弹性回弹张力 ${Math.round(tension * 100)}%` : `Elastic Recoil ${Math.round(tension * 100)}%`}
+          </text>
+
+          <line x1={calcInsertion.x + 6} y1={calcInsertion.y} x2="412" y2="380" stroke="#2e8b57" strokeWidth="1" />
+          <rect x="412" y="362" width="172" height="36" rx="6" fill="#ffffff" fillOpacity="0.95" stroke="#2e8b57" />
+          <circle cx="422" cy="374" r="3.2" fill="#2e8b57" />
+          <text x="430" y="378" fill="#211d1b">
+            {lang === 'zh' ? '跟骨结节中下部 (总止点)' : 'Calcaneal Tuberosity (I)'}
+          </text>
+          <text x="420" y="391" fontSize="9.2" fill="#5e5853">
+            {lang === 'zh' ? '止点上方2–6cm为少血供区' : '2–6cm Watershed Zone'}
+          </text>
+
+          {layers.deepLayer && (
+            <g>
+              <line x1="258" y1="330" x2="188" y2="366" stroke="#c99a49" strokeWidth="1" />
+              <rect x="16" y="348" width="172" height="36" rx="6" fill="#fffdf8" fillOpacity="0.96" stroke="#c99a49" />
+              <text x="24" y="363" fill="#8f6b18">
+                {lang === 'zh' ? '外: 腓骨长短肌 / 内: 胫后肌' : 'Lat: Fibularis / Med: Tib.Post'}
+              </text>
+              <text x="24" y="377" fontSize="9.2" fill="#5e5853">
+                {lang === 'zh' ? '绕内外踝协同稳定跖屈' : 'Flank Malleoli to Stabilize'}
+              </text>
+            </g>
+          )}
+        </g>
+      )}
+    </svg>
+  );
+}
+
 export const AchillesTendonAnimation = React.forwardRef<SVGSVGElement, TissueAnimationProps>(
-  ({ phase, mode, layers, lang, compact = false }, ref) => {
+  ({ phase, mode, layers, lang, compact = false, viewMode = 'primary' }, ref) => {
+    if (viewMode === 'coronal') {
+      return (
+        <AchillesPosteriorView
+          svgRef={ref}
+          phase={phase}
+          mode={mode}
+          layers={layers}
+          lang={lang}
+          compact={compact}
+        />
+      );
+    }
+
     const contraction = getContractionLevel(phase, mode);
     const tension = getTensionIntensity(phase, mode);
     const showLabels = layers.labels && !compact;

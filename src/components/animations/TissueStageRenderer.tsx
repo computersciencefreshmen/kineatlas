@@ -1,5 +1,5 @@
 import React from 'react';
-import type { ContractionMode, Lang, LayerState, TissueAnimationProps, TissueId } from '../../types/anatomy';
+import type { ContractionMode, Lang, LayerState, StageViewMode, TissueAnimationProps, TissueId } from '../../types/anatomy';
 import { AchillesTendonAnimation } from './AchillesTendonAnimation';
 import { AnkleJointComplexAnimation } from './AnkleJointComplexAnimation';
 import { BicepsAnimation } from './BicepsAnimation';
@@ -11,9 +11,11 @@ import { ForearmPronationAnimation } from './ForearmPronationAnimation';
 import { HamstringAnimation } from './HamstringAnimation';
 import { HipJointComplexAnimation } from './HipJointComplexAnimation';
 import { PectoralisAnimation } from './PectoralisAnimation';
+import { QuadricepsAnimation } from './QuadricepsAnimation';
 import { RotatorCuffAnimation } from './RotatorCuffAnimation';
 import { SarcomereAnimation } from './SarcomereAnimation';
 import { ScapulothoracicAnimation } from './ScapulothoracicAnimation';
+import { ThighAdductorLateralAnimation } from './ThighAdductorLateralAnimation';
 
 export interface TissueStageRendererProps {
   tissueId: TissueId;
@@ -22,6 +24,7 @@ export interface TissueStageRendererProps {
   layers: LayerState;
   lang: Lang;
   compact?: boolean;
+  viewMode?: StageViewMode;
   svgRef?: React.Ref<SVGSVGElement>;
 }
 
@@ -36,6 +39,8 @@ const ANIMATION_MAP: Record<
   'scapulothoracic-complex': ScapulothoracicAnimation,
   'rotator-cuff': RotatorCuffAnimation,
   hamstrings: HamstringAnimation,
+  'quadriceps-femoris': QuadricepsAnimation,
+  'thigh-adductor-lateral': ThighAdductorLateralAnimation,
   'hip-joint-complex': HipJointComplexAnimation,
   'core-spine': CoreSpineAnimation,
   'achilles-tendon': AchillesTendonAnimation,
@@ -52,6 +57,7 @@ export const TissueStageRenderer: React.FC<TissueStageRendererProps> = ({
   layers,
   lang,
   compact = false,
+  viewMode = 'primary',
   svgRef,
 }) => {
   const Component = ANIMATION_MAP[tissueId];
@@ -63,6 +69,7 @@ export const TissueStageRenderer: React.FC<TissueStageRendererProps> = ({
       layers={layers}
       lang={lang}
       compact={compact}
+      viewMode={viewMode}
     />
   );
 };
