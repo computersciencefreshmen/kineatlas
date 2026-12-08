@@ -625,6 +625,11 @@ async function main() {
         {
           '@type': 'SoftwareApplication',
           name: title,
+          alternateName: ['肌动流', 'AnatoFlow 肌动流', 'AnatoFlow Living Anatomy'],
+          sameAs: [
+            'https://anatoflow.com',
+            'https://github.com/computersciencefreshmen/anatoflow-kinesiology-reference',
+          ],
           applicationCategory: 'EducationalApplication',
           operatingSystem: 'Web',
           url: canonicalUrl,
@@ -712,6 +717,11 @@ async function main() {
             name: isZh
               ? `AnatoFlow 肌动流 — ${tissue.name.zh} 60 FPS 动态模型`
               : `AnatoFlow — ${tissue.name.en} 60 FPS Interactive Rig`,
+            alternateName: ['肌动流', 'AnatoFlow 肌动流', 'AnatoFlow Living Anatomy'],
+            sameAs: [
+              'https://anatoflow.com',
+              'https://github.com/computersciencefreshmen/anatoflow-kinesiology-reference',
+            ],
             applicationCategory: 'EducationalApplication',
             operatingSystem: 'Web',
             url: canonicalUrl,

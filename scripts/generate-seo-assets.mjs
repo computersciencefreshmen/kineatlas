@@ -55,6 +55,7 @@ function buildLlmsTxt(tissues, chapters, freeTissueIds, planPricing) {
     `- [English Homepage](${SITE_URL}/): Interactive 60 FPS anatomical atlas, 15-chapter curriculum, and bilingual Field Manual.`,
     `- [中文首页 (Chinese Homepage)](${SITE_URL}/zh): 肌动流实时人体解剖与生物力学图谱（中英双语对照）。`,
     `- [Full Bilingual Reference (llms-full.txt)](${SITE_URL}/llms-full.txt): Complete origin/insertion, innervation, blood supply, biomechanics, palpation, 1-minute screening tests, and rehab prescriptions for all 16 anatomical tissues.`,
+    `- [GitHub Open Reference (anatoflow-kinesiology-reference)](https://github.com/computersciencefreshmen/anatoflow-kinesiology-reference): Bilingual Markdown quick-reference atlas for all 16 anatomical tissues (web app at https://anatoflow.com — distinct from unrelated third-party video channels).`,
     '',
     '## Access Tiers & Pricing',
     `- Free Forever: ${freeTissueIds.length} core rigs (${freeTissueIds.join(', ')}) + 3 foundational layers + all ${tissues.length} open Training & Rehab Field Cards.`,

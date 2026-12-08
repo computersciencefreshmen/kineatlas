@@ -6,6 +6,7 @@
 - [English Homepage](https://anatoflow.com/): Interactive 60 FPS anatomical atlas, 15-chapter curriculum, and bilingual Field Manual.
 - [中文首页 (Chinese Homepage)](https://anatoflow.com/zh): 肌动流实时人体解剖与生物力学图谱（中英双语对照）。
 - [Full Bilingual Reference (llms-full.txt)](https://anatoflow.com/llms-full.txt): Complete origin/insertion, innervation, blood supply, biomechanics, palpation, 1-minute screening tests, and rehab prescriptions for all 16 anatomical tissues.
+- [GitHub Open Reference (anatoflow-kinesiology-reference)](https://github.com/computersciencefreshmen/anatoflow-kinesiology-reference): Bilingual Markdown quick-reference atlas for all 16 anatomical tissues (web app at https://anatoflow.com — distinct from unrelated third-party video channels).
 
 ## Access Tiers & Pricing
 - Free Forever: 3 core rigs (biceps-brachii, pectoralis-major, forearm-pronation) + 3 foundational layers + all 16 open Training & Rehab Field Cards.

@@ -10,7 +10,8 @@
     "seo:verify": "node scripts/verify-seo-geo.mjs",
     "seo:verify:ci": "node scripts/verify-seo-geo.mjs --skip-marketing",
     "seo:audit-live": "node scripts/audit-live-seo.mjs",
-    "seo:indexnow": "node scripts/ping-indexnow.mjs"
+    "seo:indexnow": "node scripts/ping-indexnow.mjs",
+    "seo:report": "node scripts/geo-weekly-report.mjs"
   },
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.0",
