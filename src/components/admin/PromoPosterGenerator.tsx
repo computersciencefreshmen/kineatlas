@@ -11,6 +11,7 @@ import {
 import QRCode from 'qrcode';
 import { TISSUE_MAP } from '../../data/tissues';
 import type { LayerState, TissueId } from '../../types/anatomy';
+import { copyPngDataUrlToClipboard } from '../../utils/clipboardImage';
 import { TissueStageRenderer } from '../animations/TissueStageRenderer';
 
 export interface PromoPosterGeneratorProps {
@@ -116,6 +117,7 @@ export function PromoPosterGenerator({
   const [previewDataUrl, setPreviewDataUrl] = useState<string | null>(null);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedPoster, setCopiedPoster] = useState(false);
 
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -486,6 +488,18 @@ export function PromoPosterGenerator({
     }
   };
 
+  const handleCopyPoster = async () => {
+    if (!previewDataUrl) return;
+    const res = await copyPngDataUrlToClipboard(previewDataUrl);
+    if (res.ok) {
+      setCopiedPoster(true);
+      window.setTimeout(() => setCopiedPoster(false), 2000);
+      onNotify?.('success', '已复制高清海报图片到剪贴板，可直接粘贴到微信或小红书');
+    } else {
+      onNotify?.('error', res.error || '复制海报图片失败');
+    }
+  };
+
   return (
     <div className="overflow-hidden rounded-2xl border border-[#E7E1DD] bg-white p-5">
       {/* Hidden Offscreen SVG Stage for High-Res Rasterization */}
@@ -672,6 +686,20 @@ export function PromoPosterGenerator({
                 <Download className="h-4 w-4" />
               )}
               <span>一键下载高清海报 PNG (1080×1440)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleCopyPoster()}
+              disabled={!previewDataUrl || rendering}
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-bold transition-colors disabled:opacity-50 ${
+                copiedPoster
+                  ? 'border-[#2E7D5B]/40 bg-[#EDF8F2] text-[#1E6B4B]'
+                  : 'border-[#E7E1DD] bg-white text-[#211D1B] hover:border-[#BB4D4D]/50 hover:text-[#BB4D4D]'
+              }`}
+            >
+              {copiedPoster ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              <span>{copiedPoster ? '已复制图片' : '复制海报图片'}</span>
             </button>
 
             <button

@@ -20,13 +20,14 @@ import type {
   PartnerKitError,
   PartnerPlaybookPayload,
 } from '../../types/partner';
+import { PartnerVisualStudio } from './PartnerVisualStudio';
 
 interface PartnerPlaybookPageProps {
   slug: string;
   onExitPartner: () => void;
 }
 
-type ActiveTab = 'all' | 'copy' | 'rebuttals' | 'qr';
+type ActiveTab = 'all' | 'visuals' | 'copy' | 'rebuttals' | 'qr';
 
 function CopyButton({
   text,
@@ -329,16 +330,16 @@ export function PartnerPlaybookPage({
             <button
               type="button"
               onClick={onExitPartner}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#5E5853] transition hover:border-[#211D1B] hover:text-[#211D1B]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E7E1DD] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#5E5853] transition hover:border-[#211D1B] hover:text-[#211D1B]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>返回动态图谱</span>
             </button>
-            <div className="flex items-center gap-2">
-              <span className="text-base font-extrabold tracking-tight text-[#211D1B]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="whitespace-nowrap text-base font-extrabold tracking-tight text-[#211D1B]">
                 Anato<span className="text-[#BB4D4D]">Flow</span> 肌动流
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-[#2E7D5B]/30 bg-[#EDF8F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#1E6B4B]">
+              <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#2E7D5B]/30 bg-[#EDF8F2] px-2.5 py-0.5 text-[11px] font-semibold text-[#1E6B4B]">
                 <ShieldCheck className="h-3 w-3" />
                 {payload.viewerRole === 'founder_preview'
                   ? '创始人预览模式（仅你与范俊华可见）'
@@ -462,6 +463,7 @@ export function PartnerPlaybookPage({
           {(
             [
               { id: 'all', label: '全部内容' },
+              { id: 'visuals', label: '配图与海报（一键复制）' },
               { id: 'copy', label: `分渠道文案 (${payload.copyCards.length})` },
               { id: 'rebuttals', label: `评论 / 私信话术 (${payload.rebuttalCards.length})` },
               { id: 'qr', label: '专属二维码下载' },
@@ -481,6 +483,14 @@ export function PartnerPlaybookPage({
             </button>
           ))}
         </div>
+
+        {/* Section: Visual & Poster Studio */}
+        {(activeTab === 'all' || activeTab === 'visuals') && (
+          <PartnerVisualStudio
+            referralCode={payload.referralCode}
+            promoCode={payload.promoCode}
+          />
+        )}
 
         {/* Section: Copy Cards */}
         {(activeTab === 'all' || activeTab === 'copy') && (
