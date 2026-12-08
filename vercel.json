@@ -1,8 +1,18 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/partner/(.*)",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+        { "key": "Cache-Control", "value": "private, no-store" }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/partner/:slug", "destination": "/" },
     { "source": "/anatomy/:id", "destination": "/anatomy/:id/index.html" },
     { "source": "/zh/anatomy/:id", "destination": "/zh/anatomy/:id/index.html" },
     { "source": "/zh", "destination": "/zh/index.html" },
