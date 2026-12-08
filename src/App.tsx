@@ -19,6 +19,13 @@ import { FooterAndStickyBar } from './components/sections/FooterAndStickyBar';
 import { AuthModal } from './components/auth/AuthModal';
 import { UpgradeModal } from './components/billing/UpgradeModal';
 import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
+import { PartnerPlaybookPage } from './components/partner/PartnerPlaybookPage';
+
+function extractPartnerSlug(pathname: string): string | null {
+  const normalized = pathname.replace(/\/+$/, '');
+  const match = normalized.match(/^\/partner\/([a-z0-9-]+)$/i);
+  return match ? match[1].toLowerCase() : null;
+}
 
 function getInitialRoute(): ParsedRoute {
   if (typeof window === 'undefined') {
@@ -380,10 +387,60 @@ function AppShell() {
   );
 }
 
+function PartnerRouteShell({
+  slug,
+  onExitPartner,
+}: {
+  slug: string;
+  onExitPartner: () => void;
+}) {
+  return (
+    <>
+      <PartnerPlaybookPage slug={slug} onExitPartner={onExitPartner} />
+      <AuthModal lang="zh" />
+      <UpgradeModal lang="zh" />
+      <AdminDashboardModal lang="zh" />
+    </>
+  );
+}
+
+function RootRouter() {
+  const [partnerSlug, setPartnerSlug] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    return extractPartnerSlug(window.location.pathname);
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncPartnerRoute = () => {
+      setPartnerSlug(extractPartnerSlug(window.location.pathname));
+    };
+    window.addEventListener('popstate', syncPartnerRoute);
+    return () => window.removeEventListener('popstate', syncPartnerRoute);
+  }, []);
+
+  if (partnerSlug) {
+    return (
+      <PartnerRouteShell
+        slug={partnerSlug}
+        onExitPartner={() => {
+          if (typeof window !== 'undefined') {
+            const target = `/zh${window.location.search}`;
+            window.history.pushState({ tissueId: 'biceps-brachii', lang: 'zh', isTissueRoute: false }, '', target);
+            setPartnerSlug(null);
+          }
+        }}
+      />
+    );
+  }
+
+  return <AppShell />;
+}
+
 export default function App() {
   return (
     <AuthProvider>
-      <AppShell />
+      <RootRouter />
     </AuthProvider>
   );
 }
