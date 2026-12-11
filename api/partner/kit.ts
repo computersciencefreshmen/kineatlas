@@ -22,7 +22,7 @@ export function buildFjhPlaybookPayload(
     bsuPriceRmb: 69,
     groupPriceRmb: 49,
     commissionRatePercent: 35,
-    mainUrl: 'https://anatoflow.com/?ref=bsu-fjh',
+    mainUrl: 'https://anatoflow.com/zh?ref=bsu-fjh',
     deepLinks: [
       {
         id: 'rotator-cuff',
@@ -79,6 +79,33 @@ export function buildFjhPlaybookPayload(
       },
     ],
     copyCards: [
+      {
+        id: 'class-rep-seed',
+        channel: 'campus-wall',
+        channelLabel: '学委 / 班长群文件播种话术（12 月期末最高效渠道）',
+        badge: 'P0 最高优先级',
+        recommendedMedia:
+          '点顶部「导出 A4 期末速记 PDF（自带专属码）」，直接生成带 bsu-fjh 二维码的 A4 速记 PDF 发给正在修《运动解剖学》的 2–3 个班级学委，顺带送学委一个永久 Pro 兑换码。',
+        titleOptions: ['发给班级学委/班长的微信私信模板'],
+        body: `XX 同学你好，我是大三的俊华～看到咱们班这学期要考《运动解剖学》，我跟做开发的朋友一起整理了一份《七大关节 + 16 组重点肌肉 + 俯卧撑/深蹲动作分析》的 A4 期末速记 PDF，还配了个免费 10 题期末自测和手机拖动看发力的网页小工具（anatoflow.com/zh?ref=bsu-fjh）。
+
+你要是觉得合适，能帮忙转发进咱班群文件给同学们考前翻一翻吗？免登录就能刷 10 道期末题和看前 3 组动图，注册还直接送 3 天全站 Pro 试用和 PDF 下载。我再单独发你一个【永久 Pro 兑换码】留着自己用，资料要是有哪里需要按你们老师大纲补充的随时跟我说～`,
+      },
+      {
+        id: 'print-shop-campus-formula',
+        channel: 'campus-wall',
+        channelLabel: '北体校园墙（考试倒计时公式版 + 打印店同步合作）',
+        badge: '期末窗口专属',
+        recommendedMedia:
+          '先查教务系统确认 2–3 个目标班的《运动解剖学》确切考试日期填入首行；配图用上面工作台的「纯净干货配图」1–2 张（如股四头肌正面 + 肩袖），绝不放微商价格海报。同时可把 A4 PDF 免费给校内打印店送或低价印，页脚二维码全归你。',
+        titleOptions: ['无需标题（按实际考试日期修改第一行后直接发）'],
+        body: `【X 月 X 日考《运动解剖学》的大一/大二同学看一下】
+我是北体大三的范俊华，跟朋友做了个专门针对动作分析的免费复习小手册（anatoflow.com/zh?ref=bsu-fjh），顺手整理了《七大关节+16 组重点肌》A4 期末速记 PDF（含俯卧撑/深蹲/投篮动作分析填空模板）和一套 10 题期末自测。
+
+不用下载 App，手机打开就能先刷 10 道期末题，错题直接点进 60 帧动图看肌肉往哪拉、起止点在哪；邮箱注册 10 秒直接白嫖 3 天全站 16 组 Pro 和打印版 A4 速记 PDF（考前冲刺也新增了 ¥19/14 天一次性不续费包）。
+
+资料都是我们自己对照教材整理的，有错漏欢迎评论区随时指正我马上改～`,
+      },
       {
         id: 'campus-wall-beta',
         channel: 'campus-wall',
@@ -164,8 +191,8 @@ export function buildFjhPlaybookPayload(
           '直接丢文字 + 你的专属直达链接或单张纯白二维码，语气像同学群顺手安利，不要发长篇大论。',
         titleOptions: ['微信群/朋友圈短文案'],
         body: `最近带练和翻运动解剖一直在用这个随身小手册（浏览器打开就能用，不用下 App）：肩袖、VMO、腘绳肌、髂胫束、跟腱的 60 帧发力演示和 1 分钟筛查全在里面，前 3 组肌肉和全部 16 组康复实践卡都免费。
-🔗 https://anatoflow.com/?ref=bsu-fjh
-想要【7天全站Pro体验码】直接找我拿，用得顺手的话结账输 BSU2026 还能再减 30～`,
+🔗 https://anatoflow.com/zh?ref=bsu-fjh
+新注册秒送 3 天全站 Pro 试用，考前突击 14 天包只要 ¥19，长期用结账输 BSU2026 还能立减 30（永久 ¥69）～`,
       },
     ],
     rebuttalCards: [
@@ -180,13 +207,13 @@ export function buildFjhPlaybookPayload(
         scenario: '私信派发 7 天体验码（把左边输入框生成的码自动带入）',
         supportsCodePlaceholder: true,
         reply:
-          '来啦！这是给你的 7 天全站 Pro 体验码：【{CODE}】\n打开你的专属入口 https://anatoflow.com/?ref=bsu-fjh 登录账号点右上角升级/兑换码输入就能解锁全部 16 组动态模型、深层结构、运动残影和简明几何体。\n平时带着上课或做康复觉得哪里不够顺手，随时跟我说我们直接改～',
+          '来啦！这是给你的 7 天全站 Pro 体验码：【{CODE}】\n另外提醒一下：新账号直接注册其实就送 3 天全站 Pro 试用，打开 https://anatoflow.com/zh?ref=bsu-fjh 登录即可；想要延长 7 天点右上角升级/兑换码输入就能解锁全部 16 组动态模型、深层结构、运动残影和简明几何体。\n平时带着上课或复习觉得哪里不够顺手，随时跟我说我们直接改～',
       },
       {
         id: 'reply-pricing',
         scenario: '对方问“这个收费吗？多少钱？”（消除订阅焦虑）',
         reply:
-          '前 3 组（肱二头肌、胸大肌、前臂旋前旋后）和全站 16 张康复实践卡（触诊+筛查+训练处方）是永久免费的，不用花钱就能用。\n如果想解锁全部 16 组动态模型和深层/残影图层，Pro 是一次性永久买断 ¥99（没有恶心人的年费月费）；用咱体院专属码 BSU2026 立减 ¥30，到手 ¥69，要是 5 个同学/教练凑一起还能做到 ¥49/人。',
+          '前 3 组（肱二头肌、胸大肌、前臂旋前旋后）、10 题期末自测和全站 16 张康复实践卡是永久免费的，而且新号注册就秒送 3 天全站 Pro 试用（不绑卡）。\n考前应急的话，新增了 **14 天期末冲刺包仅 ¥19**（一次性不自动续费）；想长期带着用，Pro 永久买断是 ¥99，用咱体院专属码 BSU2026 立减 ¥30 到手 **¥69**（5 人拼团还能做到 ¥49/人），全部支持 7 天无理由退款。',
       },
       {
         id: 'reply-vs-3d',
@@ -198,7 +225,7 @@ export function buildFjhPlaybookPayload(
         id: 'reply-bsu-code',
         scenario: '对方试完体验码想买断（引导使用 BSU2026）',
         reply:
-          '从这个专属链接进去 https://anatoflow.com/?ref=bsu-fjh ，升级 Pro 时输入优惠码 BSU2026，会自动立减 ¥30 变成 ¥69 永久买断（16 组实时模型+6 大图层+高清导出全开，手机平板都能存桌面离线用）。',
+          '从这个专属链接进去 https://anatoflow.com/zh?ref=bsu-fjh ，如果只为了考前过关可以直接选 ¥19/14 天期末冲刺包；想一直留在手里升级永久 Pro，结账输入优惠码 BSU2026 自动立减 ¥30 变成 ¥69 永久买断（16 组实时模型+6 大图层+高清导出全开，手机平板都能存桌面离线用）。',
       },
       {
         id: 'reply-dorm-group',

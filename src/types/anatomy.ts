@@ -123,6 +123,7 @@ export interface ChapterSpec {
   plateCount: number;
   featuredTissueId: TissueId;
   region: BilingualText;
+  comingSoon?: boolean;
 }
 
 export const DEFAULT_LAYERS: LayerState = {

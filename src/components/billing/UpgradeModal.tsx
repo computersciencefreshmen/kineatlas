@@ -18,6 +18,7 @@ import { useAuth } from '../../context/AuthContext';
 import { apiCreateOrder, apiValidateDiscountCode } from '../../services/authApi';
 import type { Lang } from '../../types/anatomy';
 import {
+  EXAM_SPRINT_PRICING,
   PLAN_PRICING,
   type Currency,
   type OrderRecord,
@@ -48,6 +49,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
 
   const [currency, setCurrency] = useState<Currency>(lang === 'zh' ? 'CNY' : 'USD');
   const [selectedPlan, setSelectedPlan] = useState<PaidPlan>('pro');
+  const [durationMode, setDurationMode] = useState<'lifetime' | 'sprint14'>('lifetime');
   const [activeTab, setActiveTab] = useState<ActionTab>('wechat');
 
   // Discount code state
@@ -84,6 +86,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
   useEffect(() => {
     if (upgradeModalOpen) {
       setSelectedPlan(upgradeInitialPlan);
+      setDurationMode('lifetime');
       setCurrency(lang === 'zh' ? 'CNY' : 'USD');
       setOrderError(null);
       setRedeemError(null);
@@ -128,13 +131,21 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     return null;
   }
 
+  const isSprint14Selected = selectedPlan === 'pro' && durationMode === 'sprint14';
   const activePricing = pricingSummary[selectedPlan];
+  const finalAmountRmb = isSprint14Selected
+    ? EXAM_SPRINT_PRICING.rmb
+    : activePricing.finalRmb;
+  const finalAmountUsd = isSprint14Selected
+    ? EXAM_SPRINT_PRICING.usd
+    : activePricing.finalUsd;
   const displayPrice =
-    currency === 'CNY'
-      ? `¥${activePricing.finalRmb}`
-      : `$${activePricing.finalUsd}`;
-  const displayOriginal =
-    currency === 'CNY'
+    currency === 'CNY' ? `¥${finalAmountRmb}` : `$${finalAmountUsd}`;
+  const displayOriginal = isSprint14Selected
+    ? currency === 'CNY'
+      ? `¥${EXAM_SPRINT_PRICING.rmbOriginal}`
+      : `$${EXAM_SPRINT_PRICING.usdOriginal}`
+    : currency === 'CNY'
       ? `¥${activePricing.rmbOriginal}`
       : `$${activePricing.usdOriginal}`;
 
@@ -225,7 +236,8 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
         plan: selectedPlan,
         currency,
         paymentMethod: 'wechat_manual',
-        discountCode: appliedDiscount?.code,
+        discountCode: isSprint14Selected ? undefined : appliedDiscount?.code,
+        durationDays: isSprint14Selected ? EXAM_SPRINT_PRICING.durationDays : undefined,
         note: formattedNote,
       });
       setCreatedOrder(res.order);
@@ -429,13 +441,21 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
           {/* Plan Cards */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Pro Plan */}
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 setSelectedPlan('pro');
                 setCreatedOrder(null);
               }}
-              className={`relative flex flex-col justify-between rounded-2xl border-2 p-5 text-left transition-all ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedPlan('pro');
+                  setCreatedOrder(null);
+                }
+              }}
+              className={`relative flex cursor-pointer flex-col justify-between rounded-2xl border-2 p-5 text-left transition-all ${
                 selectedPlan === 'pro'
                   ? 'border-[#BB4D4D] bg-white shadow-[0_12px_30px_rgba(187,77,77,0.12)]'
                   : 'border-[#E7E1DD] bg-white/80 hover:border-[#BB4D4D]/45'
@@ -486,34 +506,73 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </ul>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-[#E7E1DD]/80 pt-3 text-[11px] font-semibold">
-                <span
-                  className={
-                    selectedPlan === 'pro' ? 'text-[#BB4D4D]' : 'text-[#8E8781]'
-                  }
-                >
-                  {selectedPlan === 'pro'
-                    ? lang === 'zh'
-                      ? '● 已选择此方案'
-                      : '● Selected'
-                    : lang === 'zh'
-                      ? '点击选择 Pro 买断'
-                      : 'Click to select Pro'}
-                </span>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E1DD]/80 pt-3 text-[11px] font-semibold">
+                <div className="inline-flex rounded-full border border-[#E7E1DD] bg-[#F8F7F6] p-0.5">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedPlan('pro');
+                      setDurationMode('sprint14');
+                      setCreatedOrder(null);
+                    }}
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
+                      selectedPlan === 'pro' && durationMode === 'sprint14'
+                        ? 'bg-[#BB4D4D] text-white'
+                        : 'text-[#5E5853] hover:text-[#211D1B]'
+                    }`}
+                  >
+                    {lang === 'zh'
+                      ? `期末 14 天冲刺 ¥${EXAM_SPRINT_PRICING.rmb}`
+                      : `14-Day Sprint $${EXAM_SPRINT_PRICING.usd}`}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedPlan('pro');
+                      setDurationMode('lifetime');
+                      setCreatedOrder(null);
+                    }}
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
+                      selectedPlan === 'pro' && durationMode === 'lifetime'
+                        ? 'bg-[#211D1B] text-white'
+                        : 'text-[#5E5853] hover:text-[#211D1B]'
+                    }`}
+                  >
+                    {lang === 'zh'
+                      ? `永久买断 ¥${pricingSummary.pro.finalRmb}`
+                      : `Lifetime $${pricingSummary.pro.finalUsd}`}
+                  </button>
+                </div>
                 <span className="font-mono text-[#8E8781]">
-                  {lang === 'zh' ? '一次付费 永久有效' : 'One-time payment'}
+                  {isSprint14Selected
+                    ? lang === 'zh'
+                      ? '14 天到期不续费'
+                      : '14d one-time'
+                    : lang === 'zh'
+                      ? '一次付费 永久有效'
+                      : 'One-time lifetime'}
                 </span>
               </div>
-            </button>
+            </div>
 
             {/* Creator Plan */}
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => {
                 setSelectedPlan('creator');
                 setCreatedOrder(null);
               }}
-              className={`relative flex flex-col justify-between rounded-2xl border-2 p-5 text-left transition-all ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedPlan('creator');
+                  setCreatedOrder(null);
+                }
+              }}
+              className={`relative flex cursor-pointer flex-col justify-between rounded-2xl border-2 p-5 text-left transition-all ${
                 selectedPlan === 'creator'
                   ? 'border-[#211D1B] bg-white shadow-[0_12px_30px_rgba(33,29,27,0.12)]'
                   : 'border-[#E7E1DD] bg-white/80 hover:border-[#211D1B]/35'
@@ -584,7 +643,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                   {lang === 'zh' ? '含教学/视频商用许可' : 'Commercial rights'}
                 </span>
               </div>
-            </button>
+            </div>
           </div>
 
           {/* Campus / Promo Discount Code Bar */}
@@ -817,19 +876,23 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                       <div className="flex items-center justify-between text-xs text-[#5E5853]">
                         <span>{lang === 'zh' ? '当前选择方案' : 'Selected Plan'}</span>
                         <span className="font-bold text-[#211D1B]">
-                          {selectedPlan === 'pro'
-                            ? 'Pro 永久买断'
-                            : 'Creator 创作者版'}
+                          {isSprint14Selected
+                            ? 'Pro 期末 14 天冲刺包（不自动续费）'
+                            : selectedPlan === 'pro'
+                              ? 'Pro 永久买断'
+                              : 'Creator 创作者版'}
                         </span>
                       </div>
                       <div className="mt-2 flex items-center justify-between text-xs text-[#5E5853]">
                         <span>{lang === 'zh' ? '优惠抵扣' : 'Promo Discount'}</span>
                         <span className="font-mono font-semibold text-[#2E8B57]">
-                          {appliedDiscount
-                            ? `${appliedDiscount.code} (-¥${appliedDiscount.discountRmb})`
-                            : lang === 'zh'
-                              ? '未使用'
-                              : 'None'}
+                          {isSprint14Selected
+                            ? '已享期末特惠直降价（不叠加折扣码）'
+                            : appliedDiscount
+                              ? `${appliedDiscount.code} (-¥${appliedDiscount.discountRmb})`
+                              : lang === 'zh'
+                                ? '未使用'
+                                : 'None'}
                         </span>
                       </div>
                       <div className="mt-2.5 flex items-baseline justify-between border-t border-[#E7E1DD] pt-2.5">
@@ -1099,6 +1162,16 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </div>
               )}
             </div>
+          </div>
+          {/* Trust & Refund Guarantee Footer */}
+          <div className="mt-4 rounded-xl border border-[#2E8B57]/25 bg-[#EAF6EF]/60 px-4 py-3 text-[11px] leading-relaxed text-[#211D1B]">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-[#1E6B4B]">
+              <span>✓ 支持 7 天无理由全额退款 · 一次性付款绝不自动续费扣款</span>
+              <span className="font-mono">客服邮箱：support@anatoflow.com</span>
+            </div>
+            <p className="mt-1 text-[#5E5853]">
+              支付遇问题可直接邮件联系客服或通过校园大使核对开通；站内康复实践卡仅作《运动解剖学》教学复习与体能评估参考，不作为医疗诊断或临床治疗承诺。
+            </p>
           </div>
         </div>
       </div>

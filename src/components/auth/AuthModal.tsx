@@ -197,6 +197,22 @@ export function AuthModal({ lang }: AuthModalProps) {
             </div>
           )}
 
+          {/* New User 3-Day Pro Gift Banner */}
+          {tab === 'register' && (
+            <div className="mb-4 rounded-xl border border-[#2E8B57]/30 bg-[#EAF6EF] px-3.5 py-2.5 text-xs text-[#1E6B4B]">
+              <div className="font-bold">
+                {isZh
+                  ? '🎁 新用户免费注册即送 3 天全站 Pro 体验 + A4 期末速记 PDF'
+                  : '🎁 Free Signup Gift: Instant 3-Day Pro Trial + Printable A4 Sheet'}
+              </div>
+              <p className="mt-0.5 text-[11px] text-[#2E7D5B]">
+                {isZh
+                  ? '无需绑卡，注册立即解锁全部 16 组实时动图，到期自动回到免费版。'
+                  : 'No card required. All 16 interactive rigs unlock immediately upon signup.'}
+              </p>
+            </div>
+          )}
+
           {/* Error Banner */}
           {error && (
             <div

@@ -6,6 +6,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { Header } from './components/sections/Header';
 import { matchesTissueSearch } from './components/sections/FieldManualDirectory';
 import { HeroStack } from './components/sections/HeroStack';
+import { ExamQuizSection } from './components/sections/ExamQuizSection';
 import { SplitCrossroads } from './components/sections/SplitCrossroads';
 import { TissueStudio } from './components/studio/TissueStudio';
 import { FieldManualModal } from './components/studio/FieldManualModal';
@@ -20,6 +21,7 @@ import { AuthModal } from './components/auth/AuthModal';
 import { UpgradeModal } from './components/billing/UpgradeModal';
 import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
 import { PartnerPlaybookPage } from './components/partner/PartnerPlaybookPage';
+import { StudyCheatSheetModal } from './components/study/StudyCheatSheetModal';
 
 function extractPartnerSlug(pathname: string): string | null {
   const normalized = pathname.replace(/\/+$/, '');
@@ -65,6 +67,7 @@ function AppShell() {
   const [searchQuery, setSearchQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState<'all' | JointRegion>('all');
   const [fieldManualOpen, setFieldManualOpen] = useState(false);
+  const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const [ambientPhase, setAmbientPhase] = useState(0.18);
   const lastRouteKeyRef = useRef<string>(
     typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '/',
@@ -303,6 +306,19 @@ function AppShell() {
           lang={lang}
           phase={ambientPhase}
           onOpenStudio={handleOpenStudio}
+          onOpenQuiz={() => {
+            const quizEl = document.getElementById('exam-quiz');
+            if (quizEl) {
+              quizEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }}
+          onOpenCheatSheet={() => setCheatSheetOpen(true)}
+        />
+
+        <ExamQuizSection
+          lang={lang}
+          onOpenStudio={handleOpenStudio}
+          onOpenCheatSheet={() => setCheatSheetOpen(true)}
         />
 
         <SplitCrossroads
@@ -380,6 +396,11 @@ function AppShell() {
         isPro={isPro}
       />
 
+      <StudyCheatSheetModal
+        open={cheatSheetOpen}
+        onClose={() => setCheatSheetOpen(false)}
+        lang={lang}
+      />
       <AuthModal lang={lang} />
       <UpgradeModal lang={lang} />
       <AdminDashboardModal lang={lang} />
@@ -394,9 +415,20 @@ function PartnerRouteShell({
   slug: string;
   onExitPartner: () => void;
 }) {
+  const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   return (
     <>
-      <PartnerPlaybookPage slug={slug} onExitPartner={onExitPartner} />
+      <PartnerPlaybookPage
+        slug={slug}
+        onExitPartner={onExitPartner}
+        onOpenCheatSheet={() => setCheatSheetOpen(true)}
+      />
+      <StudyCheatSheetModal
+        open={cheatSheetOpen}
+        onClose={() => setCheatSheetOpen(false)}
+        lang="zh"
+        overrideRefCode={slug}
+      />
       <AuthModal lang="zh" />
       <UpgradeModal lang="zh" />
       <AdminDashboardModal lang="zh" />

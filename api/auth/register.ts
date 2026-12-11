@@ -110,7 +110,10 @@ export default async function handler(
   }
 
   let role: UserRole = 'user';
-  let plan: PlanTier = 'free';
+  let plan: PlanTier = 'pro';
+  let planExpiresAt: string | null = new Date(
+    Date.now() + 3 * 24 * 60 * 60 * 1000
+  ).toISOString();
   let preferredReferral: string | undefined;
 
   if (adminInviteCode) {
@@ -122,6 +125,7 @@ export default async function handler(
     }
     role = matched.role;
     plan = 'pro';
+    planExpiresAt = null;
     preferredReferral = matched.referralCode;
   }
 
@@ -136,7 +140,7 @@ export default async function handler(
       nickname,
       role,
       plan,
-      plan_expires_at: null,
+      plan_expires_at: planExpiresAt,
       referred_by: referredBy,
       referral_code: referralCode,
     })

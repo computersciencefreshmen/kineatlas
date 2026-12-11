@@ -5,6 +5,7 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileText,
   KeyRound,
   Lock,
   LogOut,
@@ -25,6 +26,7 @@ import { PartnerVisualStudio } from './PartnerVisualStudio';
 interface PartnerPlaybookPageProps {
   slug: string;
   onExitPartner: () => void;
+  onOpenCheatSheet: () => void;
 }
 
 type ActiveTab = 'all' | 'visuals' | 'copy' | 'rebuttals' | 'qr';
@@ -83,6 +85,7 @@ function CopyButton({
 export function PartnerPlaybookPage({
   slug,
   onExitPartner,
+  onOpenCheatSheet,
 }: PartnerPlaybookPageProps) {
   const { user, loading: authLoading, openAuthModal, openAdminModal, logout } = useAuth();
   const [payload, setPayload] = useState<PartnerPlaybookPayload | null>(null);
@@ -348,11 +351,19 @@ export function PartnerPlaybookPage({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onOpenCheatSheet}
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BB4D4D]/35 bg-[#F9ECEC] px-3.5 py-1.5 text-xs font-semibold text-[#BB4D4D] transition hover:bg-[#BB4D4D] hover:text-white"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              <span>导出 A4 期末速记 PDF（带 bsu-fjh 码）</span>
+            </button>
             <button
               type="button"
               onClick={openAdminModal}
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#211D1B] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#BB4D4D]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#211D1B] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#BB4D4D]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>打开发码工坊（生成 7 天体验码）</span>

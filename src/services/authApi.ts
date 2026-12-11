@@ -186,6 +186,7 @@ export async function apiCreateOrder(params: {
   currency: Currency;
   paymentMethod: PaymentMethod;
   discountCode?: string;
+  durationDays?: number;
   note?: string;
 }): Promise<{ order: OrderRecord; user?: UserProfile }> {
   const mode = await detectStorageMode();

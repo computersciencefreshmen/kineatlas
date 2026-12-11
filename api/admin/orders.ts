@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import type { OrderStatus, PlanTier } from '../../src/types/auth.js';
+import { EXAM_SPRINT_PRICING, type OrderStatus, type PlanTier } from '../../src/types/auth.js';
 import { requireAdmin } from '../_lib/auth.js';
 import {
   getSupabase,
@@ -118,18 +118,34 @@ export default async function handler(
 
     const { data: buyer } = await supabase
       .from('kine_users')
-      .select('id, plan')
+      .select('id, plan, plan_expires_at')
       .eq('id', paidOrder.user_id)
-      .maybeSingle<Pick<DbUserRow, 'id' | 'plan'>>();
+      .maybeSingle<Pick<DbUserRow, 'id' | 'plan' | 'plan_expires_at'>>();
+
+    const isSprint14 = (paidOrder.note || '').includes('Sprint14d');
+    const alreadyLifetime =
+      (buyer?.plan === 'pro' || buyer?.plan === 'creator') &&
+      buyer?.plan_expires_at === null;
 
     const nextPlan: PlanTier =
       buyer?.plan === 'creator' ? 'creator' : paidOrder.plan;
+
+    let nextExpiresAt: string | null = null;
+    if (isSprint14 && !alreadyLifetime) {
+      const existingMs = buyer?.plan_expires_at
+        ? new Date(buyer.plan_expires_at).getTime()
+        : 0;
+      const baseMs = Math.max(Date.now(), Number.isFinite(existingMs) ? existingMs : 0);
+      nextExpiresAt = new Date(
+        baseMs + EXAM_SPRINT_PRICING.durationDays * 24 * 60 * 60 * 1000
+      ).toISOString();
+    }
 
     const { error: userUpdateErr } = await supabase
       .from('kine_users')
       .update({
         plan: nextPlan,
-        plan_expires_at: null,
+        plan_expires_at: nextExpiresAt,
       })
       .eq('id', paidOrder.user_id);
 

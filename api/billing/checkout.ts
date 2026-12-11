@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import {
   AMBASSADOR_COMMISSION_RATE,
+  EXAM_SPRINT_PRICING,
   PLAN_PRICING,
   type Currency,
   type PaymentMethod,
@@ -23,6 +24,7 @@ interface CheckoutBody {
   currency?: Currency;
   paymentMethod?: PaymentMethod;
   discountCode?: string;
+  durationDays?: number;
   note?: string;
 }
 
@@ -118,13 +120,21 @@ export default async function handler(
       ? body.paymentMethod
       : 'wechat_manual';
 
-  const baseRmb = PLAN_PRICING[paidPlan].rmb;
+  const isSprint14 =
+    paidPlan === 'pro' &&
+    body.durationDays === EXAM_SPRINT_PRICING.durationDays;
+
+  const baseRmb = isSprint14
+    ? EXAM_SPRINT_PRICING.rmb
+    : PLAN_PRICING[paidPlan].rmb;
   let amountRmb = baseRmb;
   let discountChannelTag = '';
   let appliedDiscountCode = '';
 
   const rawDiscount =
-    typeof body.discountCode === 'string' ? body.discountCode.trim().toUpperCase() : '';
+    !isSprint14 && typeof body.discountCode === 'string'
+      ? body.discountCode.trim().toUpperCase()
+      : '';
 
   const supabase = getSupabase();
 
@@ -193,6 +203,9 @@ export default async function handler(
     .toUpperCase()}`;
 
   const noteParts: string[] = [];
+  if (isSprint14) {
+    noteParts.push('Sprint14d');
+  }
   if (typeof body.note === 'string' && body.note.trim()) {
     noteParts.push(body.note.trim());
   }

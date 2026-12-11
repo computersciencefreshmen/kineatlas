@@ -98,6 +98,14 @@ export const PLAN_PRICING: Record<
   creator: { rmb: 249, rmbOriginal: 499, usd: 99, usdOriginal: 459 },
 };
 
+export const EXAM_SPRINT_PRICING = {
+  rmb: 19,
+  rmbOriginal: 39,
+  usd: 9,
+  usdOriginal: 19,
+  durationDays: 14,
+} as const;
+
 export const AMBASSADOR_COMMISSION_RATE = 0.35;
 
 export function isAdminUser(user: UserProfile | null): boolean {

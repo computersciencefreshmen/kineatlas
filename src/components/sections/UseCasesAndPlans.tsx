@@ -11,7 +11,7 @@ import {
   Tag,
 } from 'lucide-react';
 import type { Lang, TissueId } from '../../types/anatomy';
-import { PLAN_PRICING, type Currency, type PlanTier } from '../../types/auth';
+import { EXAM_SPRINT_PRICING, PLAN_PRICING, type Currency, type PlanTier } from '../../types/auth';
 
 interface UseCasesAndPlansProps {
   lang: Lang;
@@ -297,8 +297,8 @@ export function UseCasesAndPlans({
                   <Tag className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {lang === 'zh'
-                      ? '输入校园码 BSU2026 立减 ¥30 → 到手 ¥69'
-                      : 'Campus code BSU2026: ¥30 off → ¥69 (~$29)'}
+                      ? `期末 14 天冲刺仅 ¥${EXAM_SPRINT_PRICING.rmb} · 校园码 BSU2026 永久 ¥69`
+                      : `14-Day Exam Pass $${EXAM_SPRINT_PRICING.usd} · BSU2026 Lifetime ¥69`}
                   </span>
                 </div>
 
@@ -408,6 +408,24 @@ export function UseCasesAndPlans({
                 </span>
               </button>
             </div>
+          </div>
+          {/* Trust & Guarantee Strip */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 rounded-2xl border border-[#E7E1DD] bg-white px-5 py-3.5 text-xs text-[#5E5853]">
+            <span>
+              {lang === 'zh'
+                ? '✓ 注册即送 3 天全站 Pro 试用（免绑卡）'
+                : '✓ Instant 3-day full Pro trial on signup'}
+            </span>
+            <span>
+              {lang === 'zh'
+                ? '✓ 支持 7 天无理由全额退款 · 一次性买断不自动续费'
+                : '✓ 7-day no-questions-asked refund · Zero auto-renewal'}
+            </span>
+            <span>
+              {lang === 'zh'
+                ? '✓ 客服邮箱：support@anatoflow.com（仅作教学与评估参考，非医疗诊断）'
+                : '✓ Support: support@anatoflow.com (educational reference only)'}
+            </span>
           </div>
         </div>
       </div>

@@ -1,13 +1,23 @@
 import { useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, Layers, Play } from 'lucide-react';
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  ClipboardCheck,
+  FileText,
+  Play,
+} from 'lucide-react';
 import { TISSUE_MAP } from '../../data/tissues';
 import type { Lang, LayerState, TissueId } from '../../types/anatomy';
+import { FREE_TISSUE_IDS } from '../../types/auth';
 import { TissueStageRenderer } from '../animations/TissueStageRenderer';
 
 interface HeroStackProps {
   lang: Lang;
   phase: number;
   onOpenStudio: (id?: TissueId) => void;
+  onOpenQuiz?: () => void;
+  onOpenCheatSheet?: () => void;
 }
 
 const STACK_IDS: TissueId[] = [
@@ -27,7 +37,13 @@ const HERO_LAYERS: LayerState = {
   labels: false,
 };
 
-export function HeroStack({ lang, phase, onOpenStudio }: HeroStackProps) {
+export function HeroStack({
+  lang,
+  phase,
+  onOpenStudio,
+  onOpenQuiz,
+  onOpenCheatSheet,
+}: HeroStackProps) {
   const [activeIndex, setActiveIndex] = useState(2);
 
   const cycle = (delta: number) => {
@@ -91,13 +107,33 @@ export function HeroStack({ lang, phase, onOpenStudio }: HeroStackProps) {
                 <ArrowRight className="h-4 w-4" />
               </button>
 
-              <a
-                href="#learning-path"
-                className="inline-flex items-center gap-2 rounded-full border border-[#E7E1DD] bg-white px-5 py-3 text-sm font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F8F7F6]"
+              <button
+                type="button"
+                onClick={() => onOpenQuiz?.()}
+                className="inline-flex items-center gap-2 rounded-full border border-[#E7E1DD] bg-white px-5 py-3 text-sm font-semibold text-[#211D1B] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
               >
-                <Layers className="h-4 w-4 text-[#5E5853]" />
-                <span>{lang === 'zh' ? '查看四步解剖法' : 'Watch 4-Step Method'}</span>
-              </a>
+                <ClipboardCheck className="h-4 w-4 text-[#BB4D4D]" />
+                <span>{lang === 'zh' ? '10 题期末自测' : '10-Q Anatomy Quiz'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenCheatSheet?.()}
+                className="inline-flex items-center gap-2 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-4 py-3 text-sm font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-white"
+              >
+                <FileText className="h-4 w-4 text-[#2E8B57]" />
+                <span>{lang === 'zh' ? '免费 A4 期末速记 PDF' : 'Free A4 Cheat Sheet'}</span>
+              </button>
+            </div>
+
+            {/* Transparent Value & Pricing Bar */}
+            <div className="mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-[#E7E1DD] bg-[#FAF8F5] px-3.5 py-2 text-xs font-medium text-[#5E5853]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#2E8B57]" />
+              <span>
+                {lang === 'zh'
+                  ? '3 组模型 + 16 张康复实践卡免登录免费 · 注册秒送 3 天全站 Pro · 期末 14 天冲刺 ¥19 / 校园永久 ¥69'
+                  : '3 Rigs + 16 Field Cards Free · Sign up for 3-Day Pro Trial · 14-Day Pass $9 / Pro Lifetime $39'}
+              </span>
             </div>
 
             {/* Color Semantic Key */}
@@ -182,9 +218,24 @@ export function HeroStack({ lang, phase, onOpenStudio }: HeroStackProps) {
                       <span className="rounded-full bg-[#F8F7F6] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5853]">
                         {spec?.tissueTypeLabel[lang] ?? id}
                       </span>
-                      <span className="font-mono text-[10px] tabular-nums text-[#8E8781]">
-                        CH.{String(spec?.chapterId ?? idx + 1).padStart(2, '0')}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className={`rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${
+                            FREE_TISSUE_IDS.includes(id)
+                              ? 'bg-[#EAF6EF] text-[#2E8B57]'
+                              : 'bg-[#F9ECEC] text-[#BB4D4D]'
+                          }`}
+                        >
+                          {FREE_TISSUE_IDS.includes(id)
+                            ? lang === 'zh'
+                              ? '免费'
+                              : 'FREE'
+                            : 'PRO'}
+                        </span>
+                        <span className="font-mono text-[10px] tabular-nums text-[#8E8781]">
+                          CH.{String(spec?.chapterId ?? idx + 1).padStart(2, '0')}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="overflow-hidden rounded-xl border border-[#E7E1DD] bg-[#F8F7F6]">

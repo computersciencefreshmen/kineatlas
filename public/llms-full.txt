@@ -13,77 +13,77 @@
 
 ## 15-Chapter Curriculum Index
 ### Chapter 01: Anatomy Basics / 解剖基础与微观收缩
-- Region: Foundations & Micro (基础与微观层) | Videos: 10 | Plates: 14 | Featured Tissue: `sarcomere`
+- Region: Foundations & Micro (基础与微观层) | Videos: 1 | Plates: 1 | Featured Tissue: `sarcomere`
 - EN Summary: Planes of motion, origin/insertion logic, fiber architecture & sarcomere cross-bridges
 - ZH Summary: 运动平面、起止点逻辑、肌纤维排列与肌节横桥滑行机制
 
 ### Chapter 02: Spine & Breathing / 脊柱、胸腔与呼吸
-- Region: Thorax & Vital Pump (胸腔与内脏引擎) | Videos: 12 | Plates: 16 | Featured Tissue: `diaphragm`
+- Region: Thorax & Vital Pump (胸腔与内脏引擎) | Videos: 2 | Plates: 2 | Featured Tissue: `diaphragm`
 - EN Summary: Thoracic cage mechanics, diaphragmatic dome excursion & involuntary cardiac pump
 - ZH Summary: 胸廓呼吸杠杆、膈肌穹顶升降及心肌螺旋泵血节律
 
 ### Chapter 03: Neck & Cervical / 颈部与颈椎链
-- Region: Cervical Axis (颈椎轴线) | Videos: 8 | Plates: 11 | Featured Tissue: `core-spine`
+- Region: Cervical Axis (颈椎轴线) | Videos: 0 | Plates: 0 | Featured Tissue: `core-spine`
 - EN Summary: Sternocleidomastoid tension lines, deep cervical flexors & head balance
 - ZH Summary: 胸锁乳突肌力线、深层颈屈肌与头颅中轴平衡
 
 ### Chapter 04: Abdomen & Core / 腹部与核心稳定
-- Region: Trunk Cylinder (躯干核心柱) | Videos: 11 | Plates: 15 | Featured Tissue: `core-spine`
+- Region: Trunk Cylinder (躯干核心柱) | Videos: 1 | Plates: 1 | Featured Tissue: `core-spine`
 - EN Summary: Rectus segmentation, oblique crossovers & 360° transversus intra-abdominal bracing
 - ZH Summary: 腹直肌腱划体积、斜肌交叉力线与360°腹横肌液压支撑
 
 ### Chapter 05: Shoulder Complex / 肩部复合体
-- Region: Shoulder Girdle (肩带关节群) | Videos: 16 | Plates: 22 | Featured Tissue: `deltoid-shoulder`
+- Region: Shoulder Girdle (肩带关节群) | Videos: 3 | Plates: 3 | Featured Tissue: `deltoid-shoulder`
 - EN Summary: 2:1 scapulothoracic rhythm, 4-muscle rotator cuff centering & three-headed deltoid wrapping
 - ZH Summary: 2:1 肩胛胸壁节律、肩袖四肌下压对位与三角肌三束立体包覆
 
 ### Chapter 06: Chest & Upper Back / 胸部与上背部
-- Region: Upper Torso (上躯干前后链) | Videos: 11 | Plates: 15 | Featured Tissue: `pectoralis-major`
+- Region: Upper Torso (上躯干前后链) | Videos: 1 | Plates: 1 | Featured Tissue: `pectoralis-major`
 - EN Summary: Twisted pectoralis major insertion, serratus protraction & trapezius-latissimus balance
 - ZH Summary: 胸大肌180°扭转止点、前锯肌贴肋牵引与背阔肌力学对抗
 
 ### Chapter 07: Upper Arm / 上臂屈伸肌群
-- Region: Brachium (上臂区域) | Videos: 9 | Plates: 12 | Featured Tissue: `biceps-brachii`
+- Region: Brachium (上臂区域) | Videos: 1 | Plates: 1 | Featured Tissue: `biceps-brachii`
 - EN Summary: Biceps supination-flexion coupling, brachialis leverage & three-headed triceps arc
 - ZH Summary: 肱二头肌旋后屈肘耦合、肱肌深层杠杆与肱三头肌伸展弧线
 
 ### Chapter 08: Forearm & Rotation / 前臂与旋转机制
-- Region: Antebrachium (前臂区域) | Videos: 10 | Plates: 14 | Featured Tissue: `forearm-pronation`
+- Region: Antebrachium (前臂区域) | Videos: 1 | Plates: 1 | Featured Tissue: `forearm-pronation`
 - EN Summary: Radius-over-ulna diagonal crossover, pronator teres torque & brachioradialis wedge
 - ZH Summary: 桡骨斜跨尺骨轴线、旋前圆肌扭矩与肱桡肌肘窝楔形结构
 
 ### Chapter 09: Hand & Wrist / 手部与腕关节
-- Region: Distal Upper Limb (远端上肢) | Videos: 9 | Plates: 13 | Featured Tissue: `forearm-pronation`
+- Region: Distal Upper Limb (远端上肢) | Videos: 0 | Plates: 0 | Featured Tissue: `forearm-pronation`
 - EN Summary: Extrinsic tendon pulleys, retinacular tunnels, thenar opposition & lumbrical precision
 - ZH Summary: 外在肌腱滑车、腕横韧带通道、大鱼际对掌与蚓状肌精细操控
 
 ### Chapter 10: Pelvis & Hip / 骨盆与髋关节
-- Region: Pelvic Girdle (骨盆带) | Videos: 13 | Plates: 18 | Featured Tissue: `hip-joint-complex`
+- Region: Pelvic Girdle (骨盆带) | Videos: 1 | Plates: 1 | Featured Tissue: `hip-joint-complex`
 - EN Summary: Hip-hinge gluteus maximus vs. iliopsoas balance & single-leg Trendelenburg stabilization
 - ZH Summary: 伸髋铰链臀大肌与髂腰肌制衡、骨盆倾角及单腿支撑臀中肌防坠稳定
 
 ### Chapter 11: Thigh & Knee / 大腿与膝关节
-- Region: Femur & Knee (大腿与膝区) | Videos: 12 | Plates: 17 | Featured Tissue: `hamstrings`
+- Region: Femur & Knee (大腿与膝区) | Videos: 3 | Plates: 3 | Featured Tissue: `hamstrings`
 - EN Summary: Bi-articular hamstring cables, quadriceps patellar pulley & screw-home knee locking
 - ZH Summary: 双关节腘绳肌缆索、股四头肌髌骨滑车与膝终末螺旋锁定
 
 ### Chapter 12: Lower Leg & Achilles / 小腿与跟腱弹簧
-- Region: Crus & Ankle (小腿与踝区) | Videos: 9 | Plates: 12 | Featured Tissue: `achilles-tendon`
+- Region: Crus & Ankle (小腿与踝区) | Videos: 1 | Plates: 1 | Featured Tissue: `achilles-tendon`
 - EN Summary: Gastrocnemius-soleus convergence, Achilles elastic recoil & anterior shin dorsiflexors
 - ZH Summary: 腓肠肌-比目鱼肌会聚、跟腱弹性储能与胫骨前肌背屈控制
 
 ### Chapter 13: Foot Arches & Ankle / 踝足复合体与足弓
-- Region: Pedal Foundation (足部支撑基座) | Videos: 10 | Plates: 14 | Featured Tissue: `ankle-joint-complex`
+- Region: Pedal Foundation (足部支撑基座) | Videos: 1 | Plates: 1 | Featured Tissue: `ankle-joint-complex`
 - EN Summary: Talocrural dorsiflexion, subtalar fibularis control & plantar fascia windlass arch stiffening
 - ZH Summary: 距小腿背屈跖屈、距下关节腓骨肌防崴脚控制与足底筋膜绞盘抬弓
 
 ### Chapter 14: Jaw & Mastication / 下颌与咀嚼肌群
-- Region: Mandibular Complex (下颌区) | Videos: 6 | Plates: 9 | Featured Tissue: `sarcomere`
+- Region: Mandibular Complex (下颌区) | Videos: 0 | Plates: 0 | Featured Tissue: `sarcomere`
 - EN Summary: Temporomandibular hinge-glide, masseter leverage & temporalis fan contraction
 - ZH Summary: 颞下颌关节铰链滑动、咬肌高力矩杠杆与颞肌扇形收紧
 
 ### Chapter 15: Face & Cranium / 面部表情与颅骨
-- Region: Craniofacial (头面部) | Videos: 7 | Plates: 10 | Featured Tissue: `sarcomere`
+- Region: Craniofacial (头面部) | Videos: 0 | Plates: 0 | Featured Tissue: `sarcomere`
 - EN Summary: Dermal insertion expression rings, orbicularis sphincters & cranial bony landmarks
 - ZH Summary: 止于皮肤的表情肌环、口眼轮匝肌与颅骨表面标志
 

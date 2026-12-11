@@ -1,5 +1,6 @@
 import {
   AMBASSADOR_COMMISSION_RATE,
+  EXAM_SPRINT_PRICING,
   PLAN_PRICING,
   isAdminUser,
   type AdminOverview,
@@ -349,7 +350,8 @@ export async function demoRegister(params: {
   }
 
   let role: UserRole = 'user';
-  let plan: PlanTier = 'free';
+  let plan: PlanTier = 'pro';
+  let planExpiresAt: string | null = computePlanExpiry(null, 3);
   const existingRefCodes = new Set(store.users.map((u) => u.referralCode));
   let ownReferralCode = generateUserReferralCode(normalizedEmail, existingRefCodes);
 
@@ -358,9 +360,11 @@ export async function demoRegister(params: {
     if (invite === 'ANATOFLOW-FOUNDER-ADMIN' || invite === 'KINE-FOUNDER-ADMIN') {
       role = 'super_admin';
       plan = 'pro';
+      planExpiresAt = null;
     } else if (invite === 'BSU-FANJUNHUA-ADMIN') {
       role = 'admin';
       plan = 'pro';
+      planExpiresAt = null;
       ownReferralCode = 'bsu-fjh';
     } else {
       throw new Error(
@@ -378,7 +382,7 @@ export async function demoRegister(params: {
     nickname,
     role,
     plan,
-    planExpiresAt: null,
+    planExpiresAt,
     referredBy,
     referralCode: ownReferralCode,
     createdAt: new Date().toISOString(),
@@ -504,17 +508,27 @@ export async function demoCreateOrder(params: {
   currency: Currency;
   paymentMethod: PaymentMethod;
   discountCode?: string;
+  durationDays?: number;
   note?: string;
 }): Promise<{ order: OrderRecord; user?: UserProfile }> {
   const store = loadStore();
   const user = requireCurrentUser(store);
 
+  const isSprint14 =
+    params.plan === 'pro' &&
+    params.durationDays === EXAM_SPRINT_PRICING.durationDays;
+
   const pricing = PLAN_PRICING[params.plan];
-  let amountRmb =
-    params.currency === 'USD' ? Math.round(pricing.usd * 7.2) : pricing.rmb;
+  let amountRmb = isSprint14
+    ? params.currency === 'USD'
+      ? Math.round(EXAM_SPRINT_PRICING.usd * 7.2)
+      : EXAM_SPRINT_PRICING.rmb
+    : params.currency === 'USD'
+      ? Math.round(pricing.usd * 7.2)
+      : pricing.rmb;
 
   let appliedDiscount: RedemptionCodeRecord | undefined;
-  if (params.discountCode?.trim()) {
+  if (!isSprint14 && params.discountCode?.trim()) {
     const normalized = params.discountCode.trim().toUpperCase();
     const found = store.codes.find((c) => c.code.toUpperCase() === normalized);
     if (!found || !found.isActive || found.usedCount >= found.maxUses) {
@@ -540,6 +554,9 @@ export async function demoCreateOrder(params: {
   const isManualPending = params.paymentMethod === 'wechat_manual';
   const nowIso = new Date().toISOString();
   const noteParts: string[] = [];
+  if (isSprint14) {
+    noteParts.push('Sprint14d');
+  }
   if (appliedDiscount) {
     noteParts.push(`优惠码 ${appliedDiscount.code} (-¥${appliedDiscount.discountRmb})`);
   }
@@ -569,7 +586,7 @@ export async function demoCreateOrder(params: {
 
   let updatedUser: UserProfile | undefined;
   if (!isManualPending) {
-    upgradeUserPlan(user, params.plan, null);
+    upgradeUserPlan(user, params.plan, isSprint14 ? EXAM_SPRINT_PRICING.durationDays : null);
     updatedUser = toPublicUser(user);
   }
 
@@ -790,7 +807,12 @@ export async function demoAdminResolveOrder(
     }
     const targetUser = store.users.find((u) => u.id === order.userId);
     if (targetUser) {
-      upgradeUserPlan(targetUser, order.plan, null);
+      const isSprint14 = order.note.includes('Sprint14d');
+      upgradeUserPlan(
+        targetUser,
+        order.plan,
+        isSprint14 ? EXAM_SPRINT_PRICING.durationDays : null,
+      );
     }
   } else {
     order.status = 'rejected';
