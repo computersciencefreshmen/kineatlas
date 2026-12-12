@@ -60,9 +60,9 @@ const METRICS = [
     labelZh: '层可叠加解剖视图',
   },
   {
-    value: '15',
-    labelEn: 'Anatomical Chapters',
-    labelZh: '章完整运动解剖体系',
+    value: '11 / 15',
+    labelEn: 'Chapters Live (15-Ch Roadmap)',
+    labelZh: '章大纲已上线（16 组模型持续更新）',
   },
 ];
 

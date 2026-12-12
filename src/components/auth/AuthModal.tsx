@@ -348,14 +348,14 @@ export function AuthModal({ lang }: AuthModalProps) {
                         type="text"
                         value={adminInviteCode}
                         onChange={(e) => setAdminInviteCode(e.target.value)}
-                        placeholder="BSU-FANJUNHUA-ADMIN"
+                        placeholder="ANATO-PARTNER-XXXX"
                         className="w-full rounded-lg border border-[#E7E1DD] bg-white py-2 pl-8 pr-3 font-mono text-xs uppercase text-[#211D1B] placeholder-[#8E8781] outline-none focus:border-[#BB4D4D]"
                       />
                     </div>
                     <p className="mt-1.5 text-[11px] leading-relaxed text-[#8E8781]">
                       {isZh
-                        ? '高校导师或校园大使请输入专属激活码（如 BSU-FANJUNHUA-ADMIN），普通学习者留空即可。'
-                        : 'Enter a partner/admin code such as BSU-FANJUNHUA-ADMIN; regular students can leave this blank.'}
+                        ? '高校导师或校园大使请输入专属激活码，普通学习者留空即可。'
+                        : 'Enter your assigned partner/admin invite code; regular students can leave this blank.'}
                     </p>
                   </div>
                 )}
@@ -384,8 +384,8 @@ export function AuthModal({ lang }: AuthModalProps) {
             </button>
           </form>
 
-          {/* Demo Mode Quick-Fill Helper */}
-          {storageMode === 'demo' && (
+          {/* Demo Mode Quick-Fill Helper (Dev-only, stripped in production) */}
+          {import.meta.env.DEV && storageMode === 'demo' && (
             <div className="mt-5 rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-3.5">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8E8781]">

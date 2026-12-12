@@ -114,7 +114,9 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
-  const [storageMode, setStorageMode] = useState<StorageMode>('demo');
+  const [storageMode, setStorageMode] = useState<StorageMode>(
+    import.meta.env.PROD ? 'supabase' : 'demo',
+  );
   const [loading, setLoading] = useState<boolean>(true);
   const [capturedRef, setCapturedRef] = useState<string | null>(null);
 

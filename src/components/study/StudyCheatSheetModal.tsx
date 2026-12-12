@@ -31,7 +31,7 @@ const SEVEN_JOINTS = [
   {
     joint: '髋关节',
     type: '球窝关节 · 三轴',
-    keyPoint: '屈髋：髂腰肌 + 股直肌；伸髋：臀大肌 + 腘绳肌；单腿防骨盆对侧下坠（Trendelenburg征）：支撑侧臀中肌。',
+    keyPoint: '屈髋：髂腰肌 + 股直肌；伸髋：臀大肌 + 腘绳肌；单腿防骨盆向悬空侧下坠（Trendelenburg征）：支撑侧臀中肌。',
   },
   {
     joint: '膝关节',
@@ -41,10 +41,10 @@ const SEVEN_JOINTS = [
   {
     joint: '踝关节（距小腿 + 距下）',
     type: '滑车 + 距下联合',
-    keyPoint: '跖屈：腓肠肌+比目鱼肌→跟腱（2–6cm 少血供区）；背屈：<10cm 限制深蹲；大脚趾背伸卷紧足底腱膜绞盘抬弓。',
+    keyPoint: '跖屈：腓肠肌+比目鱼肌→跟腱（2–6cm 少血供区）；背屈：<10°（或跪姿膝触墙 <10cm）限制深蹲；足底腱膜绞盘抬弓。',
   },
   {
-    joint: '脊柱与核心呼吸链',
+    joint: '附：脊柱与核心呼吸链',
     type: '多节段微动联合',
     keyPoint: '吸气主力：胸腹膈肌（C3–C5 膈神经）下沉 1.5–4cm；腹横肌如 360° 腰带增腹内压；竖脊肌伸脊柱。',
   },
@@ -76,7 +76,6 @@ export function StudyCheatSheetModal({
 }: StudyCheatSheetModalProps) {
   const { user, capturedRef, openAuthModal } = useAuth();
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
-  const [needsSignupNotice, setNeedsSignupNotice] = useState(false);
 
   const effectiveRef = (
     overrideRefCode ||
@@ -92,10 +91,7 @@ export function StudyCheatSheetModal({
   }, [effectiveRef]);
 
   useEffect(() => {
-    if (!open) {
-      setNeedsSignupNotice(false);
-      return;
-    }
+    if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -126,15 +122,8 @@ export function StudyCheatSheetModal({
   if (!open) return null;
 
   const isZh = lang === 'zh';
-  const canPrintDirectly = Boolean(user || overrideRefCode);
 
   const handlePrintPdf = () => {
-    if (!canPrintDirectly) {
-      setNeedsSignupNotice(true);
-      onClose();
-      openAuthModal('register');
-      return;
-    }
     document.body.classList.add('anatoflow-printing-sheet');
     const cleanup = () => {
       document.body.classList.remove('anatoflow-printing-sheet');
@@ -173,16 +162,8 @@ export function StudyCheatSheetModal({
               onClick={handlePrintPdf}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#A33D3D]"
             >
-              {canPrintDirectly ? <Printer className="h-3.5 w-3.5" /> : <Gift className="h-3.5 w-3.5" />}
-              <span>
-                {canPrintDirectly
-                  ? isZh
-                    ? '打印 / 导出 A4 PDF'
-                    : 'Print / Save A4 PDF'
-                  : isZh
-                    ? '免费注册解锁打印 / 保存 PDF'
-                    : 'Sign Up Free to Export PDF'}
-              </span>
+              <Printer className="h-3.5 w-3.5" />
+              <span>{isZh ? '免费打印 / 导出 A4 PDF' : 'Print / Save A4 PDF'}</span>
             </button>
             <button
               type="button"
@@ -195,9 +176,24 @@ export function StudyCheatSheetModal({
           </div>
         </div>
 
-        {needsSignupNotice && (
-          <div className="border-b border-[#BB4D4D]/25 bg-[#F9ECEC] px-5 py-2 text-xs font-medium text-[#A33D3D]">
-            免费注册即送 3 天全站 Pro 体验 + 解锁高清 A4 期末速记 PDF 导出。
+        {!user && !overrideRefCode && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2E8B57]/25 bg-[#EAF6EF] px-5 py-2 text-xs text-[#1E6B4B]">
+            <span className="font-medium">
+              {isZh
+                ? '本 A4 速记手册完全免费可打印 · 10 秒免费注册即可顺带领取 3 天全站 16 组 Pro 动态模型试用（免绑卡）'
+                : 'This printable A4 guide is 100% free · Sign up free to unlock a 3-day full 16-rig Pro trial'}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                openAuthModal('register');
+              }}
+              className="inline-flex items-center gap-1 rounded-full bg-[#2E8B57] px-3 py-1 text-[11px] font-bold text-white transition hover:bg-[#236D44]"
+            >
+              <Gift className="h-3 w-3" />
+              <span>{isZh ? '免费注册领 3 天 Pro' : 'Claim 3-Day Pro Trial'}</span>
+            </button>
           </div>
         )}
 
@@ -214,7 +210,7 @@ export function StudyCheatSheetModal({
                   ANATOFLOW 肌动流 · 运动解剖学与康复实践速记卡（A4 打印版）
                 </p>
                 <h1 className="mt-1 text-xl font-extrabold text-[#211D1B] sm:text-2xl">
-                  七大关节核心机制 · 16 组必考肌群起止点 · 动作分析模板
+                  六大四肢关节 + 脊柱核心 · 16 组必考肌群起止点 · 动作分析模板
                 </h1>
                 <p className="mt-1 text-xs text-[#5E5853]">
                   扫码打开交互网页可直接拖动 60fps 肌纤维收缩、查看体表触诊与 1 分钟筛查（前 3 组及 16 张实践卡全免费）。
@@ -233,7 +229,7 @@ export function StudyCheatSheetModal({
             {/* 1. Seven Major Joints */}
             <section>
               <h2 className="mb-2 border-l-4 border-[#BB4D4D] pl-2.5 text-sm font-extrabold">
-                一、七大关节类型、运动轴与高频考点
+                一、六大四肢关节与脊柱核心链（运动轴 / 高频考点）
               </h2>
               <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                 {SEVEN_JOINTS.map((j) => (
@@ -320,7 +316,7 @@ export function StudyCheatSheetModal({
                 AnatoFlow 肌动流（{targetUrl}）· 仅作《运动解剖学》教学复习与体能评估参考，不作为医疗诊断或临床治疗承诺。
               </span>
               <span className="font-mono">
-                校园优惠码 BSU2026 · support@anatoflow.com
+                校园优惠码 BSU2026 · 客服：afdian.com/a/anatoflow
               </span>
             </footer>
           </article>

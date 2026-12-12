@@ -10,34 +10,18 @@ import type {
   UserProfile,
   UserRole,
 } from '../types/auth';
-import {
-  demoAdminCreateCodes,
-  demoAdminGetCodes,
-  demoAdminGetOrders,
-  demoAdminGetOverview,
-  demoAdminGetUsers,
-  demoAdminResolveOrder,
-  demoAdminToggleCode,
-  demoAdminUpdateUser,
-  demoCreateOrder,
-  demoGetMe,
-  demoLogin,
-  demoLogout,
-  demoRedeemCode,
-  demoRegister,
-  demoValidateDiscountCode,
-} from './demoStore';
-
-let storageModePromise: Promise<StorageMode> | null = null;
-
 export async function detectStorageMode(): Promise<StorageMode> {
+  if (import.meta.env.PROD) {
+    return 'supabase';
+  }
+
   if (storageModePromise) {
     return storageModePromise;
   }
 
   storageModePromise = (async () => {
     const controller = new AbortController();
-    const timer = window.setTimeout(() => controller.abort(), 2500);
+    const timer = window.setTimeout(() => controller.abort(), 4000);
     try {
       const res = await fetch('/api/health', {
         method: 'GET',
@@ -58,6 +42,8 @@ export async function detectStorageMode(): Promise<StorageMode> {
 
   return storageModePromise;
 }
+
+let storageModePromise: Promise<StorageMode> | null = null;
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -89,8 +75,8 @@ export async function apiLogin(
   email: string,
   password: string,
 ): Promise<{ user: UserProfile }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoLogin } = await import('./demoStore');
     return demoLogin(email, password);
   }
   return requestJson<{ user: UserProfile }>('/api/auth/login', {
@@ -106,8 +92,8 @@ export async function apiRegister(params: {
   referralCode?: string | null;
   adminInviteCode?: string;
 }): Promise<{ user: UserProfile }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoRegister } = await import('./demoStore');
     return demoRegister(params);
   }
   return requestJson<{ user: UserProfile }>('/api/auth/register', {
@@ -117,8 +103,8 @@ export async function apiRegister(params: {
 }
 
 export async function apiLogout(): Promise<void> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoLogout } = await import('./demoStore');
     return demoLogout();
   }
   await requestJson<{ ok: boolean }>('/api/auth/logout', {
@@ -130,8 +116,8 @@ export async function apiGetMe(): Promise<{
   user: UserProfile | null;
   kickedOut?: boolean;
 }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoGetMe } = await import('./demoStore');
     return demoGetMe();
   }
   try {
@@ -149,8 +135,8 @@ export async function apiGetMe(): Promise<{
 export async function apiRedeemCode(
   code: string,
 ): Promise<{ user: UserProfile; code: RedemptionCodeRecord }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoRedeemCode } = await import('./demoStore');
     return demoRedeemCode(code);
   }
   return requestJson<{ user: UserProfile; code: RedemptionCodeRecord }>(
@@ -167,8 +153,8 @@ export async function apiValidateDiscountCode(code: string): Promise<{
   code?: RedemptionCodeRecord;
   message?: string;
 }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoValidateDiscountCode } = await import('./demoStore');
     return demoValidateDiscountCode(code);
   }
   const encoded = encodeURIComponent(code.trim());
@@ -189,8 +175,8 @@ export async function apiCreateOrder(params: {
   durationDays?: number;
   note?: string;
 }): Promise<{ order: OrderRecord; user?: UserProfile }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoCreateOrder } = await import('./demoStore');
     return demoCreateOrder(params);
   }
   return requestJson<{ order: OrderRecord; user?: UserProfile }>(
@@ -203,8 +189,8 @@ export async function apiCreateOrder(params: {
 }
 
 export async function apiAdminGetOverview(): Promise<AdminOverview> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoAdminGetOverview } = await import('./demoStore');
     return demoAdminGetOverview();
   }
   return requestJson<AdminOverview>('/api/admin/overview', {
@@ -215,8 +201,8 @@ export async function apiAdminGetOverview(): Promise<AdminOverview> {
 export async function apiAdminGetUsers(
   query?: string,
 ): Promise<{ users: UserProfile[] }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoAdminGetUsers } = await import('./demoStore');
     return demoAdminGetUsers(query);
   }
   const search = query?.trim()
@@ -231,8 +217,8 @@ export async function apiAdminUpdateUser(
   userId: string,
   patch: { role?: UserRole; plan?: PlanTier; planExpiresAt?: string | null },
 ): Promise<{ user: UserProfile }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoAdminUpdateUser } = await import('./demoStore');
     return demoAdminUpdateUser(userId, patch);
   }
   return requestJson<{ user: UserProfile }>('/api/admin/users', {
@@ -244,8 +230,8 @@ export async function apiAdminUpdateUser(
 export async function apiAdminGetCodes(): Promise<{
   codes: RedemptionCodeRecord[];
 }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoAdminGetCodes } = await import('./demoStore');
     return demoAdminGetCodes();
   }
   return requestJson<{ codes: RedemptionCodeRecord[] }>('/api/admin/codes', {
@@ -263,8 +249,8 @@ export async function apiAdminCreateCodes(params: {
   maxUses: number;
   channelTag: string;
 }): Promise<{ codes: RedemptionCodeRecord[] }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoAdminCreateCodes } = await import('./demoStore');
     return demoAdminCreateCodes(params);
   }
   return requestJson<{ codes: RedemptionCodeRecord[] }>('/api/admin/codes', {
@@ -277,8 +263,8 @@ export async function apiAdminToggleCode(
   codeId: string,
   isActive: boolean,
 ): Promise<{ code: RedemptionCodeRecord }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoAdminToggleCode } = await import('./demoStore');
     return demoAdminToggleCode(codeId, isActive);
   }
   return requestJson<{ code: RedemptionCodeRecord }>('/api/admin/codes', {
@@ -290,8 +276,8 @@ export async function apiAdminToggleCode(
 export async function apiAdminGetOrders(
   status?: OrderStatus | 'all',
 ): Promise<{ orders: OrderRecord[] }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoAdminGetOrders } = await import('./demoStore');
     return demoAdminGetOrders(status);
   }
   const search =
@@ -305,8 +291,8 @@ export async function apiAdminResolveOrder(
   orderId: string,
   action: 'approve' | 'reject',
 ): Promise<{ order: OrderRecord }> {
-  const mode = await detectStorageMode();
-  if (mode === 'demo') {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoAdminResolveOrder } = await import('./demoStore');
     return demoAdminResolveOrder(orderId, action);
   }
   return requestJson<{ order: OrderRecord }>('/api/admin/orders', {

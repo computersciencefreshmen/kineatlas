@@ -4,8 +4,10 @@ import {
   Check,
   Copy,
   Crown,
+  ExternalLink,
   Gift,
   KeyRound,
+  Lock,
   LogIn,
   QrCode,
   ShieldCheck,
@@ -30,7 +32,7 @@ interface UpgradeModalProps {
   lang: Lang;
 }
 
-type ActionTab = 'wechat' | 'redeem' | 'group';
+type ActionTab = 'wechat' | 'redeem' | 'group' | 'intl';
 type PaidPlan = Exclude<PlanTier, 'free'>;
 
 export function UpgradeModal({ lang }: UpgradeModalProps) {
@@ -38,6 +40,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     user,
     isPro,
     isCreator,
+    capturedRef,
     upgradeModalOpen,
     upgradeInitialPlan,
     upgradeReason,
@@ -47,10 +50,11 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     refreshUser,
   } = useAuth();
 
-  const [currency, setCurrency] = useState<Currency>(lang === 'zh' ? 'CNY' : 'USD');
+  const isZh = lang === 'zh';
+  const currency: Currency = isZh ? 'CNY' : 'USD';
   const [selectedPlan, setSelectedPlan] = useState<PaidPlan>('pro');
   const [durationMode, setDurationMode] = useState<'lifetime' | 'sprint14'>('lifetime');
-  const [activeTab, setActiveTab] = useState<ActionTab>('wechat');
+  const [activeTab, setActiveTab] = useState<ActionTab>(isZh ? 'wechat' : 'redeem');
 
   // Discount code state
   const [discountInput, setDiscountInput] = useState('');
@@ -84,15 +88,50 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
   const [copiedUserEmail, setCopiedUserEmail] = useState(false);
 
   useEffect(() => {
-    if (upgradeModalOpen) {
-      setSelectedPlan(upgradeInitialPlan);
-      setDurationMode('lifetime');
-      setCurrency(lang === 'zh' ? 'CNY' : 'USD');
-      setOrderError(null);
-      setRedeemError(null);
-      setRedeemSuccess(null);
+    if (!upgradeModalOpen) return;
+
+    setSelectedPlan(upgradeInitialPlan);
+    setDurationMode('lifetime');
+    setActiveTab(lang === 'zh' ? 'wechat' : 'redeem');
+    setOrderError(null);
+    setRedeemError(null);
+    setRedeemSuccess(null);
+
+    if (lang !== 'zh') {
+      setAppliedDiscount(null);
+      setDiscountInput('');
+      setDiscountFeedback(null);
+      return;
     }
-  }, [upgradeModalOpen, upgradeInitialPlan, lang]);
+
+    const isBsuCampusRef = Boolean(capturedRef && /^bsu/i.test(capturedRef.trim()));
+    if (!isBsuCampusRef) return;
+
+    let cancelled = false;
+    setDiscountInput('BSU2026');
+    setValidatingDiscount(true);
+    void apiValidateDiscountCode('BSU2026')
+      .then((res) => {
+        if (cancelled) return;
+        if (res.valid && res.code) {
+          setAppliedDiscount(res.code);
+          setDiscountFeedback({
+            type: 'success',
+            text: `已自动套用北体校园码 BSU2026（立减 ¥${res.code.discountRmb}，永久 Pro 仅 ¥${Math.max(0, PLAN_PRICING.pro.rmb - res.code.discountRmb)}）`,
+          });
+        }
+      })
+      .catch(() => {
+        // Ignore auto-apply network error; user can still click manually
+      })
+      .finally(() => {
+        if (!cancelled) setValidatingDiscount(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [upgradeModalOpen, upgradeInitialPlan, lang, capturedRef]);
 
   useEffect(() => {
     if (!upgradeModalOpen) return;
@@ -395,35 +434,9 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            {/* Currency Switcher */}
-            <div
-              className="inline-flex rounded-full border border-[#E7E1DD] bg-[#F8F7F6] p-0.5"
-              role="group"
-              aria-label="Currency switcher"
-            >
-              <button
-                type="button"
-                onClick={() => setCurrency('CNY')}
-                className={`rounded-full px-3 py-1 font-mono text-xs font-semibold transition-colors ${
-                  currency === 'CNY'
-                    ? 'bg-[#211D1B] text-white shadow-sm'
-                    : 'text-[#5E5853] hover:text-[#211D1B]'
-                }`}
-              >
-                CNY ¥
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrency('USD')}
-                className={`rounded-full px-3 py-1 font-mono text-xs font-semibold transition-colors ${
-                  currency === 'USD'
-                    ? 'bg-[#211D1B] text-white shadow-sm'
-                    : 'text-[#5E5853] hover:text-[#211D1B]'
-                }`}
-              >
-                USD $
-              </button>
-            </div>
+            <span className="hidden rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1 font-mono text-[11px] font-semibold text-[#5E5853] sm:inline-flex">
+              {currency === 'CNY' ? 'RMB ¥' : 'USD $'}
+            </span>
 
             <button
               type="button"
@@ -475,24 +488,38 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </div>
 
                 <h3 className="mt-3 text-lg font-extrabold text-[#211D1B]">
-                  {lang === 'zh' ? 'Pro 永久买断' : 'Pro Lifetime'}
+                  {isSprint14Selected
+                    ? lang === 'zh'
+                      ? 'Pro 期末 14 天冲刺包'
+                      : 'Pro 14-Day Exam Pass'
+                    : lang === 'zh'
+                      ? 'Pro 永久买断'
+                      : 'Pro Lifetime'}
                 </h3>
 
                 <div className="mt-2 flex items-baseline gap-2.5">
                   <span className="font-mono text-3xl font-extrabold tabular-nums text-[#211D1B]">
-                    {currency === 'CNY'
-                      ? `¥${pricingSummary.pro.finalRmb}`
-                      : `$${pricingSummary.pro.finalUsd}`}
+                    {isSprint14Selected
+                      ? currency === 'CNY'
+                        ? `¥${EXAM_SPRINT_PRICING.rmb}`
+                        : `$${EXAM_SPRINT_PRICING.usd}`
+                      : currency === 'CNY'
+                        ? `¥${pricingSummary.pro.finalRmb}`
+                        : `$${pricingSummary.pro.finalUsd}`}
                   </span>
-                  {pricingSummary.pro.hasDiscount && currency === 'CNY' && (
+                  {!isSprint14Selected && pricingSummary.pro.hasDiscount && currency === 'CNY' && (
                     <span className="font-mono text-sm text-[#8E8781] line-through tabular-nums">
                       ¥{pricingSummary.pro.rmb}
                     </span>
                   )}
                   <span className="font-mono text-sm text-[#8E8781] line-through tabular-nums">
-                    {currency === 'CNY'
-                      ? `¥${pricingSummary.pro.rmbOriginal}`
-                      : `$${pricingSummary.pro.usdOriginal}`}
+                    {isSprint14Selected
+                      ? currency === 'CNY'
+                        ? `¥${EXAM_SPRINT_PRICING.rmbOriginal}`
+                        : `$${EXAM_SPRINT_PRICING.usdOriginal}`
+                      : currency === 'CNY'
+                        ? `¥${pricingSummary.pro.rmbOriginal}`
+                        : `$${pricingSummary.pro.usdOriginal}`}
                   </span>
                 </div>
 
@@ -646,7 +673,8 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
             </div>
           </div>
 
-          {/* Campus / Promo Discount Code Bar */}
+          {/* Campus / Promo Discount Code Bar (CNY / ZH only) */}
+          {isZh && !isSprint14Selected && (
           <div className="mt-4 rounded-xl border border-[#E7E1DD] bg-white p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-2.5">
@@ -727,9 +755,11 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
               </p>
             )}
           </div>
+          )}
 
-          {/* 3 Action Tabs */}
+          {/* Action Tabs (Locale-strict: CNY 3 tabs vs USD 2 tabs) */}
           <div className="mt-5 overflow-hidden rounded-2xl border border-[#E7E1DD] bg-white">
+            {isZh ? (
             <div className="grid grid-cols-3 border-b border-[#E7E1DD] bg-[#F8F7F6]">
               <button
                 type="button"
@@ -741,7 +771,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 }`}
               >
                 <QrCode className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">微信 / 支付宝扫码开通</span>
+                <span className="truncate">微信 / 支付宝扫码</span>
               </button>
               <button
                 type="button"
@@ -753,7 +783,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 }`}
               >
                 <KeyRound className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">兑换码 / 7天体验码激活</span>
+                <span className="truncate">兑换码 / 7天体验码</span>
               </button>
               <button
                 type="button"
@@ -768,106 +798,153 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 <span className="truncate">高校 / 北体团购 (5人 ¥49/人)</span>
               </button>
             </div>
+            ) : (
+            <div className="grid grid-cols-2 border-b border-[#E7E1DD] bg-[#F8F7F6]">
+              <button
+                type="button"
+                onClick={() => setActiveTab('redeem')}
+                className={`flex items-center justify-center gap-1.5 border-r border-[#E7E1DD] px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
+                  activeTab === 'redeem'
+                    ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                <KeyRound className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Redeem Activation Code</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('intl')}
+                className={`flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
+                  activeTab === 'intl'
+                    ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Get License Key ({displayPrice})</span>
+              </button>
+            </div>
+            )}
 
             <div className="p-5">
-              {/* Tab 1: WeChat Pay / Manual Verification */}
-              {activeTab === 'wechat' && (
+              {/* Tab 1: WeChat / Alipay Manual Verification (ZH only) */}
+              {isZh && activeTab === 'wechat' && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
-                  {/* Left: Dual-QR WeChat & Alipay Cashier */}
+                  {/* Left: Login-gated Dual-QR WeChat & Alipay Cashier */}
                   <div className="rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-4 md:col-span-5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8E8781]">
-                        {lang === 'zh' ? '0手续费官方直付' : 'DIRECT QR PAY · 0% FEE'}
+                      <span className="font-mono text-[10px] font-semibold text-[#8E8781]">
+                        人工核验开通（约 5–15 分钟）
                       </span>
                       <span className="rounded-full bg-[#EAF6EF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
                         {displayPrice}
                       </span>
                     </div>
 
-                    {/* WeChat / Alipay Channel Switcher */}
-                    <div className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-xl border border-[#E7E1DD] bg-white p-1">
-                      <button
-                        type="button"
-                        onClick={() => setQrChannel('wechat')}
-                        className={`rounded-lg py-1.5 text-xs font-bold transition-all ${
-                          qrChannel === 'wechat'
-                            ? 'bg-[#07C160] text-white shadow-sm'
-                            : 'text-[#5E5853] hover:text-[#211D1B]'
-                        }`}
-                      >
-                        {lang === 'zh' ? '微信支付' : 'WeChat Pay'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setQrChannel('alipay')}
-                        className={`rounded-lg py-1.5 text-xs font-bold transition-all ${
-                          qrChannel === 'alipay'
-                            ? 'bg-[#1677FF] text-white shadow-sm'
-                            : 'text-[#5E5853] hover:text-[#211D1B]'
-                        }`}
-                      >
-                        {lang === 'zh' ? '支付宝' : 'Alipay'}
-                      </button>
-                    </div>
-
-                    <div className="mt-3 rounded-xl border border-[#E7E1DD] bg-white p-3 text-center shadow-sm">
-                      <img
-                        src={qrChannel === 'wechat' ? '/pay-wechat.jpg' : '/pay-alipay.jpg'}
-                        alt={
-                          qrChannel === 'wechat'
-                            ? '微信收款码 Henry (**宇)'
-                            : '支付宝收款码 (**宇)'
-                        }
-                        className="mx-auto w-48 rounded-lg object-contain sm:w-52"
-                      />
-                      <p className="mt-2 text-[11px] font-semibold text-[#211D1B]">
-                        {qrChannel === 'wechat'
-                          ? lang === 'zh'
-                            ? `微信扫码或长按识别支付 ${displayPrice} · 收款人：Henry (**宇)`
-                            : `Scan with WeChat for ${displayPrice} · Henry (**宇)`
-                          : lang === 'zh'
-                            ? `支付宝扫一扫支付 ${displayPrice} · 收款人：**宇`
-                            : `Scan with Alipay for ${displayPrice} · **宇`}
-                      </p>
-
-                      {user && (
-                        <div className="mt-2.5 flex items-center justify-between gap-1.5 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-2.5 py-1.5 text-left">
-                          <div className="min-w-0">
-                            <span className="block font-mono text-[9px] uppercase text-[#8E8781]">
-                              {lang === 'zh' ? '转账备注填此注册邮箱' : 'Paste Email in Memo'}
-                            </span>
-                            <span className="block truncate font-mono text-[11px] font-semibold text-[#211D1B]">
-                              {user.email}
-                            </span>
-                          </div>
+                    {!user ? (
+                      <div className="mt-3 rounded-xl border border-[#E7E1DD] bg-white p-5 text-center shadow-sm">
+                        <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[#F9ECEC] text-[#BB4D4D]">
+                          <Lock className="h-5 w-5" />
+                        </div>
+                        <h4 className="mt-3 text-xs font-extrabold text-[#211D1B]">
+                          登录后展示收款码并绑定订单
+                        </h4>
+                        <p className="mt-1.5 text-[11px] leading-relaxed text-[#5E5853]">
+                          免费注册立即获赠 <strong className="text-[#2E8B57]">3 天全站 16 组 Pro 试用</strong>，满意后再升级；登录后可扫码或直接用兑换码开通。
+                        </p>
+                      </div>
+                    ) : (
+                      <>
+                        {/* WeChat / Alipay Channel Switcher */}
+                        <div className="mt-2.5 grid grid-cols-2 gap-1.5 rounded-xl border border-[#E7E1DD] bg-white p-1">
                           <button
                             type="button"
-                            onClick={handleCopyUserEmail}
-                            className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#E7E1DD] bg-white px-2 py-1 text-[10px] font-semibold text-[#211D1B] hover:border-[#BB4D4D]/40"
+                            onClick={() => setQrChannel('wechat')}
+                            className={`rounded-lg py-1.5 text-xs font-bold transition-all ${
+                              qrChannel === 'wechat'
+                                ? 'bg-[#07C160] text-white shadow-sm'
+                                : 'text-[#5E5853] hover:text-[#211D1B]'
+                            }`}
                           >
-                            {copiedUserEmail ? (
-                              <>
-                                <Check className="h-3 w-3 text-[#2E8B57]" />
-                                <span className="text-[#2E8B57]">
-                                  {lang === 'zh' ? '已复制' : 'Copied'}
-                                </span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="h-3 w-3" />
-                                <span>{lang === 'zh' ? '复制' : 'Copy'}</span>
-                              </>
-                            )}
+                            微信支付
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setQrChannel('alipay')}
+                            className={`rounded-lg py-1.5 text-xs font-bold transition-all ${
+                              qrChannel === 'alipay'
+                                ? 'bg-[#1677FF] text-white shadow-sm'
+                                : 'text-[#5E5853] hover:text-[#211D1B]'
+                            }`}
+                          >
+                            支付宝
                           </button>
                         </div>
-                      )}
-                    </div>
+
+                        <div className="mt-3 rounded-xl border border-[#E7E1DD] bg-white p-3 text-center shadow-sm">
+                          <img
+                            key={qrChannel}
+                            src={qrChannel === 'wechat' ? '/pay-wechat.jpg' : '/pay-alipay.jpg'}
+                            alt={
+                              qrChannel === 'wechat'
+                                ? '微信收款码 Henry (**宇)'
+                                : '支付宝收款码 (**宇)'
+                            }
+                            className="mx-auto w-48 rounded-lg object-contain sm:w-52"
+                          />
+                          <p className="mt-2 text-[11px] font-semibold text-[#211D1B]">
+                            {qrChannel === 'wechat'
+                              ? `微信扫码或长按识别支付 ${displayPrice} · 收款人：Henry (**宇)`
+                              : `支付宝扫一扫支付 ${displayPrice} · 收款人：**宇`}
+                          </p>
+
+                          <div className="mt-2.5 flex items-center justify-between gap-1.5 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-2.5 py-1.5 text-left">
+                            <div className="min-w-0">
+                              <span className="block font-mono text-[9px] uppercase text-[#8E8781]">
+                                转账备注填此注册邮箱
+                              </span>
+                              <span className="block truncate font-mono text-[11px] font-semibold text-[#211D1B]">
+                                {user.email}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={handleCopyUserEmail}
+                              className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#E7E1DD] bg-white px-2 py-1 text-[10px] font-semibold text-[#211D1B] hover:border-[#BB4D4D]/40"
+                            >
+                              {copiedUserEmail ? (
+                                <>
+                                  <Check className="h-3 w-3 text-[#2E8B57]" />
+                                  <span className="text-[#2E8B57]">已复制</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="h-3 w-3" />
+                                  <span>复制</span>
+                                </>
+                              )}
+                            </button>
+                          </div>
+                        </div>
+                      </>
+                    )}
 
                     <ol className="mt-3 space-y-1 text-[11px] text-[#5E5853]">
-                      <li>1. 确认右侧金额（已支持 BSU2026 立减 ¥30）</li>
-                      <li>2. 使用微信或支付宝扫码支付 {displayPrice}（备注邮箱）</li>
-                      <li>3. 右侧填好支付凭证提交，管理员核验后立即秒开 Pro</li>
+                      <li>1. 确认右侧金额（校园码 BSU2026 立减 ¥30）</li>
+                      <li>2. 登录后使用微信/支付宝支付 {displayPrice}（备注邮箱）</li>
+                      <li>3. 提交凭证后管理员人工核验，通常 5–15 分钟内开通</li>
                     </ol>
+
+                    <a
+                      href="https://afdian.com/a/anatoflow"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#BB4D4D]/30 bg-white px-3 py-2 text-[11px] font-bold text-[#BB4D4D] transition-colors hover:bg-[#F9ECEC]/60"
+                    >
+                      <span>不想扫个人码？去爱发电官方店下单购码</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
                   </div>
 
                   {/* Right: Order Summary & Proof Submission */}
@@ -943,7 +1020,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                       <div className="mt-4 rounded-xl border border-[#2E8B57]/35 bg-[#EAF6EF] p-4">
                         <div className="flex items-center gap-2 text-sm font-bold text-[#2E8B57]">
                           <ShieldCheck className="h-4 w-4" />
-                          <span>付款凭证已提交，进入极速审核队列</span>
+                          <span>付款凭证已提交，等待管理员人工核验（预计 5–15 分钟）</span>
                         </div>
                         <div className="mt-2 space-y-1 font-mono text-[11px] text-[#211D1B]">
                           <div>订单号：{createdOrder.outTradeNo}</div>
@@ -1008,15 +1085,36 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                     </div>
                     <div>
                       <h4 className="text-sm font-bold text-[#211D1B]">
-                        输入兑换码或 7 天体验码，秒级解锁权限
+                        {isZh
+                          ? '输入兑换码或 7 天体验码，秒级解锁权限'
+                          : 'Redeem an Activation or 7-Day Trial Code'}
                       </h4>
                       <p className="mt-1 text-xs leading-relaxed text-[#5E5853]">
-                        适用于北体大校园大使发放的 7 天 Pro 体验码（如{' '}
-                        <code className="rounded bg-[#F8F7F6] px-1.5 py-0.5 font-mono text-[#211D1B]">
-                          BSU-TRY7-2026
-                        </code>
-                        ）、Pro 永久激活码或 Creator 创作者激活码。
+                        {isZh ? (
+                          <>
+                            适用于爱发电自助购码或北体大校园大使发放的 7 天体验码（如{' '}
+                            <code className="rounded bg-[#F8F7F6] px-1.5 py-0.5 font-mono text-[#211D1B]">
+                              BSU-TRY7-2026
+                            </code>
+                            ）、Pro 永久激活码或 Creator 创作者激活码。
+                          </>
+                        ) : (
+                          'Paste any license key purchased via Afdian or provided by your instructor to unlock all 16 rigs immediately.'
+                        )}
                       </p>
+                      <a
+                        href="https://afdian.com/a/anatoflow"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#BB4D4D] hover:underline"
+                      >
+                        <span>
+                          {isZh
+                            ? '还没有兑换码？前往爱发电官方主页购码 →'
+                            : 'Need an activation key? Get yours on Afdian →'}
+                        </span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
                     </div>
                   </div>
 
@@ -1087,8 +1185,8 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </div>
               )}
 
-              {/* Tab 3: Campus / BSU 5-Person Group Buy */}
-              {activeTab === 'group' && (
+              {/* Tab 3: Campus / BSU 5-Person Group Buy (ZH only) */}
+              {isZh && activeTab === 'group' && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
                   <div className="space-y-3 md:col-span-6">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF1FB] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2E66B8]">
@@ -1161,16 +1259,76 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                   </div>
                 </div>
               )}
+
+              {/* Tab 4: International License Checkout (EN only) */}
+              {!isZh && activeTab === 'intl' && (
+                <div className="mx-auto max-w-xl rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h4 className="text-sm font-extrabold text-[#211D1B]">
+                      Official License Store ({displayPrice} one-time)
+                    </h4>
+                    <span className="rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
+                      7-Day Refund Guarantee
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-[#5E5853]">
+                    New accounts receive an automatic 3-day full Pro trial immediately upon signup (no credit card required). To unlock forever ({displayPrice}), obtain a license key from our official Afdian store and paste it in the{' '}
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('redeem')}
+                      className="font-bold text-[#BB4D4D] underline"
+                    >
+                      Redeem Activation Code
+                    </button>{' '}
+                    tab.
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2.5">
+                    <a
+                      href="https://afdian.com/a/anatoflow"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#A33D3D]"
+                    >
+                      <span>Open Official Afdian Store</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                    {!user && (
+                      <button
+                        type="button"
+                        onClick={() => openAuthModal('register')}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2.5 text-xs font-bold text-[#211D1B] hover:border-[#211D1B]/40"
+                      >
+                        <span>Start Free 3-Day Pro Trial</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
           {/* Trust & Refund Guarantee Footer */}
           <div className="mt-4 rounded-xl border border-[#2E8B57]/25 bg-[#EAF6EF]/60 px-4 py-3 text-[11px] leading-relaxed text-[#211D1B]">
             <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-[#1E6B4B]">
-              <span>✓ 支持 7 天无理由全额退款 · 一次性付款绝不自动续费扣款</span>
-              <span className="font-mono">客服邮箱：support@anatoflow.com</span>
+              <span>
+                {isZh
+                  ? '✓ 支持 7 天无理由全额退款 · 一次性付款绝不自动续费扣款'
+                  : '✓ 7-day no-questions-asked refund · One-time payment, zero auto-renewal'}
+              </span>
+              <a
+                href="https://afdian.com/a/anatoflow"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono underline hover:text-[#BB4D4D]"
+              >
+                {isZh
+                  ? '官方客服：爱发电私信 (afdian.com/a/anatoflow)'
+                  : 'Support: afdian.com/a/anatoflow'}
+              </a>
             </div>
             <p className="mt-1 text-[#5E5853]">
-              支付遇问题可直接邮件联系客服或通过校园大使核对开通；站内康复实践卡仅作《运动解剖学》教学复习与体能评估参考，不作为医疗诊断或临床治疗承诺。
+              {isZh
+                ? '支付遇问题可直接点击上方爱发电主页私信客服或通过校园大使核对开通；站内康复实践卡仅作《运动解剖学》教学复习与体能评估参考，不作为医疗诊断或临床治疗承诺。'
+                : 'Need help with activation? Message our verified creator page on Afdian. Field Cards are strictly for educational reference, not medical diagnosis.'}
             </p>
           </div>
         </div>

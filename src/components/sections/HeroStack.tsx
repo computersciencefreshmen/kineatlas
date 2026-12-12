@@ -167,7 +167,7 @@ export function HeroStack({
 
                 const isFront = rel === 0;
                 const spec = TISSUE_MAP[id];
-                const translateX = rel * 46; // px offset scaled subtly
+                const translateX = rel * 52; // px offset scaled subtly so side badges stay clear
                 const translateY = Math.abs(rel) * 14;
                 const rotateDeg = rel * 6.5;
                 const scale = 1 - Math.abs(rel) * 0.075;
@@ -219,6 +219,9 @@ export function HeroStack({
                         {spec?.tissueTypeLabel[lang] ?? id}
                       </span>
                       <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[10px] tabular-nums text-[#8E8781]">
+                          CH.{String(spec?.chapterId ?? idx + 1).padStart(2, '0')}
+                        </span>
                         <span
                           className={`rounded-full px-2 py-0.5 font-mono text-[9px] font-bold uppercase ${
                             FREE_TISSUE_IDS.includes(id)
@@ -231,9 +234,6 @@ export function HeroStack({
                               ? '免费'
                               : 'FREE'
                             : 'PRO'}
-                        </span>
-                        <span className="font-mono text-[10px] tabular-nums text-[#8E8781]">
-                          CH.{String(spec?.chapterId ?? idx + 1).padStart(2, '0')}
                         </span>
                       </div>
                     </div>

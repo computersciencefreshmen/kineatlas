@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -11,7 +10,7 @@ import {
   Tag,
 } from 'lucide-react';
 import type { Lang, TissueId } from '../../types/anatomy';
-import { EXAM_SPRINT_PRICING, PLAN_PRICING, type Currency, type PlanTier } from '../../types/auth';
+import { EXAM_SPRINT_PRICING, PLAN_PRICING, type PlanTier } from '../../types/auth';
 
 interface UseCasesAndPlansProps {
   lang: Lang;
@@ -82,18 +81,14 @@ export function UseCasesAndPlans({
   isPro = false,
   onOpenUpgrade,
 }: UseCasesAndPlansProps) {
-  const [currency, setCurrency] = useState<Currency>(lang === 'zh' ? 'CNY' : 'USD');
-
-  useEffect(() => {
-    setCurrency(lang === 'zh' ? 'CNY' : 'USD');
-  }, [lang]);
+  const currency = lang === 'zh' ? 'CNY' : 'USD';
 
   const proPrice =
     currency === 'CNY' ? `¥${PLAN_PRICING.pro.rmb}` : `$${PLAN_PRICING.pro.usd}`;
   const proOriginal =
     currency === 'CNY'
       ? `¥${PLAN_PRICING.pro.rmbOriginal}`
-      : `$${PLAN_PRICING.pro.usdOriginal} AnatoBase`;
+      : `$${PLAN_PRICING.pro.usdOriginal}`;
 
   const creatorPrice =
     currency === 'CNY' ? `¥${PLAN_PRICING.creator.rmb}` : `$${PLAN_PRICING.creator.usd}`;
@@ -171,34 +166,8 @@ export function UseCasesAndPlans({
             <p className="mt-3 text-sm text-[#5E5853] sm:text-base">
               {lang === 'zh'
                 ? '无月费订阅绑架，支持兑换码试用、校园立减与高校 5 人团购方案。'
-                : 'No recurring subscription lock-in. Redeem trial codes, campus discounts, or group licenses.'}
+                : 'No recurring subscription lock-in. Redeem trial codes or group academic licenses.'}
             </p>
-
-            {/* RMB ¥ / USD $ Currency Switcher */}
-            <div className="mt-6 inline-flex items-center rounded-full border border-[#E7E1DD] bg-white p-1 shadow-sm">
-              <button
-                type="button"
-                onClick={() => setCurrency('CNY')}
-                className={`rounded-full px-3.5 py-1 font-mono text-xs font-semibold transition-colors ${
-                  currency === 'CNY'
-                    ? 'bg-[#211D1B] text-white'
-                    : 'text-[#5E5853] hover:text-[#211D1B]'
-                }`}
-              >
-                RMB ¥
-              </button>
-              <button
-                type="button"
-                onClick={() => setCurrency('USD')}
-                className={`rounded-full px-3.5 py-1 font-mono text-xs font-semibold transition-colors ${
-                  currency === 'USD'
-                    ? 'bg-[#211D1B] text-white'
-                    : 'text-[#5E5853] hover:text-[#211D1B]'
-                }`}
-              >
-                USD $
-              </button>
-            </div>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -298,7 +267,7 @@ export function UseCasesAndPlans({
                   <span>
                     {lang === 'zh'
                       ? `期末 14 天冲刺仅 ¥${EXAM_SPRINT_PRICING.rmb} · 校园码 BSU2026 永久 ¥69`
-                      : `14-Day Exam Pass $${EXAM_SPRINT_PRICING.usd} · BSU2026 Lifetime ¥69`}
+                      : `14-Day Exam Pass $${EXAM_SPRINT_PRICING.usd} · Lifetime $${PLAN_PRICING.pro.usd}`}
                   </span>
                 </div>
 
@@ -369,7 +338,7 @@ export function UseCasesAndPlans({
                   <span>
                     {lang === 'zh'
                       ? '5人高校团购 ¥49/人 · 支持教研室拼团'
-                      : '5-Seat Campus Group Pack: ¥49/person'}
+                      : '5-Seat Lab & Classroom Pack available'}
                   </span>
                 </div>
 
@@ -423,8 +392,8 @@ export function UseCasesAndPlans({
             </span>
             <span>
               {lang === 'zh'
-                ? '✓ 客服邮箱：support@anatoflow.com（仅作教学与评估参考，非医疗诊断）'
-                : '✓ Support: support@anatoflow.com (educational reference only)'}
+                ? '✓ 官方客服：afdian.com/a/anatoflow（仅作教学与评估参考，非医疗诊断）'
+                : '✓ Support: afdian.com/a/anatoflow (educational reference only)'}
             </span>
           </div>
         </div>

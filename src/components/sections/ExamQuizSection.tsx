@@ -66,8 +66,8 @@ const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: 3,
     tissueId: 'hip-joint-complex',
     prompt: {
-      zh: '单腿站立筛查（Trendelenburg 征）时，发现悬空侧骨盆向对侧明显下坠，提示哪块肌肉支撑无力？',
-      en: 'During a single-leg Trendelenburg test, the contralateral hip drops downward. Which muscle on the stance leg is weak?',
+      zh: '单腿站立筛查（Trendelenburg 征）时，发现骨盆向悬空侧（非支撑侧）明显下坠，提示哪块肌肉支撑无力？',
+      en: 'During a single-leg Trendelenburg test, the pelvis drops toward the unsupported swing leg. Which stance muscle is weak?',
     },
     options: {
       zh: ['A. 支撑侧髂腰肌', 'B. 支撑侧臀中肌', 'C. 悬空侧股直肌', 'D. 支撑侧腘绳肌'],
@@ -172,7 +172,7 @@ const QUIZ_QUESTIONS: QuizQuestion[] = [
       en: 'Which of the following is a bi-articular muscle crossing two joints?',
     },
     options: {
-      zh: ['A. 肱肌', 'B. 股直肌（股四头肌内唯一跨髋膝头）', 'C. 比目鱼肌', 'D. 股中间肌'],
+      zh: ['A. 肱肌', 'B. 股直肌（股四头肌中唯一跨髋、膝双关节的肌头）', 'C. 比目鱼肌', 'D. 股中间肌'],
       en: ['A. Brachialis', 'B. Rectus Femoris', 'C. Soleus', 'D. Vastus Intermedius'],
     },
     correctIndex: 1,
@@ -460,8 +460,8 @@ export function ExamQuizSection({
               ) : (
                 <div className="rounded-2xl border border-[#2E8B57]/30 bg-[#EAF6EF] px-4 py-3 text-xs font-semibold text-[#1E6B4B]">
                   {isZh
-                    ? '全部答对！你已经掌握这 10 道运动解剖高频机构考点，可以导出 A4 速记 PDF 考前再过一遍。'
-                    : 'Perfect score! Export the printable A4 Cheat Sheet below for final review.'}
+                    ? '全部答对！你已经掌握这 10 道运动解剖高频必考考点，可直接免费导出 A4 速记 PDF 考前再过一遍。'
+                    : 'Perfect score! Export the free printable A4 Cheat Sheet below for final review.'}
                 </div>
               )}
 
@@ -476,39 +476,40 @@ export function ExamQuizSection({
                       <div className="text-sm font-extrabold text-[#211D1B]">
                         {user
                           ? isZh
-                            ? '您已登录！可直接打印/保存 A4《运动解剖期末速记 PDF》'
-                            : 'Signed in! Export your printable A4 Study Cheat Sheet PDF'
+                            ? '您已登录！可直接免费打印 A4《运动解剖期末速记 PDF》或拖全站 16 组动图'
+                            : 'Signed in! Export your free A4 Cheat Sheet or scrub all 16 live rigs'
                           : isZh
-                            ? '免费注册（10 秒）→ 秒送 3 天全站 16 组 Pro + 可打印 A4 速记 PDF'
-                            : 'Free 10s Sign Up → Instant 3-Day Pro Trial + Printable A4 PDF'}
+                            ? '免费注册（10 秒）→ 秒送 3 天全站 16 组 Pro 动态模型 + 错题复盘'
+                            : 'Free 10s Sign Up → Instant 3-Day Pro Trial Across All 16 Rigs'}
                       </div>
                       <p className="mt-0.5 text-xs text-[#5E5853]">
                         {isZh
-                          ? '含七大关节考点、16 组中英起止点表、俯卧撑/深蹲/投篮动作分析模板（无需绑卡）。'
-                          : 'Includes 7 joint tables, 16 origin/insertion cards, and movement analysis templates.'}
+                          ? '无需绑卡，注册后 13 组 Pro 关节与肌群动图全部可拖；A4 期末速记 PDF 免注册即可直接打印保存。'
+                          : 'No card required — unlock all 13 Pro rigs for 3 days. Printable A4 study PDF is free to print directly.'}
                       </p>
                     </div>
                   </div>
 
-                  {user ? (
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={onOpenCheatSheet}
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#211D1B] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#BB4D4D]"
+                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-bold text-[#211D1B] transition hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
                     >
-                      <FileText className="h-4 w-4" />
-                      <span>{isZh ? '一键导出 A4 PDF' : 'Print A4 Cheat Sheet'}</span>
+                      <FileText className="h-3.5 w-3.5 text-[#2E8B57]" />
+                      <span>{isZh ? '免费打印 A4 PDF' : 'Free A4 PDF'}</span>
                     </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => openAuthModal('register')}
-                      className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#A33D3D]"
-                    >
-                      <Gift className="h-4 w-4" />
-                      <span>{isZh ? '免费注册领 3 天 Pro + PDF' : 'Sign Up for Free 3-Day Pro'}</span>
-                    </button>
-                  )}
+                    {!user && (
+                      <button
+                        type="button"
+                        onClick={() => openAuthModal('register')}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#A33D3D]"
+                      >
+                        <Gift className="h-3.5 w-3.5" />
+                        <span>{isZh ? '免费注册领 3 天全站 Pro' : 'Claim Free 3-Day Pro'}</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

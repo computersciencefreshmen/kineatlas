@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUp, Code2, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUp, Code2, Sparkles, X } from 'lucide-react';
 import { TISSUES, TISSUE_MAP } from '../../data/tissues';
 import type { Lang, TissueId } from '../../types/anatomy';
 import { buildRoutePath } from '../../utils/routing';
@@ -16,18 +16,22 @@ export function FooterAndStickyBar({
   onOpenStudio,
 }: FooterAndStickyBarProps) {
   const [showSticky, setShowSticky] = useState(false);
+  const [stickyDismissed, setStickyDismissed] = useState(false);
 
   useEffect(() => {
+    const isElementInViewport = (id: string) => {
+      const el = document.getElementById(id);
+      if (!el) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.top < window.innerHeight * 0.8 && rect.bottom > 120;
+    };
+
     const onScroll = () => {
-      const studioEl = document.getElementById('studio');
-      let studioInView = false;
-      if (studioEl) {
-        const rect = studioEl.getBoundingClientRect();
-        studioInView = rect.top < window.innerHeight * 0.72 && rect.bottom > 140;
-      }
+      const studioInView = isElementInViewport('studio');
+      const chaptersInView = isElementInViewport('chapters');
       const nearBottom =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 240;
-      setShowSticky(window.scrollY > 520 && !studioInView && !nearBottom);
+      setShowSticky(window.scrollY > 520 && !studioInView && !chaptersInView && !nearBottom);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -144,24 +148,24 @@ export function FooterAndStickyBar({
               </ul>
             </div>
 
-            {/* Col 4: Open Source & Vercel */}
+            {/* Col 4: Kinematics Architecture */}
             <div>
               <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#211D1B]">
-                {lang === 'zh' ? '开源与部署架构' : 'Open Source & Vercel'}
+                {lang === 'zh' ? '图谱计算与云端同步' : 'Kinematics & Cloud Sync'}
               </h4>
               <div className="mt-3 rounded-xl border border-[#E7E1DD] bg-white p-3.5 text-xs leading-relaxed">
                 <div className="flex items-center gap-1.5 font-semibold text-[#211D1B]">
                   <Code2 className="h-3.5 w-3.5 text-[#BB4D4D]" />
                   <span>
                     {lang === 'zh'
-                      ? '纯静态零后端引擎'
-                      : 'Zero-Backend Static Architecture'}
+                      ? '矢量参数化引擎'
+                      : 'Parametric SVG Kinematics'}
                   </span>
                 </div>
                 <p className="mt-1.5 text-[11px] text-[#5E5853]">
                   {lang === 'zh'
-                    ? '基于 React + TypeScript + SVG 参数化运动学构建，一键部署至 Vercel，无网络延迟即可实时拖拽相位。'
-                    : 'Powered by deterministic TypeScript kinematics and vector SVG plates. Instant edge delivery on Vercel with zero external API latency.'}
+                    ? '基于 TypeScript 参数化运动学与 SVG 矢量图层渲染，结合云端账户与授权校验，本地 60fps 无卡顿实时拖拽相位。'
+                    : 'Deterministic TypeScript kinematics and vector SVG plates synced with cloud account licensing, giving smooth 60 FPS scrubbing right in your browser.'}
                 </p>
                 <a
                   href="#top"
@@ -190,40 +194,46 @@ export function FooterAndStickyBar({
         </div>
       </footer>
 
-      {/* Scroll-Aware Sticky Bottom Bar */}
-      <div
-        className={`fixed bottom-4 left-1/2 z-40 w-[calc(100%-1.5rem)] max-w-2xl -translate-x-1/2 transition-all duration-300 ${
-          showSticky
-            ? 'translate-y-0 opacity-100'
-            : 'pointer-events-none translate-y-6 opacity-0'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-3 rounded-full border border-[#E7E1DD] bg-[#FFFFFF]/95 px-4 py-2 shadow-[0_14px_36px_rgba(33,29,27,0.16)] backdrop-blur-md sm:px-5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#BB4D4D]" />
-            <div className="min-w-0">
-              <p className="truncate text-xs font-bold text-[#211D1B] sm:text-sm">
-                {activeSpec?.name[lang] ?? selectedTissueId}
-              </p>
-              <p className="hidden truncate font-serif text-[11px] italic text-[#8E8781] sm:block">
-                {activeSpec?.latinName ?? ''}
-              </p>
+      {/* Scroll-Aware Compact Bottom-Right Dock */}
+      {!stickyDismissed && (
+        <div
+          className={`fixed bottom-4 right-4 z-40 w-auto max-w-sm transition-all duration-300 ${
+            showSticky
+              ? 'translate-y-0 opacity-100'
+              : 'pointer-events-none translate-y-6 opacity-0'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2.5 rounded-full border border-[#E7E1DD] bg-[#FFFFFF]/95 py-1.5 pl-3.5 pr-1.5 shadow-[0_14px_36px_rgba(33,29,27,0.16)] backdrop-blur-md">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-[#BB4D4D]" />
+              <div className="min-w-0">
+                <p className="max-w-[140px] truncate text-xs font-bold text-[#211D1B] sm:max-w-[170px]">
+                  {activeSpec?.name[lang] ?? selectedTissueId}
+                </p>
+              </div>
             </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={() => onOpenStudio(selectedTissueId)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>
-              {lang === 'zh' ? '打开交互工作室' : 'Open Interactive Studio'}
-            </span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
+            <button
+              type="button"
+              onClick={() => onOpenStudio(selectedTissueId)}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#BB4D4D] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+            >
+              <Sparkles className="h-3 w-3" />
+              <span>{lang === 'zh' ? '打开动图' : 'Open Studio'}</span>
+              <ArrowRight className="h-3 w-3" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStickyDismissed(true)}
+              aria-label={lang === 'zh' ? '收起悬浮条' : 'Dismiss'}
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#8E8781] transition-colors hover:bg-[#F8F7F6] hover:text-[#211D1B]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </>
   );
 }
