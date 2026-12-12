@@ -15,6 +15,7 @@ async function loadSourceData() {
     export { TISSUES, TISSUE_MAP } from './src/data/tissues.ts';
     export { CHAPTERS } from './src/data/chapters.ts';
     export { FREE_TISSUE_IDS, PLAN_PRICING } from './src/types/auth.ts';
+    export { EXAM_GUIDES } from './src/data/examGuides.ts';
   `;
 
   const result = await esbuild.build({
@@ -190,9 +191,9 @@ function buildHeadMetaHtml({
   return `    <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeHtml(description)}" />
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
-    <link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />
+${enUrl ? `    <link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />` : ''}
     <link rel="alternate" hreflang="zh-CN" href="${escapeHtml(zhUrl)}" />
-    <link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl)}" />
+    <link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl || zhUrl)}" />
     <meta property="og:type" content="${escapeHtml(ogType)}" />
     <meta property="og:site_name" content="AnatoFlow · 肌动流" />
     <meta property="og:locale" content="${ogLocale}" />
@@ -499,9 +500,134 @@ ${siblingLinks}
     </div>`;
 }
 
-function renderTemplate(templateHtml, { lang, headMetaHtml, rootHtml }) {
+function buildExamGuideRootHtml({ guide, tissueMap, allGuides }) {
+  const phaseRowsHtml = guide.phases
+    .map(
+      (p) => `              <tr class="border-b border-[#E7E1DD]">
+                <td class="px-3 py-2.5 font-bold text-[#211D1B]">${escapeHtml(p.phase)}</td>
+                <td class="px-3 py-2.5 text-[#5E5853]">${escapeHtml(p.jointAction)}</td>
+                <td class="px-3 py-2.5 text-[#211D1B]">${escapeHtml(p.primeMovers)}</td>
+                <td class="px-3 py-2.5 font-mono text-xs text-[#BB4D4D]">${escapeHtml(p.contraction)}</td>
+                <td class="px-3 py-2.5 text-xs text-[#5E5853]">${escapeHtml(p.keyCue)}</td>
+              </tr>`,
+    )
+    .join('\n');
+
+  const trapItemsHtml = guide.commonTraps
+    .map((trap) => `            <li class="rounded-xl border border-[#BB4D4D]/25 bg-[#F9ECEC]/50 px-4 py-3 text-sm text-[#211D1B]">${escapeHtml(trap)}</li>`)
+    .join('\n');
+
+  const tissueButtonsHtml = guide.recommendedTissues
+    .map((tid) => {
+      const spec = tissueMap[tid];
+      if (!spec) return '';
+      return `            <a href="/zh/anatomy/${encodeURIComponent(tid)}?ref=seo-guide" class="rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-3.5 transition hover:border-[#BB4D4D]">
+              <div class="text-sm font-bold text-[#211D1B]">${escapeHtml(spec.name.zh)} →</div>
+              <div class="font-serif text-xs italic text-[#8E8781]">${escapeHtml(spec.latinName)}</div>
+              <p class="mt-1 text-xs text-[#5E5853]">${escapeHtml(spec.tagline.zh)}</p>
+            </a>`;
+    })
+    .filter(Boolean)
+    .join('\n');
+
+  const faqItemsHtml = guide.faqs
+    .map(
+      (item) => `          <article class="rounded-xl border border-[#E7E1DD] bg-white p-4">
+            <h3 class="text-base font-bold text-[#211D1B]">${escapeHtml(item.q)}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-[#5E5853]">${escapeHtml(item.a)}</p>
+          </article>`,
+    )
+    .join('\n');
+
+  const siblingGuidesHtml = allGuides
+    .filter((g) => g.slug !== guide.slug)
+    .map(
+      (g) =>
+        `<a href="/zh/guides/${encodeURIComponent(g.slug)}" class="rounded-lg border border-[#E7E1DD] bg-white px-3 py-1.5 text-xs font-medium text-[#211D1B] hover:border-[#BB4D4D]">${escapeHtml(g.h1.split('（')[0])}</a>`,
+    )
+    .join('\n          ');
+
+  return `<div class="min-h-screen bg-[#FAF8F5] text-[#211D1B]">
+      <header class="border-b border-[#E7E1DD] bg-white/95 px-6 py-4">
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+          <a href="/zh?ref=seo-guide" class="text-base font-extrabold tracking-tight text-[#211D1B]">Anato<span class="text-[#BB4D4D]">Flow</span> 肌动流 · 运动解剖专题</a>
+          <nav class="flex flex-wrap items-center gap-3 text-xs font-semibold">
+            <a href="/zh?ref=seo-guide" class="text-[#5E5853] hover:text-[#BB4D4D]">中文首页图谱</a>
+            <a href="/zh?ref=seo-guide#exam-quiz" class="rounded-full border border-[#E7E1DD] px-3 py-1 text-[#211D1B] hover:border-[#BB4D4D]">10 题期末自测</a>
+            <a href="/zh/anatomy/biceps-brachii?ref=seo-guide" class="rounded-full bg-[#BB4D4D] px-3.5 py-1.5 text-white hover:bg-[#A33D3D]">打开 60fps 动态工作室 →</a>
+          </nav>
+        </div>
+      </header>
+      <main class="mx-auto max-w-5xl space-y-6 px-6 py-10">
+        <section class="rounded-2xl border border-[#E7E1DD] bg-white p-6 shadow-sm sm:p-8">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#BB4D4D]">${escapeHtml(guide.badge)}</span>
+          <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-[#211D1B] sm:text-3xl">${escapeHtml(guide.h1)}</h1>
+          <p class="mt-3 text-sm leading-relaxed text-[#5E5853] sm:text-base">${escapeHtml(guide.summary)}</p>
+          <div class="mt-4 rounded-xl border border-[#2E8B57]/30 bg-[#EAF6EF] px-4 py-3 text-sm font-bold text-[#1E6B4B]">
+            标准答题踩分公式：${escapeHtml(guide.examFormula)}
+          </div>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a href="/zh?ref=seo-guide#exam-quiz" class="rounded-full bg-[#BB4D4D] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#A33D3D]">免费做 10 题期末自测 &amp; 领 A4 速记 PDF →</a>
+            <a href="/zh?ref=bsu-wall" class="rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-5 py-2.5 text-xs font-bold text-[#211D1B] hover:border-[#211D1B]">注册秒送 3 天全站 16 组 Pro（校园价 ¥69）</a>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-[#E7E1DD] bg-white p-6">
+          <h2 class="text-lg font-extrabold text-[#211D1B]">一、分阶段动作分析表（关节运动 · 原动肌 · 收缩形式）</h2>
+          <div class="mt-4 overflow-x-auto rounded-xl border border-[#E7E1DD]">
+            <table class="w-full border-collapse text-left text-xs sm:text-sm">
+              <thead class="bg-[#F8F7F6] text-[#211D1B]">
+                <tr>
+                  <th class="border-b border-[#E7E1DD] px-3 py-2.5 font-bold">动作阶段</th>
+                  <th class="border-b border-[#E7E1DD] px-3 py-2.5 font-bold">关节运动</th>
+                  <th class="border-b border-[#E7E1DD] px-3 py-2.5 font-bold">核心原动肌 / 固定肌</th>
+                  <th class="border-b border-[#E7E1DD] px-3 py-2.5 font-bold">收缩形式</th>
+                  <th class="border-b border-[#E7E1DD] px-3 py-2.5 font-bold">考点精析</th>
+                </tr>
+              </thead>
+              <tbody>
+${phaseRowsHtml}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="rounded-2xl border border-[#E7E1DD] bg-white p-6">
+          <h2 class="text-lg font-extrabold text-[#211D1B]">二、考场高发易错点与代偿筛查</h2>
+          <ul class="mt-3 space-y-2.5">
+${trapItemsHtml}
+          </ul>
+        </section>
+
+        <section class="rounded-2xl border border-[#E7E1DD] bg-white p-6">
+          <h2 class="text-lg font-extrabold text-[#211D1B]">三、对应 60 FPS 动态模型直达（实时拖拽起止点与力线）</h2>
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+${tissueButtonsHtml}
+          </div>
+        </section>
+
+        <section class="space-y-3">
+          <h2 class="text-lg font-extrabold text-[#211D1B]">四、高频真题问答</h2>
+${faqItemsHtml}
+        </section>
+
+        <nav class="rounded-2xl border border-[#E7E1DD] bg-white p-5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-[#5E5853]">更多运动解剖学高频考点专题</h2>
+          <div class="mt-3 flex flex-wrap gap-2">
+          ${siblingGuidesHtml}
+          </div>
+        </nav>
+      </main>
+    </div>`;
+}
+
+function renderTemplate(templateHtml, { lang, headMetaHtml, rootHtml, stripSpaScript = false }) {
   const htmlLang = lang === 'zh' ? 'zh-CN' : 'en';
   let output = templateHtml.replace(/<html\s+lang="[^"]*"/i, `<html lang="${htmlLang}"`);
+
+  if (stripSpaScript) {
+    output = output.replace(/<script\b[^>]*\btype=["']module["'][^>]*>[\s\S]*?<\/script>/gi, '');
+  }
 
   const seoPattern = /<!--\s*SEO_META_START\s*-->[\s\S]*?<!--\s*SEO_META_END\s*-->/;
   if (!seoPattern.test(output)) {
@@ -604,7 +730,7 @@ async function main() {
   }
 
   const templateHtml = readFileSync(distIndexPath, 'utf8');
-  const { TISSUES, CHAPTERS, FREE_TISSUE_IDS, PLAN_PRICING } = await loadSourceData();
+  const { TISSUES, TISSUE_MAP, CHAPTERS, FREE_TISSUE_IDS, PLAN_PRICING, EXAM_GUIDES } = await loadSourceData();
   const offers = buildOffers(PLAN_PRICING);
 
   // 1. Render EN homepage -> dist/index.html & ZH homepage -> dist/zh/index.html
@@ -804,10 +930,81 @@ async function main() {
     }
   }
 
-  // 3. Re-sync dist/sw.js precache hash after updating dist/index.html
+  // 3. Render 6 standalone ZH exam guides -> dist/zh/guides/<slug>/index.html
+  let guidesCount = 0;
+  for (const guide of EXAM_GUIDES) {
+    const canonicalUrl = `${SITE_URL}/zh/guides/${guide.slug}`;
+    const jsonLdObj = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'LearningResource',
+          name: guide.h1,
+          headline: guide.h1,
+          description: guide.description,
+          inLanguage: 'zh-CN',
+          url: canonicalUrl,
+          educationalLevel: 'Undergraduate Sports Biomechanics & Exercise Anatomy',
+          provider: {
+            '@type': 'Organization',
+            name: 'AnatoFlow · 肌动流',
+            url: `${SITE_URL}/zh`,
+          },
+          isPartOf: {
+            '@type': 'WebApplication',
+            name: 'AnatoFlow · 肌动流',
+            url: `${SITE_URL}/zh`,
+          },
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: guide.faqs.map((item) => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.a,
+            },
+          })),
+        },
+      ],
+    };
+
+    const headMetaHtml = buildHeadMetaHtml({
+      lang: 'zh',
+      title: guide.title,
+      description: guide.description,
+      canonicalUrl,
+      enUrl: '',
+      zhUrl: canonicalUrl,
+      ogType: 'article',
+      ogImageAlt: guide.h1,
+      jsonLdObj,
+    });
+
+    const rootHtml = buildExamGuideRootHtml({
+      guide,
+      tissueMap: TISSUE_MAP,
+      allGuides: EXAM_GUIDES,
+    });
+
+    const finalHtml = renderTemplate(templateHtml, {
+      lang: 'zh',
+      headMetaHtml,
+      rootHtml,
+      stripSpaScript: true,
+    });
+
+    const outDir = path.join(DIST_DIR, 'zh', 'guides', guide.slug);
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(path.join(outDir, 'index.html'), finalHtml, 'utf8');
+    guidesCount += 1;
+  }
+
+  // 4. Re-sync dist/sw.js precache hash after updating dist/index.html
   const swSync = syncDistServiceWorkerHash();
   console.log(
-    `Prerendered 2 homepages + ${tissuePagesCount} tissue pages (${2 + tissuePagesCount} total).` +
+    `Prerendered 2 homepages + ${tissuePagesCount} tissue pages + ${guidesCount} exam guides (${2 + tissuePagesCount + guidesCount} total).` +
       (swSync ? ` Synced dist/sw.js precache hash: ${swSync.oldBuildHash} -> ${swSync.newBuildHash}` : ''),
   );
 }

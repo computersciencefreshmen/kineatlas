@@ -15,6 +15,7 @@
     { "source": "/partner/:slug", "destination": "/" },
     { "source": "/anatomy/:id", "destination": "/anatomy/:id/index.html" },
     { "source": "/zh/anatomy/:id", "destination": "/zh/anatomy/:id/index.html" },
+    { "source": "/zh/guides/:slug", "destination": "/zh/guides/:slug/index.html" },
     { "source": "/zh", "destination": "/zh/index.html" },
     {
       "source": "/((?!api/|assets/|icons/|anatomy/|zh(?:/|$)|\\.well-known/|robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|sw\\.js|manifest\\.webmanifest|.*\\.[^/]+$).*)",

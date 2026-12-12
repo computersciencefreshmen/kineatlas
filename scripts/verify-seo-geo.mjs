@@ -384,7 +384,7 @@ function checkLlmsFiles(baseDir, labelPrefix, tissues) {
   }
 }
 
-function checkSitemapXml(filePath, labelPrefix, tissues) {
+function checkSitemapXml(filePath, labelPrefix, tissues, examGuides = []) {
   if (!assert(existsSync(filePath), `${labelPrefix} exists`)) return;
   const xml = readFileSync(filePath, 'utf8');
 
@@ -399,12 +399,13 @@ function checkSitemapXml(filePath, labelPrefix, tissues) {
   const unescapedAmp = xml.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, '').includes('&');
   assert(!unescapedAmp, `${labelPrefix} has no unescaped XML ampersands`);
 
+  const expectedCount = 2 + tissues.length * 2 + examGuides.length;
   const urlBlocks = [...xml.matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
   const openUrls = (xml.match(/<url\b/g) || []).length;
   const closeUrls = (xml.match(/<\/url>/g) || []).length;
   assert(
-    openUrls === closeUrls && urlBlocks.length === 34,
-    `${labelPrefix} contains exact 34 <url> entries`,
+    openUrls === closeUrls && urlBlocks.length === expectedCount,
+    `${labelPrefix} contains exact ${expectedCount} <url> entries`,
     `found open=${openUrls}, close=${closeUrls}, blocks=${urlBlocks.length}`
   );
 
@@ -449,6 +450,11 @@ function checkSitemapXml(filePath, labelPrefix, tissues) {
         `${labelPrefix} hreflang alternates valid on ${loc}`
       );
     }
+  }
+
+  for (const guide of examGuides) {
+    const guideLoc = `https://anatoflow.com/zh/guides/${guide.slug}`;
+    assert(seenLocs.has(guideLoc), `${labelPrefix} includes ${guideLoc}`);
   }
 }
 
@@ -1404,10 +1410,12 @@ async function main() {
   const tissuesMod = await importTsModule('src/data/tissues.ts');
   const chaptersMod = await importTsModule('src/data/chapters.ts');
   const authMod = await importTsModule('src/types/auth.ts');
+  const guidesMod = await importTsModule('src/data/examGuides.ts');
 
   const TISSUES = tissuesMod.TISSUES;
   const CHAPTERS = chaptersMod.CHAPTERS;
   const FREE_TISSUE_IDS = authMod.FREE_TISSUE_IDS;
+  const EXAM_GUIDES = guidesMod.EXAM_GUIDES;
 
   assert(Array.isArray(TISSUES) && TISSUES.length === 16, 'TISSUES has exact 16 items');
   assert(Array.isArray(CHAPTERS) && CHAPTERS.length === 15, 'CHAPTERS has exact 15 items');
@@ -1415,6 +1423,7 @@ async function main() {
     Array.isArray(FREE_TISSUE_IDS) && FREE_TISSUE_IDS.length === 3,
     'FREE_TISSUE_IDS has exact 3 items'
   );
+  assert(Array.isArray(EXAM_GUIDES) && EXAM_GUIDES.length === 6, 'EXAM_GUIDES has exact 6 items');
 
   // R1 checks (public/ and dist/)
   section('R1 Technical SEO/GEO Assets (public/ and dist/)');
@@ -1429,8 +1438,8 @@ async function main() {
   checkLlmsFiles(PUBLIC_DIR, 'public/', TISSUES);
   checkLlmsFiles(DIST_DIR, 'dist/', TISSUES);
 
-  checkSitemapXml(path.join(PUBLIC_DIR, 'sitemap.xml'), 'public/sitemap.xml', TISSUES);
-  checkSitemapXml(path.join(DIST_DIR, 'sitemap.xml'), 'dist/sitemap.xml', TISSUES);
+  checkSitemapXml(path.join(PUBLIC_DIR, 'sitemap.xml'), 'public/sitemap.xml', TISSUES, EXAM_GUIDES);
+  checkSitemapXml(path.join(DIST_DIR, 'sitemap.xml'), 'dist/sitemap.xml', TISSUES, EXAM_GUIDES);
 
   // R2 checks
   section('R2 Prerendered Pages, Homepages, SW, Vercel & Routing');
@@ -1537,6 +1546,19 @@ async function main() {
         tissueSpec: t,
         lang: 'zh',
       });
+    }
+  }
+
+  for (const guide of EXAM_GUIDES) {
+    const guidePage = path.join(DIST_DIR, 'zh', 'guides', guide.slug, 'index.html');
+    if (assert(existsSync(guidePage), `dist/zh/guides/${guide.slug}/index.html exists`)) {
+      const gHtml = readFileSync(guidePage, 'utf8');
+      assert(
+        gHtml.includes(`<link rel="canonical" href="https://anatoflow.com/zh/guides/${guide.slug}" />`) &&
+          gHtml.includes(guide.h1) &&
+          !/googleapis\.com|gstatic\.com/i.test(gHtml),
+        `dist/zh/guides/${guide.slug}/index.html has canonical, title/H1, and zero external font links`
+      );
     }
   }
 

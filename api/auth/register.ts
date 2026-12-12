@@ -158,6 +158,36 @@ export default async function handler(
     return;
   }
 
+  // Viral student growth loop: award referrer +3 days Pro trial (capped at 14 days total)
+  if (referredBy) {
+    const { data: referrer } = await supabase
+      .from('kine_users')
+      .select('id, plan, plan_expires_at')
+      .ilike('referral_code', referredBy)
+      .maybeSingle<Pick<DbUserRow, 'id' | 'plan' | 'plan_expires_at'>>();
+
+    if (
+      referrer &&
+      referrer.id !== inserted.id &&
+      (referrer.plan === 'free' || referrer.plan_expires_at !== null)
+    ) {
+      const nowMs = Date.now();
+      const maxCapMs = nowMs + 14 * 86_400_000;
+      const currentMs = referrer.plan_expires_at
+        ? new Date(referrer.plan_expires_at).getTime()
+        : 0;
+      const baseMs = Math.max(nowMs, Number.isFinite(currentMs) ? currentMs : 0);
+      const nextMs = Math.min(maxCapMs, baseMs + 3 * 86_400_000);
+      await supabase
+        .from('kine_users')
+        .update({
+          plan: 'pro',
+          plan_expires_at: new Date(nextMs).toISOString(),
+        })
+        .eq('id', referrer.id);
+    }
+  }
+
   const user = mapUserRow(inserted);
   await issueTrackedSession(user, res);
 

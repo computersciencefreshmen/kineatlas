@@ -1,6 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import {
+  AFDIAN_PLAN_IDS,
   AMBASSADOR_COMMISSION_RATE,
+  buildAfdianCheckoutUrl,
   EXAM_SPRINT_PRICING,
   PLAN_PRICING,
   type Currency,
@@ -238,5 +240,21 @@ export default async function handler(
     return;
   }
 
-  res.status(201).json({ order: mapOrderRow(insertedOrder) });
+  let checkoutUrl: string | undefined;
+  if (paymentMethod === 'afdian') {
+    const planId = isSprint14
+      ? AFDIAN_PLAN_IDS.sprint14
+      : paidPlan === 'creator'
+        ? AFDIAN_PLAN_IDS.creator
+        : amountRmb <= 69
+          ? AFDIAN_PLAN_IDS.proCampus
+          : AFDIAN_PLAN_IDS.proStandard;
+    checkoutUrl = buildAfdianCheckoutUrl({
+      planId,
+      customOrderId: insertedOrder.out_trade_no,
+      remark: user.email,
+    });
+  }
+
+  res.status(201).json({ order: mapOrderRow(insertedOrder), checkoutUrl });
 }

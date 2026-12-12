@@ -48,7 +48,7 @@ interface AdminDashboardModalProps {
 }
 
 type AdminTab = 'overview' | 'users' | 'codes' | 'orders';
-type CodePreset = 'trial_7d' | 'pro_lifetime' | 'creator_lifetime' | 'discount_30';
+type CodePreset = 'trial_7d' | 'sprint_14d' | 'pro_lifetime' | 'creator_lifetime' | 'discount_30';
 type OrderFilter = 'all' | 'pending' | 'paid';
 
 const CODE_PRESET_CONFIG: Record<
@@ -66,6 +66,13 @@ const CODE_PRESET_CONFIG: Record<
     codeType: 'activate',
     plan: 'pro',
     durationDays: 7,
+    discountRmb: 0,
+  },
+  sprint_14d: {
+    label: '14天期末冲刺码 (Pro 14天)',
+    codeType: 'activate',
+    plan: 'pro',
+    durationDays: 14,
     discountRmb: 0,
   },
   pro_lifetime: {
@@ -222,8 +229,8 @@ export function AdminDashboardModal({ lang }: AdminDashboardModalProps) {
   const effectiveMode = overview?.storageMode ?? storageMode;
   const referralUrl =
     typeof window !== 'undefined'
-      ? `${window.location.origin}/?ref=${user.referralCode}`
-      : `/?ref=${user.referralCode}`;
+      ? `${window.location.origin}/zh?ref=${user.referralCode}`
+      : `https://anatoflow.com/zh?ref=${user.referralCode}`;
 
   const bsuPromoScript = `整理运动解剖和康复实操时发现一个超顺手的随身动态图谱小手册，手机浏览器打开还能存桌面离线查看👇
 刚更新了咱们最常用的【肩胛胸壁复合体(2:1节律)、肩袖四肌防撞击、髋关节(臀中肌/髋铰链)、踝关节防崴脚】实时力学动图！可以直接拖进度条看肌肉向心/离心发力，而且每块肌肉下面都有【体表触诊 + 常见代偿 + 1分钟筛查 + 激活强化动作】，平时健身房带课或康复实践随时翻太方便了。
@@ -660,13 +667,19 @@ export function AdminDashboardModal({ lang }: AdminDashboardModalProps) {
                         <th className="px-5 py-3">渠道标识 (Channel)</th>
                         <th className="px-5 py-3">归因注册数</th>
                         <th className="px-5 py-3">付费成单数</th>
+                        <th className="px-5 py-3">注册转化率</th>
                         <th className="px-5 py-3">成交金额 (¥)</th>
                         <th className="px-5 py-3">分佣 35% (¥)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E7E1DD]">
                       {overview?.channelBreakdown.length ? (
-                        overview.channelBreakdown.map((row) => (
+                        overview.channelBreakdown.map((row) => {
+                          const cvr =
+                            row.registrations > 0
+                              ? `${((row.paidOrders / row.registrations) * 100).toFixed(1)}%`
+                              : '—';
+                          return (
                           <tr key={row.channel} className="hover:bg-[#F8F7F6]/60">
                             <td className="px-5 py-3 font-mono font-bold text-[#211D1B]">
                               {row.channel}
@@ -677,6 +690,9 @@ export function AdminDashboardModal({ lang }: AdminDashboardModalProps) {
                             <td className="px-5 py-3 font-mono tabular-nums text-[#5E5853]">
                               {row.paidOrders}
                             </td>
+                            <td className="px-5 py-3 font-mono font-semibold tabular-nums text-[#BB4D4D]">
+                              {cvr}
+                            </td>
                             <td className="px-5 py-3 font-mono font-semibold tabular-nums text-[#211D1B]">
                               ¥{row.revenueRmb}
                             </td>
@@ -684,11 +700,12 @@ export function AdminDashboardModal({ lang }: AdminDashboardModalProps) {
                               ¥{row.commissionRmb}
                             </td>
                           </tr>
-                        ))
+                          );
+                        })
                       ) : (
                         <tr>
                           <td
-                            colSpan={5}
+                            colSpan={6}
                             className="px-5 py-6 text-center text-xs text-[#8E8781]"
                           >
                             暂无渠道归因数据

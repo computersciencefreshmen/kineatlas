@@ -174,12 +174,12 @@ export async function apiCreateOrder(params: {
   discountCode?: string;
   durationDays?: number;
   note?: string;
-}): Promise<{ order: OrderRecord; user?: UserProfile }> {
+}): Promise<{ order: OrderRecord; user?: UserProfile; checkoutUrl?: string }> {
   if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
     const { demoCreateOrder } = await import('./demoStore');
     return demoCreateOrder(params);
   }
-  return requestJson<{ order: OrderRecord; user?: UserProfile }>(
+  return requestJson<{ order: OrderRecord; user?: UserProfile; checkoutUrl?: string }>(
     '/api/billing/checkout',
     {
       method: 'POST',

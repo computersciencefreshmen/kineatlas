@@ -135,6 +135,14 @@ export function FooterAndStickyBar({
                 </li>
                 <li>
                   <a
+                    href="/zh/guides/sports-anatomy-exam-cheatsheet"
+                    className="hover:text-[#BB4D4D]"
+                  >
+                    {lang === 'zh' ? '动作分析考点专题' : 'Exam Biomechanics Guides (ZH)'}
+                  </a>
+                </li>
+                <li>
+                  <a
                     href="https://afdian.com/a/anatoflow"
                     target="_blank"
                     rel="noopener noreferrer"

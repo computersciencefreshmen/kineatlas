@@ -307,4 +307,52 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://anatoflow.com/zh/anatomy/sarcomere" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://anatoflow.com/anatomy/sarcomere" />
   </url>
+  <url>
+    <loc>https://anatoflow.com/zh/guides/pushup-biomechanics</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://anatoflow.com/zh/guides/pushup-biomechanics" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anatoflow.com/zh/guides/pushup-biomechanics" />
+  </url>
+  <url>
+    <loc>https://anatoflow.com/zh/guides/squat-biomechanics</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://anatoflow.com/zh/guides/squat-biomechanics" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anatoflow.com/zh/guides/squat-biomechanics" />
+  </url>
+  <url>
+    <loc>https://anatoflow.com/zh/guides/basketball-shooting-analysis</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://anatoflow.com/zh/guides/basketball-shooting-analysis" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anatoflow.com/zh/guides/basketball-shooting-analysis" />
+  </url>
+  <url>
+    <loc>https://anatoflow.com/zh/guides/pullup-biomechanics</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://anatoflow.com/zh/guides/pullup-biomechanics" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anatoflow.com/zh/guides/pullup-biomechanics" />
+  </url>
+  <url>
+    <loc>https://anatoflow.com/zh/guides/trendelenburg-gluteus-medius</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://anatoflow.com/zh/guides/trendelenburg-gluteus-medius" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anatoflow.com/zh/guides/trendelenburg-gluteus-medius" />
+  </url>
+  <url>
+    <loc>https://anatoflow.com/zh/guides/sports-anatomy-exam-cheatsheet</loc>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://anatoflow.com/zh/guides/sports-anatomy-exam-cheatsheet" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://anatoflow.com/zh/guides/sports-anatomy-exam-cheatsheet" />
+  </url>
 </urlset>

@@ -1,5 +1,7 @@
 import {
+  AFDIAN_PLAN_IDS,
   AMBASSADOR_COMMISSION_RATE,
+  buildAfdianCheckoutUrl,
   EXAM_SPRINT_PRICING,
   PLAN_PRICING,
   isAdminUser,
@@ -388,6 +390,24 @@ export async function demoRegister(params: {
     createdAt: new Date().toISOString(),
   };
 
+  if (referredBy) {
+    const referrer = store.users.find(
+      (u) => u.referralCode.toLowerCase() === referredBy.toLowerCase(),
+    );
+    if (
+      referrer &&
+      referrer.id !== newUser.id &&
+      (referrer.plan === 'free' || referrer.planExpiresAt !== null)
+    ) {
+      const nowMs = Date.now();
+      const maxCapMs = nowMs + 14 * 86_400_000;
+      const currentMs = referrer.planExpiresAt ? new Date(referrer.planExpiresAt).getTime() : 0;
+      const baseMs = Math.max(nowMs, Number.isFinite(currentMs) ? currentMs : 0);
+      referrer.plan = 'pro';
+      referrer.planExpiresAt = new Date(Math.min(maxCapMs, baseMs + 3 * 86_400_000)).toISOString();
+    }
+  }
+
   store.users.unshift(newUser);
   store.currentUserId = newUser.id;
   saveStore(store);
@@ -411,7 +431,11 @@ export async function demoGetMe(): Promise<{ user: UserProfile | null }> {
     saveStore(store);
     return { user: null };
   }
-  return { user: toPublicUser(user) };
+  const publicUser = toPublicUser(user);
+  publicUser.invitedCount = store.users.filter(
+    (u) => u.referredBy?.toLowerCase() === user.referralCode.toLowerCase(),
+  ).length;
+  return { user: publicUser };
 }
 
 export async function demoValidateDiscountCode(code: string): Promise<{
@@ -510,7 +534,7 @@ export async function demoCreateOrder(params: {
   discountCode?: string;
   durationDays?: number;
   note?: string;
-}): Promise<{ order: OrderRecord; user?: UserProfile }> {
+}): Promise<{ order: OrderRecord; user?: UserProfile; checkoutUrl?: string }> {
   const store = loadStore();
   const user = requireCurrentUser(store);
 
@@ -590,8 +614,24 @@ export async function demoCreateOrder(params: {
     updatedUser = toPublicUser(user);
   }
 
+  let checkoutUrl: string | undefined;
+  if (params.paymentMethod === 'afdian') {
+    const planId = isSprint14
+      ? AFDIAN_PLAN_IDS.sprint14
+      : params.plan === 'creator'
+        ? AFDIAN_PLAN_IDS.creator
+        : amountRmb <= 69
+          ? AFDIAN_PLAN_IDS.proCampus
+          : AFDIAN_PLAN_IDS.proStandard;
+    checkoutUrl = buildAfdianCheckoutUrl({
+      planId,
+      customOrderId: order.outTradeNo,
+      remark: user.email,
+    });
+  }
+
   saveStore(store);
-  return { order: { ...order }, user: updatedUser };
+  return { order: { ...order }, user: updatedUser, checkoutUrl };
 }
 
 export async function demoAdminGetOverview(): Promise<AdminOverview> {

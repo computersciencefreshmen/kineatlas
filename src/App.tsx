@@ -22,6 +22,7 @@ import { UpgradeModal } from './components/billing/UpgradeModal';
 import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
 import { PartnerPlaybookPage } from './components/partner/PartnerPlaybookPage';
 import { StudyCheatSheetModal } from './components/study/StudyCheatSheetModal';
+import { TrialConversionBanner } from './components/growth/TrialConversionBanner';
 
 function extractPartnerSlug(pathname: string): string | null {
   const normalized = pathname.replace(/\/+$/, '');
@@ -301,6 +302,8 @@ function AppShell() {
         </div>
       )}
 
+      <TrialConversionBanner lang={lang} />
+
       <main>
         <HeroStack
           lang={lang}
@@ -416,18 +419,22 @@ function PartnerRouteShell({
   onExitPartner: () => void;
 }) {
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
+  const [cheatSheetRefCode, setCheatSheetRefCode] = useState(slug);
   return (
     <>
       <PartnerPlaybookPage
         slug={slug}
         onExitPartner={onExitPartner}
-        onOpenCheatSheet={() => setCheatSheetOpen(true)}
+        onOpenCheatSheet={(channelRef) => {
+          setCheatSheetRefCode(channelRef || slug);
+          setCheatSheetOpen(true);
+        }}
       />
       <StudyCheatSheetModal
         open={cheatSheetOpen}
         onClose={() => setCheatSheetOpen(false)}
         lang="zh"
-        overrideRefCode={slug}
+        overrideRefCode={cheatSheetRefCode}
       />
       <AuthModal lang="zh" />
       <UpgradeModal lang="zh" />

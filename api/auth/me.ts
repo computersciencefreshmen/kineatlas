@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { clearSessionCookie, getSessionState } from '../_lib/auth.js';
-import { isSupabaseConfigured, sendDemoFallback } from '../_lib/db.js';
+import { getSupabase, isSupabaseConfigured, sendDemoFallback } from '../_lib/db.js';
 
 export default async function handler(
   req: VercelRequest,
@@ -19,6 +19,15 @@ export default async function handler(
   const { user, kickedOut } = await getSessionState(req);
   if (kickedOut) {
     clearSessionCookie(res);
+  }
+
+  if (user) {
+    const supabase = getSupabase();
+    const { count } = await supabase
+      .from('kine_users')
+      .select('id', { count: 'exact', head: true })
+      .ilike('referred_by', user.referralCode);
+    user.invitedCount = count ?? 0;
   }
 
   res.status(200).json({ user, kickedOut });

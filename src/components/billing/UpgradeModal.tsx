@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Award,
   Check,
+  CheckCircle2,
   Copy,
   Crown,
   ExternalLink,
@@ -10,11 +11,13 @@ import {
   Lock,
   LogIn,
   QrCode,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   Tag,
   Users,
   X,
+  Zap,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiCreateOrder, apiValidateDiscountCode } from '../../services/authApi';
@@ -32,7 +35,7 @@ interface UpgradeModalProps {
   lang: Lang;
 }
 
-type ActionTab = 'wechat' | 'redeem' | 'group' | 'intl';
+type ActionTab = 'afdian' | 'wechat' | 'redeem' | 'group' | 'intl';
 type PaidPlan = Exclude<PlanTier, 'free'>;
 
 export function UpgradeModal({ lang }: UpgradeModalProps) {
@@ -54,7 +57,19 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
   const currency: Currency = isZh ? 'CNY' : 'USD';
   const [selectedPlan, setSelectedPlan] = useState<PaidPlan>('pro');
   const [durationMode, setDurationMode] = useState<'lifetime' | 'sprint14'>('lifetime');
-  const [activeTab, setActiveTab] = useState<ActionTab>(isZh ? 'wechat' : 'redeem');
+  const [activeTab, setActiveTab] = useState<ActionTab>(isZh ? 'afdian' : 'redeem');
+
+  // Afdian express checkout + polling state
+  const [startingAfdian, setStartingAfdian] = useState(false);
+  const [afdianError, setAfdianError] = useState<string | null>(null);
+  const [afdianCheckout, setAfdianCheckout] = useState<{
+    order: OrderRecord;
+    checkoutUrl: string;
+    baselinePlan: PlanTier;
+    baselineExpiresAt: string | null;
+  } | null>(null);
+  const [afdianConfirmed, setAfdianConfirmed] = useState(false);
+  const [checkingPayment, setCheckingPayment] = useState(false);
 
   // Discount code state
   const [discountInput, setDiscountInput] = useState('');
@@ -92,8 +107,11 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
 
     setSelectedPlan(upgradeInitialPlan);
     setDurationMode('lifetime');
-    setActiveTab(lang === 'zh' ? 'wechat' : 'redeem');
+    setActiveTab(lang === 'zh' ? 'afdian' : 'redeem');
     setOrderError(null);
+    setAfdianError(null);
+    setAfdianCheckout(null);
+    setAfdianConfirmed(false);
     setRedeemError(null);
     setRedeemSuccess(null);
 
@@ -143,6 +161,51 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [upgradeModalOpen, closeUpgradeModal]);
+
+  useEffect(() => {
+    if (!upgradeModalOpen || !afdianCheckout || afdianConfirmed) return;
+
+    let cancelled = false;
+    let attempts = 0;
+
+    const checkUpgrade = async () => {
+      if (cancelled) return;
+      attempts += 1;
+      const latest = await refreshUser();
+      if (cancelled || !latest) return;
+
+      const { baselinePlan, baselineExpiresAt } = afdianCheckout;
+      const upgradedToLifetime =
+        (latest.plan === 'pro' || latest.plan === 'creator') &&
+        latest.planExpiresAt === null &&
+        (baselineExpiresAt !== null || baselinePlan === 'free');
+      const upgradedToCreator =
+        latest.plan === 'creator' && baselinePlan !== 'creator';
+      const extendedSprint = Boolean(
+        latest.planExpiresAt &&
+          (!baselineExpiresAt ||
+            new Date(latest.planExpiresAt).getTime() >
+              new Date(baselineExpiresAt).getTime() + 5 * 86_400_000),
+      );
+
+      if (upgradedToLifetime || upgradedToCreator || extendedSprint) {
+        setAfdianConfirmed(true);
+      }
+    };
+
+    const timer = window.setInterval(() => {
+      if (attempts >= 100) {
+        window.clearInterval(timer);
+        return;
+      }
+      void checkUpgrade();
+    }, 3000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [upgradeModalOpen, afdianCheckout, afdianConfirmed, refreshUser]);
 
   const pricingSummary = useMemo(() => {
     const discountRmb = appliedDiscount?.discountRmb ?? 0;
@@ -255,6 +318,73 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     setAppliedDiscount(null);
     setDiscountInput('');
     setDiscountFeedback(null);
+  };
+
+  const handleStartAfdianCheckout = async () => {
+    if (!user) {
+      openAuthModal('register');
+      return;
+    }
+
+    setStartingAfdian(true);
+    setAfdianError(null);
+    setAfdianConfirmed(false);
+    try {
+      const res = await apiCreateOrder({
+        plan: selectedPlan,
+        currency: 'CNY',
+        paymentMethod: 'afdian',
+        discountCode: isSprint14Selected ? undefined : appliedDiscount?.code,
+        durationDays: isSprint14Selected ? EXAM_SPRINT_PRICING.durationDays : undefined,
+        note: 'Afdian Express Checkout',
+      });
+
+      const checkoutUrl =
+        res.checkoutUrl ||
+        'https://afdian.com/a/anatoflow';
+
+      setAfdianCheckout({
+        order: res.order,
+        checkoutUrl,
+        baselinePlan: user.plan,
+        baselineExpiresAt: user.planExpiresAt,
+      });
+
+      window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setAfdianError(
+        err instanceof Error ? err.message : '创建爱发电订单失败，请重试',
+      );
+    } finally {
+      setStartingAfdian(false);
+    }
+  };
+
+  const handleManualCheckAfdianStatus = async () => {
+    if (!afdianCheckout) return;
+    setCheckingPayment(true);
+    try {
+      const latest = await refreshUser();
+      if (latest) {
+        const { baselinePlan, baselineExpiresAt } = afdianCheckout;
+        const upgraded =
+          (latest.planExpiresAt === null && (baselineExpiresAt !== null || baselinePlan === 'free')) ||
+          (latest.plan === 'creator' && baselinePlan !== 'creator') ||
+          Boolean(
+            latest.planExpiresAt &&
+              (!baselineExpiresAt ||
+                new Date(latest.planExpiresAt).getTime() >
+                  new Date(baselineExpiresAt).getTime() + 5 * 86_400_000),
+          );
+        if (upgraded) {
+          setAfdianConfirmed(true);
+        } else {
+          setAfdianError('暂未检测到到账回调（爱发电异步通知通常在 3–10 秒内到达），请稍后再点检测或改用兑换码。');
+        }
+      }
+    } finally {
+      setCheckingPayment(false);
+    }
   };
 
   const handleSubmitWechatOrder = async (e: React.FormEvent) => {
@@ -757,45 +887,57 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
           </div>
           )}
 
-          {/* Action Tabs (Locale-strict: CNY 3 tabs vs USD 2 tabs) */}
+          {/* Action Tabs (Locale-strict: CNY 4 tabs vs USD 2 tabs) */}
           <div className="mt-5 overflow-hidden rounded-2xl border border-[#E7E1DD] bg-white">
             {isZh ? (
-            <div className="grid grid-cols-3 border-b border-[#E7E1DD] bg-[#F8F7F6]">
+            <div className="grid grid-cols-2 border-b border-[#E7E1DD] bg-[#F8F7F6] sm:grid-cols-4">
               <button
                 type="button"
-                onClick={() => setActiveTab('wechat')}
-                className={`flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
-                  activeTab === 'wechat'
+                onClick={() => setActiveTab('afdian')}
+                className={`flex items-center justify-center gap-1.5 border-b border-r border-[#E7E1DD] px-2.5 py-3 text-xs font-bold transition-colors sm:border-b-0 sm:text-[12px] ${
+                  activeTab === 'afdian'
                     ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
                     : 'text-[#5E5853] hover:text-[#211D1B]'
                 }`}
               >
-                <QrCode className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">微信 / 支付宝扫码</span>
+                <Zap className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">爱发电自动开通（推荐）</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('redeem')}
-                className={`flex items-center justify-center gap-1.5 border-x border-[#E7E1DD] px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
+                className={`flex items-center justify-center gap-1.5 border-b border-[#E7E1DD] px-2.5 py-3 text-xs font-bold transition-colors sm:border-b-0 sm:border-r sm:text-[12px] ${
                   activeTab === 'redeem'
                     ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
                     : 'text-[#5E5853] hover:text-[#211D1B]'
                 }`}
               >
                 <KeyRound className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">兑换码 / 7天体验码</span>
+                <span className="truncate">兑换码 / 体验码</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('wechat')}
+                className={`flex items-center justify-center gap-1.5 border-r border-[#E7E1DD] px-2.5 py-3 text-xs font-bold transition-colors sm:text-[12px] ${
+                  activeTab === 'wechat'
+                    ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                <QrCode className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">人工扫码（备用）</span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('group')}
-                className={`flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
+                className={`flex items-center justify-center gap-1.5 px-2.5 py-3 text-xs font-bold transition-colors sm:text-[12px] ${
                   activeTab === 'group'
                     ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
                     : 'text-[#5E5853] hover:text-[#211D1B]'
                 }`}
               >
                 <Users className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">高校 / 北体团购 (5人 ¥49/人)</span>
+                <span className="truncate">5人拼团 (¥49/人)</span>
               </button>
             </div>
             ) : (
@@ -828,7 +970,162 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
             )}
 
             <div className="p-5">
-              {/* Tab 1: WeChat / Alipay Manual Verification (ZH only) */}
+              {/* Tab 0: Afdian Zero-Touch Automatic Checkout (ZH Default) */}
+              {isZh && activeTab === 'afdian' && (
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
+                  <div className="rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-4 md:col-span-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
+                        <Zap className="h-3 w-3" />
+                        平台担保 · 自动回调开通
+                      </span>
+                      <span className="font-mono text-xs font-extrabold text-[#BB4D4D]">
+                        {displayPrice}
+                      </span>
+                    </div>
+
+                    <h4 className="mt-3 text-sm font-extrabold text-[#211D1B]">
+                      通过爱发电官方收银台下单
+                    </h4>
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#5E5853]">
+                      点击右侧按钮生成带您专属订单号（<span className="font-mono">KA-...</span>）的付款链接，跳转爱发电支持<strong>微信支付 / 支付宝</strong>；平台可查订单并支持 7 天退款，支付完成后站内自动轮询同步 Pro 权限。
+                    </p>
+
+                    <div className="mt-3 space-y-1.5 rounded-lg border border-[#E7E1DD] bg-white p-3 text-[11px] text-[#5E5853]">
+                      <div>• 无需扫个人收款码，不经中间人工转账</div>
+                      <div>• 已自动匹配：{isSprint14Selected ? '¥19 期末 14 天冲刺' : selectedPlan === 'creator' ? 'Creator 商用版' : finalAmountRmb <= 69 ? '¥69 北体/早鸟永久版' : '¥99 Pro 标准永久版'}</div>
+                      <div>• 支持 7 天无理由全额退款 · 绝不自动续费</div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col justify-between md:col-span-7">
+                    <div className="rounded-xl border border-[#E7E1DD] bg-[#F7F2EF]/60 p-4">
+                      <div className="flex items-center justify-between text-xs text-[#5E5853]">
+                        <span>当前方案</span>
+                        <span className="font-bold text-[#211D1B]">
+                          {isSprint14Selected
+                            ? 'Pro 期末 14 天冲刺包（不自动续费）'
+                            : selectedPlan === 'pro'
+                              ? 'Pro 永久买断'
+                              : 'Creator 创作者版'}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between text-xs text-[#5E5853]">
+                        <span>绑定账户邮箱</span>
+                        <span className="font-mono font-semibold text-[#211D1B]">
+                          {user ? user.email : '请先免费注册/登录'}
+                        </span>
+                      </div>
+                      <div className="mt-2.5 flex items-baseline justify-between border-t border-[#E7E1DD] pt-2.5">
+                        <span className="text-xs font-bold text-[#211D1B]">应付金额</span>
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-mono text-2xl font-extrabold tabular-nums text-[#BB4D4D]">
+                            {displayPrice}
+                          </span>
+                          <span className="font-mono text-xs text-[#8E8781] line-through">
+                            {displayOriginal}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {!user ? (
+                      <div className="mt-4 rounded-xl border border-[#BB4D4D]/30 bg-[#F9ECEC]/70 p-4">
+                        <p className="text-xs font-semibold text-[#211D1B]">
+                          免费注册只需 10 秒（立即赠送 3 天全站 Pro 试用），先体验满意后再跳转爱发电付款：
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openAuthModal('register')}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#A33D3D]"
+                          >
+                            <LogIn className="h-3.5 w-3.5" />
+                            <span>免费注册领 3 天 Pro 并购买</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openAuthModal('login')}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#211D1B] hover:border-[#211D1B]/40"
+                          >
+                            已有账号登录
+                          </button>
+                        </div>
+                      </div>
+                    ) : afdianConfirmed ? (
+                      <div className="mt-4 rounded-xl border border-[#2E8B57]/35 bg-[#EAF6EF] p-4">
+                        <div className="flex items-center gap-2 text-sm font-bold text-[#2E8B57]">
+                          <CheckCircle2 className="h-5 w-5" />
+                          <span>已确认收款！全站 16 组 Pro 权限已自动激活</span>
+                        </div>
+                        <p className="mt-1.5 text-xs text-[#1E6B4B]">
+                          现在即可关闭弹窗直接拖拽全部 16 组动态模型、切换 6 层剖析视图并导出无水印高清 SVG/PNG。
+                        </p>
+                      </div>
+                    ) : afdianCheckout ? (
+                      <div className="mt-4 space-y-3 rounded-xl border border-[#BB4D4D]/30 bg-[#FAF8F5] p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#211D1B]">
+                            <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#BB4D4D]" />
+                            <span>正在等待爱发电付款回调（订单 {afdianCheckout.order.outTradeNo}）</span>
+                          </span>
+                          <span className="font-mono text-[10px] text-[#8E8781]">每 3 秒自动检测</span>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <a
+                            href={afdianCheckout.checkoutUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-bold text-white hover:bg-[#A33D3D]"
+                          >
+                            <span>重新打开爱发电收银台 ({displayPrice})</span>
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                          <button
+                            type="button"
+                            disabled={checkingPayment}
+                            onClick={() => void handleManualCheckAfdianStatus()}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-bold text-[#211D1B] hover:border-[#211D1B]/40 disabled:opacity-50"
+                          >
+                            <RefreshCw className={`h-3.5 w-3.5 ${checkingPayment ? 'animate-spin' : ''}`} />
+                            <span>{checkingPayment ? '检测中...' : '我已支付，立即检测开通'}</span>
+                          </button>
+                        </div>
+
+                        {afdianError && (
+                          <p className="text-[11px] font-medium text-[#BB4D4D]">{afdianError}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="mt-4 space-y-2.5">
+                        {afdianError && (
+                          <p className="text-xs font-medium text-[#BB4D4D]">{afdianError}</p>
+                        )}
+                        <button
+                          type="button"
+                          disabled={startingAfdian}
+                          onClick={() => void handleStartAfdianCheckout()}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-3 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#A33D3D] disabled:opacity-50 sm:text-sm"
+                        >
+                          <Zap className="h-4 w-4" />
+                          <span>
+                            {startingAfdian
+                              ? '正在生成安全付款链接...'
+                              : `一键前往爱发电安全支付 ${displayPrice}（微信 / 支付宝）`}
+                          </span>
+                          <ExternalLink className="h-4 w-4" />
+                        </button>
+                        <p className="text-center text-[11px] text-[#8E8781]">
+                          下单页已自动填入您的注册邮箱，支付完成后本页面将在 3–10 秒内自动开通；也可联系「人工扫码」备选。
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Tab 1: WeChat / Alipay Manual Verification (ZH Backup) */}
               {isZh && activeTab === 'wechat' && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
                   {/* Left: Login-gated Dual-QR WeChat & Alipay Cashier */}

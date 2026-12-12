@@ -26,7 +26,26 @@ import { PartnerVisualStudio } from './PartnerVisualStudio';
 interface PartnerPlaybookPageProps {
   slug: string;
   onExitPartner: () => void;
-  onOpenCheatSheet: () => void;
+  onOpenCheatSheet: (channelRef?: string) => void;
+}
+
+const BSU_CHANNEL_PRESETS = [
+  { id: 'bsu-fjh', label: '默认 bsu-fjh' },
+  { id: 'bsu-classrep', label: '学委群 bsu-classrep' },
+  { id: 'bsu-print', label: '打印店 bsu-print' },
+  { id: 'bsu-wall', label: '校园墙 bsu-wall' },
+  { id: 'bsu-bili', label: 'B 站 bsu-bili' },
+  { id: 'bsu-club', label: '社团现场 bsu-club' },
+] as const;
+
+function withChannelRef(urlStr: string, refCode: string): string {
+  try {
+    const parsed = new URL(urlStr);
+    parsed.searchParams.set('ref', refCode);
+    return parsed.toString();
+  } catch {
+    return urlStr;
+  }
 }
 
 type ActiveTab = 'all' | 'visuals' | 'copy' | 'rebuttals' | 'qr';
@@ -93,6 +112,7 @@ export function PartnerPlaybookPage({
   const [fetching, setFetching] = useState<boolean>(true);
   const [activeTab, setActiveTab] = useState<ActiveTab>('all');
   const [trialCodeInput, setTrialCodeInput] = useState<string>('');
+  const [selectedChannel, setSelectedChannel] = useState<string>(slug || 'bsu-fjh');
   const [selectedQrUrl, setSelectedQrUrl] = useState<string>('');
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
 
@@ -171,16 +191,25 @@ export function PartnerPlaybookPage({
     void loadPlaybook();
   }, [authLoading, loadPlaybook, user?.id, user?.role, user?.referralCode]);
 
+  const effectiveMainUrl = useMemo(
+    () => (payload ? withChannelRef(payload.mainUrl, selectedChannel) : ''),
+    [payload, selectedChannel],
+  );
+
   const qrOptions = useMemo(() => {
     if (!payload) return [];
     return [
-      { id: 'main', label: '全站主入口（推荐）', url: payload.mainUrl },
-      ...payload.deepLinks.map((d) => ({ id: d.id, label: d.label, url: d.url })),
+      { id: 'main', label: `全站主入口 (?ref=${selectedChannel})`, url: effectiveMainUrl },
+      ...payload.deepLinks.map((d) => ({
+        id: d.id,
+        label: d.label,
+        url: withChannelRef(d.url, selectedChannel),
+      })),
     ];
-  }, [payload]);
+  }, [payload, selectedChannel, effectiveMainUrl]);
 
   useEffect(() => {
-    const target = selectedQrUrl || payload?.mainUrl;
+    const target = selectedQrUrl ? withChannelRef(selectedQrUrl, selectedChannel) : effectiveMainUrl;
     if (!target) return;
     let cancelled = false;
     QRCode.toDataURL(target, {
@@ -198,7 +227,7 @@ export function PartnerPlaybookPage({
     return () => {
       cancelled = true;
     };
-  }, [payload?.mainUrl, selectedQrUrl]);
+  }, [effectiveMainUrl, selectedChannel, selectedQrUrl]);
 
   const handleDownloadQr = () => {
     if (!qrDataUrl || !payload) return;
@@ -354,11 +383,11 @@ export function PartnerPlaybookPage({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={onOpenCheatSheet}
+              onClick={() => onOpenCheatSheet(selectedChannel)}
               className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BB4D4D]/35 bg-[#F9ECEC] px-3.5 py-1.5 text-xs font-semibold text-[#BB4D4D] transition hover:bg-[#BB4D4D] hover:text-white"
             >
               <FileText className="h-3.5 w-3.5" />
-              <span>导出 A4 期末速记 PDF（带 bsu-fjh 码）</span>
+              <span>导出 A4 期末速记 PDF（带 {selectedChannel} 码）</span>
             </button>
             <button
               type="button"
@@ -400,16 +429,47 @@ export function PartnerPlaybookPage({
             </div>
           </div>
 
+          {/* 5-Channel Attribution Matrix */}
+          <div className="mt-5 rounded-2xl border border-[#E7E1DD] bg-[#FAF8F5] p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-[#211D1B]">
+                一码一渠道跟踪矩阵（切换后自动更新主链接、下方二维码与导出的 A4 速记 PDF 页脚码）：
+              </span>
+              <span className="font-mono text-[11px] font-bold text-[#BB4D4D]">
+                当前渠道：?ref={selectedChannel}
+              </span>
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {BSU_CHANNEL_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedChannel(preset.id);
+                    setSelectedQrUrl(withChannelRef(payload.mainUrl, preset.id));
+                  }}
+                  className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                    selectedChannel === preset.id
+                      ? 'bg-[#211D1B] text-white'
+                      : 'border border-[#E7E1DD] bg-white text-[#5E5853] hover:text-[#211D1B]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Primary attribution link + code */}
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E7E1DD] bg-[#FAF8F5] px-4 py-3">
               <div className="min-w-0">
-                <div className="text-[11px] font-semibold text-[#8E8781]">全站主推广链接（自动带中文界面）</div>
+                <div className="text-[11px] font-semibold text-[#8E8781]">全站主推广链接（自动带中文与 ¥69 校园价）</div>
                 <div className="truncate font-mono text-xs font-semibold text-[#211D1B]">
-                  {payload.mainUrl}
+                  {effectiveMainUrl}
                 </div>
               </div>
-              <CopyButton text={payload.mainUrl} label="复制链接" className="shrink-0" />
+              <CopyButton text={effectiveMainUrl} label="复制链接" className="shrink-0" />
             </div>
 
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E7E1DD] bg-[#FAF8F5] px-4 py-3">
@@ -667,7 +727,7 @@ export function PartnerPlaybookPage({
                   </div>
                 )}
                 <div className="mt-2 break-all text-center font-mono text-[11px] text-[#5E5853]">
-                  {selectedQrUrl || payload.mainUrl}
+                  {selectedQrUrl ? withChannelRef(selectedQrUrl, selectedChannel) : effectiveMainUrl}
                 </div>
                 <button
                   type="button"

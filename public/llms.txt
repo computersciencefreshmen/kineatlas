@@ -64,6 +64,14 @@
   - EN: https://anatoflow.com/anatomy/sarcomere — Actin & myosin filaments ratcheting between Z-discs via ATP-driven cross-bridges
   - ZH: https://anatoflow.com/zh/anatomy/sarcomere — Z线之间的微观动力单元：ATP驱动肌球蛋白横桥拉动肌动蛋白滑行
 
+## 6 High-Intent Sports Anatomy Exam Guides (ZH)
+- **俯卧撑（Push-Up）运动解剖学动作分析与必考考点** — https://anatoflow.com/zh/guides/pushup-biomechanics (俯卧撑 动作分析, 俯卧撑 原动肌, 前锯肌 翼状肩, 运动解剖学 期末大题)
+- **负重深蹲（Squat）生物力学与《运动解剖学》考点精解** — https://anatoflow.com/zh/guides/squat-biomechanics (深蹲 动作分析, 深蹲 原动肌, 股四头肌 离心收缩, 膝内扣 臀中肌, 踝背屈 受限)
+- **原地单手肩上投篮动作分析：下肢蹬伸到指腕鞭打的运动解剖解析** — https://anatoflow.com/zh/guides/basketball-shooting-analysis (单手肩上投篮 动作分析, 篮球投篮 原动肌, 动力链 运动解剖学, 三角肌前束 肱三头肌)
+- **引体向上（Pull-Up / Chin-Up）关节运动与正反握原动肌对比** — https://anatoflow.com/zh/guides/pullup-biomechanics (引体向上 动作分析, 正握反握 肱二头肌, 背阔肌 肩内收, 肱桡肌 前臂旋前)
+- **臀中肌力学杠杆与 Trendelenburg 征（单腿站立骨盆下坠）精解** — https://anatoflow.com/zh/guides/trendelenburg-gluteus-medius (Trendelenburg征, 臀中肌 单腿站立, 悬空侧骨盆下坠, 髋关节 第一类杠杆)
+- **《运动解剖学》期末高频考点速查：六大四肢关节、16 组肌群与大题公式** — https://anatoflow.com/zh/guides/sports-anatomy-exam-cheatsheet (运动解剖学 期末总结, 肌肉起止点 速记, 北体 运动解剖学 复习, 动作分析 公式)
+
 ## 15 Curriculum Chapters
 - Ch.01 Anatomy Basics (解剖基础与微观收缩) [Foundations & Micro / 基础与微观层] — Featured rig: https://anatoflow.com/anatomy/sarcomere
 - Ch.02 Spine & Breathing (脊柱、胸腔与呼吸) [Thorax & Vital Pump / 胸腔与内脏引擎] — Featured rig: https://anatoflow.com/anatomy/diaphragm

@@ -21,6 +21,7 @@ export interface UserProfile {
   planExpiresAt: string | null;
   referredBy: string | null;
   referralCode: string;
+  invitedCount?: number;
   createdAt: string;
 }
 
@@ -105,6 +106,28 @@ export const EXAM_SPRINT_PRICING = {
   usdOriginal: 19,
   durationDays: 14,
 } as const;
+
+export const AFDIAN_PLAN_IDS = {
+  sprint14: 'f6ce0456f15011f185b352540083324c',
+  proCampus: '52946df4f15411f188d552540083324c',
+  proStandard: '6db01c0af15411f19b1f52540083324c',
+  creator: '82bac6f4f15411f1b4c9525400c8052f',
+} as const;
+
+export function buildAfdianCheckoutUrl(params: {
+  planId: string;
+  customOrderId: string;
+  remark?: string;
+}): string {
+  const query = new URLSearchParams({
+    plan_id: params.planId,
+    custom_order_id: params.customOrderId,
+  });
+  if (params.remark?.trim()) {
+    query.set('remark', params.remark.trim());
+  }
+  return `https://afdian.com/order/create?${query.toString()}`;
+}
 
 export const AMBASSADOR_COMMISSION_RATE = 0.35;
 

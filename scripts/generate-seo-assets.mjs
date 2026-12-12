@@ -14,6 +14,7 @@ async function loadSourceData() {
     export { TISSUES, TISSUE_MAP } from './src/data/tissues.ts';
     export { CHAPTERS } from './src/data/chapters.ts';
     export { FREE_TISSUE_IDS, PLAN_PRICING } from './src/types/auth.ts';
+    export { EXAM_GUIDES } from './src/data/examGuides.ts';
   `;
 
   const result = await esbuild.build({
@@ -44,7 +45,7 @@ function escapeXml(str) {
     .replace(/'/g, '&apos;');
 }
 
-function buildLlmsTxt(tissues, chapters, freeTissueIds, planPricing) {
+function buildLlmsTxt(tissues, chapters, freeTissueIds, planPricing, examGuides) {
   const freeSet = new Set(freeTissueIds);
   const lines = [
     '# AnatoFlow (肌动流)',
@@ -78,6 +79,12 @@ function buildLlmsTxt(tissues, chapters, freeTissueIds, planPricing) {
 
   lines.push(
     '',
+    `## ${examGuides.length} High-Intent Sports Anatomy Exam Guides (ZH)`,
+    ...examGuides.map(
+      (g) =>
+        `- **${g.h1}** — ${SITE_URL}/zh/guides/${g.slug} (${g.keywords.join(', ')})`,
+    ),
+    '',
     `## ${chapters.length} Curriculum Chapters`,
     ...chapters.map(
       (ch) =>
@@ -89,7 +96,7 @@ function buildLlmsTxt(tissues, chapters, freeTissueIds, planPricing) {
   return lines.join('\n');
 }
 
-function buildLlmsFullTxt(tissues, chapters, freeTissueIds, planPricing) {
+function buildLlmsFullTxt(tissues, chapters, freeTissueIds, planPricing, examGuides) {
   const freeSet = new Set(freeTissueIds);
   const lines = [
     '# AnatoFlow (肌动流) — Complete Bilingual Sports Anatomy & Biomechanics Reference',
@@ -177,10 +184,22 @@ function buildLlmsFullTxt(tissues, chapters, freeTissueIds, planPricing) {
     );
   }
 
+  lines.push('## Sports Anatomy Movement Analysis & Exam Guides (ZH)');
+  for (const g of examGuides) {
+    lines.push(
+      `### ${g.h1}`,
+      `- URL: ${SITE_URL}/zh/guides/${g.slug}`,
+      `- Summary: ${g.summary}`,
+      `- Formula: ${g.examFormula}`,
+      ...g.phases.map((p) => `  - ${p.phase}: ${p.jointAction} | ${p.primeMovers} (${p.contraction})`),
+      '',
+    );
+  }
+
   return lines.join('\n');
 }
 
-function buildSitemapXml(tissues) {
+function buildSitemapXml(tissues, examGuides) {
   const lastmod = new Date().toISOString().slice(0, 10);
   const urlEntries = [];
 
@@ -198,6 +217,19 @@ function buildSitemapXml(tissues) {
     );
   }
 
+  function addZhGuideEntry(loc) {
+    urlEntries.push(
+      '  <url>',
+      `    <loc>${escapeXml(loc)}</loc>`,
+      `    <lastmod>${lastmod}</lastmod>`,
+      '    <changefreq>monthly</changefreq>',
+      '    <priority>0.85</priority>',
+      `    <xhtml:link rel="alternate" hreflang="zh-CN" href="${escapeXml(loc)}" />`,
+      `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(loc)}" />`,
+      '  </url>',
+    );
+  }
+
   addEntry(`${SITE_URL}/`, `${SITE_URL}/`, `${SITE_URL}/zh`, '1.0', 'weekly');
   addEntry(`${SITE_URL}/zh`, `${SITE_URL}/`, `${SITE_URL}/zh`, '1.0', 'weekly');
 
@@ -206,6 +238,10 @@ function buildSitemapXml(tissues) {
     const zhUrl = `${SITE_URL}/zh/anatomy/${tissue.id}`;
     addEntry(enUrl, enUrl, zhUrl, '0.9', 'monthly');
     addEntry(zhUrl, enUrl, zhUrl, '0.9', 'monthly');
+  }
+
+  for (const guide of examGuides) {
+    addZhGuideEntry(`${SITE_URL}/zh/guides/${guide.slug}`);
   }
 
   return [
@@ -219,19 +255,19 @@ function buildSitemapXml(tissues) {
 }
 
 async function main() {
-  const { TISSUES, CHAPTERS, FREE_TISSUE_IDS, PLAN_PRICING } = await loadSourceData();
+  const { TISSUES, CHAPTERS, FREE_TISSUE_IDS, PLAN_PRICING, EXAM_GUIDES } = await loadSourceData();
   mkdirSync(PUBLIC_DIR, { recursive: true });
 
-  const llmsTxt = buildLlmsTxt(TISSUES, CHAPTERS, FREE_TISSUE_IDS, PLAN_PRICING);
-  const llmsFullTxt = buildLlmsFullTxt(TISSUES, CHAPTERS, FREE_TISSUE_IDS, PLAN_PRICING);
-  const sitemapXml = buildSitemapXml(TISSUES);
+  const llmsTxt = buildLlmsTxt(TISSUES, CHAPTERS, FREE_TISSUE_IDS, PLAN_PRICING, EXAM_GUIDES);
+  const llmsFullTxt = buildLlmsFullTxt(TISSUES, CHAPTERS, FREE_TISSUE_IDS, PLAN_PRICING, EXAM_GUIDES);
+  const sitemapXml = buildSitemapXml(TISSUES, EXAM_GUIDES);
 
   writeFileSync(path.join(PUBLIC_DIR, 'llms.txt'), llmsTxt, 'utf8');
   writeFileSync(path.join(PUBLIC_DIR, 'llms-full.txt'), llmsFullTxt, 'utf8');
   writeFileSync(path.join(PUBLIC_DIR, 'sitemap.xml'), sitemapXml, 'utf8');
 
   console.log(
-    `Generated public/llms.txt, public/llms-full.txt, and public/sitemap.xml (${TISSUES.length} tissues, ${CHAPTERS.length} chapters, ${2 + TISSUES.length * 2} sitemap URLs).`,
+    `Generated public/llms.txt, public/llms-full.txt, and public/sitemap.xml (${TISSUES.length} tissues, ${CHAPTERS.length} chapters, ${2 + TISSUES.length * 2 + EXAM_GUIDES.length} sitemap URLs).`,
   );
 }
 
