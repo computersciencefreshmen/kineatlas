@@ -480,7 +480,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                     <Award className="h-3 w-3" />
                     {lang === 'zh' ? '最受欢迎 · 个人买断' : 'MOST POPULAR · LIFETIME'}
                   </span>
-                  {appliedDiscount && (
+                  {appliedDiscount && !isSprint14Selected && (
                     <span className="rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
                       已抵扣 ¥{appliedDiscount.discountRmb}
                     </span>
@@ -611,7 +611,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                     <Crown className="h-3 w-3" />
                     {lang === 'zh' ? '讲师 · 商用授权' : 'COMMERCIAL · EDUCATORS'}
                   </span>
-                  {appliedDiscount && (
+                  {appliedDiscount && !isSprint14Selected && (
                     <span className="rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
                       已抵扣 ¥{appliedDiscount.discountRmb}
                     </span>
@@ -1121,7 +1121,9 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                   {!user ? (
                     <div className="mt-4 rounded-xl border border-[#BB4D4D]/30 bg-[#F9ECEC]/70 p-4">
                       <p className="text-xs font-semibold text-[#211D1B]">
-                        请先注册或登录账号，再使用兑换码激活：
+                        {isZh
+                          ? '请先注册或登录账号，再使用兑换码激活：'
+                          : 'Please sign up or sign in first to redeem an activation code:'}
                       </p>
                       <button
                         type="button"
@@ -1129,7 +1131,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                         className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A33D3D]"
                       >
                         <LogIn className="h-3.5 w-3.5" />
-                        <span>立即注册 / 登录</span>
+                        <span>{isZh ? '立即注册 / 登录' : 'Sign Up / Sign In'}</span>
                       </button>
                     </div>
                   ) : (
@@ -1141,7 +1143,11 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                           onChange={(e) =>
                             setRedeemInput(e.target.value.toUpperCase())
                           }
-                          placeholder="输入激活码，例如 BSU-TRY7-2026"
+                          placeholder={
+                            isZh
+                              ? '输入激活码，例如 BSU-TRY7-2026'
+                              : 'Enter activation code, e.g. ANATO-PRO-XXXX'
+                          }
                           className="flex-1 rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] px-4 py-2.5 font-mono text-xs font-semibold uppercase text-[#211D1B] placeholder:text-[#8E8781] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
                         />
                         <button
@@ -1149,7 +1155,13 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                           disabled={redeeming}
                           className="rounded-xl bg-[#211D1B] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#3A3431] disabled:opacity-50"
                         >
-                          {redeeming ? '激活中...' : '立即激活'}
+                          {redeeming
+                            ? isZh
+                              ? '激活中...'
+                              : 'Activating...'
+                            : isZh
+                              ? '立即激活'
+                              : 'Activate Now'}
                         </button>
                       </div>
 
@@ -1164,19 +1176,37 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                           <div className="flex items-center gap-2 text-sm font-bold text-[#2E8B57]">
                             <ShieldCheck className="h-4 w-4" />
                             <span>
-                              兑换成功！已为您解锁{' '}
-                              {redeemSuccess.plan === 'creator'
-                                ? 'Creator 创作者版'
-                                : 'Pro 专业版'}
-                              （
-                              {redeemSuccess.durationDays
-                                ? `${redeemSuccess.durationDays} 天体验`
-                                : '永久买断'}
-                              ）
+                              {isZh ? (
+                                <>
+                                  兑换成功！已为您解锁{' '}
+                                  {redeemSuccess.plan === 'creator'
+                                    ? 'Creator 创作者版'
+                                    : 'Pro 专业版'}
+                                  （
+                                  {redeemSuccess.durationDays
+                                    ? `${redeemSuccess.durationDays} 天体验`
+                                    : '永久买断'}
+                                  ）
+                                </>
+                              ) : (
+                                <>
+                                  Activated!{' '}
+                                  {redeemSuccess.plan === 'creator'
+                                    ? 'Creator Studio'
+                                    : 'Pro Plan'}{' '}
+                                  unlocked (
+                                  {redeemSuccess.durationDays
+                                    ? `${redeemSuccess.durationDays}-Day Pass`
+                                    : 'Lifetime'}
+                                  )
+                                </>
+                              )}
                             </span>
                           </div>
                           <p className="mt-1 font-mono text-[11px] text-[#5E5853]">
-                            激活码：{redeemSuccess.code} · 全部图层与无水印导出已立即可用
+                            {isZh
+                              ? `激活码：${redeemSuccess.code} · 全部图层与无水印导出已立即可用`
+                              : `Code: ${redeemSuccess.code} · All dissection layers and watermark-free exports are ready`}
                           </p>
                         </div>
                       )}

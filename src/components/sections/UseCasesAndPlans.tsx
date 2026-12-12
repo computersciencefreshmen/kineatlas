@@ -9,6 +9,7 @@ import {
   Sparkles,
   Tag,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import type { Lang, TissueId } from '../../types/anatomy';
 import { EXAM_SPRINT_PRICING, PLAN_PRICING, type PlanTier } from '../../types/auth';
 
@@ -81,10 +82,15 @@ export function UseCasesAndPlans({
   isPro = false,
   onOpenUpgrade,
 }: UseCasesAndPlansProps) {
+  const { capturedRef } = useAuth();
   const currency = lang === 'zh' ? 'CNY' : 'USD';
+  const isBsuCampusRef =
+    lang === 'zh' && Boolean(capturedRef && /^bsu/i.test(capturedRef.trim()));
 
   const proPrice =
-    currency === 'CNY' ? `¥${PLAN_PRICING.pro.rmb}` : `$${PLAN_PRICING.pro.usd}`;
+    currency === 'CNY'
+      ? `¥${isBsuCampusRef ? Math.max(0, PLAN_PRICING.pro.rmb - 30) : PLAN_PRICING.pro.rmb}`
+      : `$${PLAN_PRICING.pro.usd}`;
   const proOriginal =
     currency === 'CNY'
       ? `¥${PLAN_PRICING.pro.rmbOriginal}`
@@ -239,12 +245,16 @@ export function UseCasesAndPlans({
                     <Crown className="h-3 w-3" />
                     {lang === 'zh' ? '推荐 · 永久买断' : 'RECOMMENDED · LIFETIME'}
                   </span>
-                  {isPro && (
+                  {isPro ? (
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF7F2] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#2E8B57]">
                       <Check className="h-3 w-3" />
                       {lang === 'zh' ? '已开通 Pro' : 'PRO ACTIVE'}
                     </span>
-                  )}
+                  ) : isBsuCampusRef ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
+                      已享北体校园价 · BSU2026
+                    </span>
+                  ) : null}
                 </div>
 
                 <h3 className="mt-4 text-xl font-extrabold text-[#211D1B]">
@@ -254,6 +264,11 @@ export function UseCasesAndPlans({
                   <span className="font-mono text-3xl font-extrabold text-[#211D1B]">
                     {proPrice}
                   </span>
+                  {isBsuCampusRef && (
+                    <span className="font-mono text-sm text-[#8E8781] line-through">
+                      ¥{PLAN_PRICING.pro.rmb}
+                    </span>
+                  )}
                   <span className="font-mono text-sm text-[#8E8781] line-through">
                     {proOriginal}
                   </span>
@@ -266,7 +281,9 @@ export function UseCasesAndPlans({
                   <Tag className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {lang === 'zh'
-                      ? `期末 14 天冲刺仅 ¥${EXAM_SPRINT_PRICING.rmb} · 校园码 BSU2026 永久 ¥69`
+                      ? isBsuCampusRef
+                        ? `已自动套用北体校园码 BSU2026（立减 ¥30）· 期末 14 天冲刺仅 ¥${EXAM_SPRINT_PRICING.rmb}`
+                        : `期末 14 天冲刺仅 ¥${EXAM_SPRINT_PRICING.rmb} · 校园码 BSU2026 永久 ¥69`
                       : `14-Day Exam Pass $${EXAM_SPRINT_PRICING.usd} · Lifetime $${PLAN_PRICING.pro.usd}`}
                   </span>
                 </div>
@@ -305,7 +322,7 @@ export function UseCasesAndPlans({
                   onClick={() => onOpenUpgrade?.('pro')}
                   className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
                 >
-                  <span>{lang === 'zh' ? '立即开通 Pro →' : 'Unlock Pro Lifetime →'}</span>
+                  <span>{lang === 'zh' ? '立即开通 Pro' : 'Unlock Pro Lifetime'}</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
               )}
