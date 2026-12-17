@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Live production SEO & GEO audit for AnatoFlow (https://anatoflow.com).
- * Validates robots.txt, sitemap.xml (34+ URLs), llms.txt, llms-full.txt,
+ * Validates robots.txt, sitemap.xml (46+ URLs), llms.txt, llms-full.txt,
  * OG images, IndexNow key file, every sitemap URL's title/canonical/JSON-LD/prerendered DOM,
  * zero external Google Fonts links, and strict 404 handling for missing routes.
  */
@@ -108,7 +108,7 @@ async function main() {
   check(sitemapRes.status === 200, '/sitemap.xml returns HTTP 200', `got ${sitemapRes.status}`);
   const sitemapXml = await sitemapRes.text();
   const rawLocs = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
-  check(rawLocs.length >= 34, '/sitemap.xml contains >= 34 <loc> URLs', `found ${rawLocs.length}`);
+  check(rawLocs.length >= 46, '/sitemap.xml contains >= 46 <loc> URLs', `found ${rawLocs.length}`);
 
   // Support testing against a preview origin while still checking every sitemap path
   const targetUrls = rawLocs.map((loc) => {

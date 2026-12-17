@@ -9,6 +9,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { QUIZ_QUESTIONS } from '../../data/examQuiz';
 import { TISSUE_MAP } from '../../data/tissues';
 import type { Lang, TissueId } from '../../types/anatomy';
 
@@ -17,188 +18,6 @@ interface ExamQuizSectionProps {
   onOpenStudio: (id?: TissueId) => void;
   onOpenCheatSheet: () => void;
 }
-
-interface QuizQuestion {
-  id: number;
-  tissueId: TissueId;
-  prompt: { zh: string; en: string };
-  options: { zh: string[]; en: string[] };
-  correctIndex: number;
-  explanation: { zh: string; en: string };
-}
-
-const QUIZ_QUESTIONS: QuizQuestion[] = [
-  {
-    id: 1,
-    tissueId: 'biceps-brachii',
-    prompt: {
-      zh: '肱二头肌的主要远端止点位于哪里？（高频起止点考题）',
-      en: 'Where is the primary distal bony insertion of the Biceps Brachii?',
-    },
-    options: {
-      zh: ['A. 尺骨鹰嘴', 'B. 桡骨粗隆（及前臂深筋膜）', 'C. 肱骨大结节', 'D. 肩胛骨喙突'],
-      en: ['A. Olecranon of ulna', 'B. Radial tuberosity (& bicipital aponeurosis)', 'C. Greater tubercle of humerus', 'D. Coracoid process'],
-    },
-    correctIndex: 1,
-    explanation: {
-      zh: '短头起于喙突、长头起于盂上结节，向下共同止于桡骨粗隆及肱二头肌腱膜——因此才能先将桡骨“拧”回旋后位，再完成屈肘。',
-      en: 'Both heads converge onto the radial tuberosity and bicipital aponeurosis, allowing it to unwrap the radius into supination before flexing the elbow.',
-    },
-  },
-  {
-    id: 2,
-    tissueId: 'scapulothoracic-complex',
-    prompt: {
-      zh: '手臂外展超过 90° 时，推动肩胛骨完成「2:1 肩肱节律上回旋」的力偶主要由哪两组肌肉构成？',
-      en: 'Which muscular force couple drives upward scapular rotation during 2:1 scapulohumeral rhythm overhead?',
-    },
-    options: {
-      zh: ['A. 菱形肌 + 胸小肌', 'B. 上/下斜方肌 + 前锯肌', 'C. 背阔肌 + 肩胛提肌', 'D. 胸大肌 + 冈下肌'],
-      en: ['A. Rhomboids + Pectoralis Minor', 'B. Upper/Lower Trapezius + Serratus Anterior', 'C. Latissimus Dorsi + Levator Scapulae', 'D. Pectoralis Major + Infraspinatus'],
-    },
-    correctIndex: 1,
-    explanation: {
-      zh: '上斜方肌上提锁骨外端、下斜方肌下拉肩胛冈内根、前锯肌抱肋前牵肩胛下角——三者形成上回旋力偶，缺前锯肌或下斜方肌就会出现翼状肩胛。',
-      en: 'Upper/lower trapezius and serratus anterior form a synchronized upward-rotation force couple; weak serratus anterior causes medial border scapular winging.',
-    },
-  },
-  {
-    id: 3,
-    tissueId: 'hip-joint-complex',
-    prompt: {
-      zh: '单腿站立筛查（Trendelenburg 征）时，发现骨盆向悬空侧（非支撑侧）明显下坠，提示哪块肌肉支撑无力？',
-      en: 'During a single-leg Trendelenburg test, the pelvis drops toward the unsupported swing leg. Which stance muscle is weak?',
-    },
-    options: {
-      zh: ['A. 支撑侧髂腰肌', 'B. 支撑侧臀中肌', 'C. 悬空侧股直肌', 'D. 支撑侧腘绳肌'],
-      en: ['A. Stance Iliopsoas', 'B. Stance Gluteus Medius', 'C. Swing Rectus Femoris', 'D. Stance Hamstrings'],
-    },
-    correctIndex: 1,
-    explanation: {
-      zh: '支撑侧臀中肌充当“第一类杠杆”外展稳姿索：当臀中肌发力不足，骨盆无法维持水平，就会向悬空侧掉胯。',
-      en: 'The stance-leg gluteus medius acts as a first-class frontal-plane stabilizer over the femoral head; weakness causes the opposite pelvis to drop.',
-    },
-  },
-  {
-    id: 4,
-    tissueId: 'quadriceps-femoris',
-    prompt: {
-      zh: '在负重深蹲「下蹲控制」阶段，股四头肌承担着阻止膝关节失控折叠的作用，此时的收缩形式是？',
-      en: 'During the controlled descent (lowering phase) of a squat, how do the quadriceps contract?',
-    },
-    options: {
-      zh: ['A. 向心收缩', 'B. 离心收缩', 'C. 等长收缩', 'D. 等速被动松弛'],
-      en: ['A. Concentric', 'B. Eccentric', 'C. Isometric', 'D. Passive relaxation'],
-    },
-    correctIndex: 1,
-    explanation: {
-      zh: '下蹲时膝关节屈曲角度增大、股四头肌肌腹被拉长同时产生制动力矩，属于典型的离心制动收缩。',
-      en: 'As knee flexion increases under load, the quadriceps generate braking tension while lengthening — a classic eccentric contraction.',
-    },
-  },
-  {
-    id: 5,
-    tissueId: 'achilles-tendon',
-    prompt: {
-      zh: '人体最粗壮的跟腱主要由哪两组小腿后群肌肉向下会聚、外旋约 90° 止于跟骨结节？',
-      en: 'Which muscles converge to form the Achilles tendon (Tendo calcaneus) inserting into the calcaneus?',
-    },
-    options: {
-      zh: ['A. 胫骨前肌 + 腓骨长肌', 'B. 腓肠肌 + 比目鱼肌（小腿三头肌）', 'C. 股二头肌 + 半腱肌', 'D. 胫骨后肌 + 趾长伸肌'],
-      en: ['A. Tibialis Anterior + Fibularis Longus', 'B. Gastrocnemius + Soleus (Triceps Surae)', 'C. Biceps Femoris + Semitendinosus', 'D. Tibialis Posterior + EDL'],
-    },
-    correctIndex: 1,
-    explanation: {
-      zh: '双关节的腓肠肌（跨膝）与深层单关节比目鱼肌合称小腿三头肌，共经跟腱止于跟骨结节，在跑跳着地时储存约 35% 弹性势能。',
-      en: 'Bi-articular gastrocnemius and uni-articular soleus form the triceps surae, storing and releasing ~35% elastic energy through the Achilles tendon.',
-    },
-  },
-  {
-    id: 6,
-    tissueId: 'rotator-cuff',
-    prompt: {
-      zh: '肩袖肌群（SITS 四肌协同下压肱骨头对抗肩峰撞击）不包括以下哪块肌肉？',
-      en: 'Which muscle is NOT part of the 4-muscle SITS Rotator Cuff synergy?',
-    },
-    options: {
-      zh: ['A. 冈上肌', 'B. 肩胛下肌', 'C. 三角肌', 'D. 小圆肌'],
-      en: ['A. Supraspinatus', 'B. Subscapularis', 'C. Deltoid', 'D. Teres Minor'],
-    },
-    correctIndex: 2,
-    explanation: {
-      zh: '肩袖四肌是冈上肌、冈下肌、小圆肌、肩胛下肌（SITS）；三角肌是表层外展大肌，若缺乏肩袖协同下压，三角肌会把肱骨头向上拉撞击肩峰。',
-      en: 'The SITS cuff comprises Supraspinatus, Infraspinatus, Teres Minor, and Subscapularis. The deltoid pulls superiorly and causes impingement unless countered by the cuff.',
-    },
-  },
-  {
-    id: 7,
-    tissueId: 'forearm-pronation',
-    prompt: {
-      zh: '在屈肘 90° 位进行前臂「旋后（掌心朝上翻拧螺丝）」时，除了旋后肌，力矩最强的旋后原动肌是？',
-      en: 'With the elbow flexed to 90°, which muscle acts as the most powerful forearm supinator alongside the supinator?',
-    },
-    options: {
-      zh: ['A. 肱二头肌', 'B. 旋前圆肌', 'C. 肱桡肌', 'D. 肘肌'],
-      en: ['A. Biceps Brachii', 'B. Pronator Teres', 'C. Brachioradialis', 'D. Anconeus'],
-    },
-    correctIndex: 0,
-    explanation: {
-      zh: '屈肘 90° 时肱二头肌拉向桡骨粗隆的力臂与旋转力矩达到峰值，是发力旋后的最强主力，而旋前圆肌与旋前方肌互为旋前拮抗对。',
-      en: 'At 90° elbow flexion, the biceps brachii radial-tuberosity lever produces peak supination torque, opposing the pronator teres.',
-    },
-  },
-  {
-    id: 8,
-    tissueId: 'ankle-joint-complex',
-    prompt: {
-      zh: '大脚趾背伸时足弓会自动升高变硬，这种协助蹬伸推进的力学机制叫什么？被拉紧的核心结构是？',
-      en: 'During toe-off, hallux dorsiflexion stiffens the medial arch. Which mechanism and structure drive this?',
-    },
-    options: {
-      zh: ['A. 绞盘机制（Windlass）；被拉紧的是足底腱膜/筋膜', 'B. 滑轮机制；被拉紧的是距腓前韧带', 'C. 活塞机制；被拉紧的是胫骨前肌', 'D. 螺旋机制；被拉紧的是比目鱼肌'],
-      en: ['A. Windlass mechanism; tensioning the plantar fascia', 'B. Pulley mechanism; tensioning the ATFL', 'C. Piston mechanism; tensioning tibialis anterior', 'D. Helical mechanism; tensioning the soleus'],
-    },
-    correctIndex: 0,
-    explanation: {
-      zh: '大脚趾背伸绕过第一跖骨头，把止于跟骨的足底腱膜卷紧，使内侧纵弓在离地蹬伸瞬间锁成刚性推进杠杆。',
-      en: 'Dorsiflexing the hallux winds the plantar fascia around the 1st metatarsal head (Windlass mechanism), converting the arch into a rigid propulsion lever.',
-    },
-  },
-  {
-    id: 9,
-    tissueId: 'quadriceps-femoris',
-    prompt: {
-      zh: '以下哪一块肌肉属于同时跨越两个关节的“双关节肌”（因此受髋屈伸与膝屈伸角度共同影响）？',
-      en: 'Which of the following is a bi-articular muscle crossing two joints?',
-    },
-    options: {
-      zh: ['A. 肱肌', 'B. 股直肌（股四头肌中唯一跨髋、膝双关节的肌头）', 'C. 比目鱼肌', 'D. 股中间肌'],
-      en: ['A. Brachialis', 'B. Rectus Femoris', 'C. Soleus', 'D. Vastus Intermedius'],
-    },
-    correctIndex: 1,
-    explanation: {
-      zh: '股直肌起于髂前下棘（AIIS），既能屈髋又能伸膝；股内外侧肌与股中间肌仅起于股骨、单跨膝关节。',
-      en: 'Rectus femoris originates on the AIIS (hip) and inserts via the patellar tendon onto the tibial tuberosity (knee), making it bi-articular.',
-    },
-  },
-  {
-    id: 10,
-    tissueId: 'diaphragm',
-    prompt: {
-      zh: '安静状态下完成正常吸气（占通气量主导、下沉穹顶并扩开下肋桶柄运动）的最主要呼吸肌是？',
-      en: 'Which primary muscle drives resting inhalation by descending its dome and expanding the lower ribs?',
-    },
-    options: {
-      zh: ['A. 胸锁乳突肌', 'B. 胸腹膈肌（受 C3–C5 膈神经支配）', 'C. 腹直肌', 'D. 前锯肌'],
-      en: ['A. Sternocleidomastoid', 'B. Thoracic Diaphragm (Phrenic nerve C3–C5)', 'C. Rectus Abdominis', 'D. Serratus Anterior'],
-    },
-    correctIndex: 1,
-    explanation: {
-      zh: '膈肌由颈髓 C3–C5 膈神经支配，吸气时中心腱下降 1.5–4 cm 并扩开下肋对合区（ZOA），产生胸腔负压与 360° 腹内压底座。',
-      en: 'Innervated by the phrenic nerve (C3–C5), the diaphragm dome descends 1.5–4 cm to create negative intrathoracic pressure and stabilize the ZOA.',
-    },
-  },
-];
 
 export function ExamQuizSection({
   lang,
@@ -222,6 +41,9 @@ export function ExamQuizSection({
   const wrongQuestions = QUIZ_QUESTIONS.filter(
     (q) => answers[q.id] !== undefined && answers[q.id] !== q.correctIndex,
   );
+  const scorePercent = Math.round((correctCount / QUIZ_QUESTIONS.length) * 100);
+  const isFullQuizCompleted = answeredCount === QUIZ_QUESTIONS.length;
+  const isPerfectFullRun = isFullQuizCompleted && wrongQuestions.length === 0;
 
   const handleSelectOption = (idx: number) => {
     setAnswers((prev) => ({ ...prev, [currentQ.id]: idx }));
@@ -255,8 +77,8 @@ export function ExamQuizSection({
             </span>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#211D1B] sm:text-3xl">
               {isZh
-                ? '10 道《运动解剖学》高频必考题速测'
-                : '10-Question Sports Anatomy Self-Check'}
+                ? '50 道《运动解剖学》高频必考题速测'
+                : '50-Question Sports Anatomy Self-Check'}
             </h2>
             <p className="mt-1.5 text-xs text-[#5E5853] sm:text-sm">
               {isZh
@@ -384,26 +206,38 @@ export function ExamQuizSection({
                   {isZh ? '上一题' : 'Previous'}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#211D1B] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#BB4D4D]"
-                >
-                  <span>
-                    {currentIdx === QUIZ_QUESTIONS.length - 1
-                      ? isZh
-                        ? '查看总分与错题本'
-                        : 'Finish & See Score'
-                      : hasAnsweredCurrent
+                <div className="flex flex-wrap items-center gap-2">
+                  {answeredCount > 0 && currentIdx < QUIZ_QUESTIONS.length - 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setFinished(true)}
+                      className="rounded-full border border-[#BB4D4D]/35 bg-[#F9ECEC]/60 px-4 py-2 text-xs font-bold text-[#BB4D4D] transition hover:bg-[#BB4D4D] hover:text-white"
+                    >
+                      {isZh ? '交卷看成绩与错题本' : 'Finish & Review Score'}
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#211D1B] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#BB4D4D]"
+                  >
+                    <span>
+                      {currentIdx === QUIZ_QUESTIONS.length - 1
                         ? isZh
-                          ? '下一题'
-                          : 'Next Question'
-                        : isZh
-                          ? '跳过看下一题'
-                          : 'Skip'}
-                  </span>
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                          ? '查看总分与错题本'
+                          : 'Finish & See Score'
+                        : hasAnsweredCurrent
+                          ? isZh
+                            ? '下一题'
+                            : 'Next Question'
+                          : isZh
+                            ? '跳过看下一题'
+                            : 'Skip'}
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             </>
           ) : (
@@ -415,20 +249,39 @@ export function ExamQuizSection({
                   </div>
                   <div className="mt-1 flex items-baseline gap-2">
                     <span className="font-mono text-4xl font-extrabold text-[#211D1B]">
-                      {correctCount * 10}
+                      {scorePercent}
                     </span>
-                    <span className="text-sm text-[#8E8781]">/ 100 分</span>
+                    <span className="text-sm text-[#8E8781]">
+                      {isZh ? '/ 100 分' : '/ 100'}
+                    </span>
+                    <span className="ml-2 font-mono text-xs font-semibold text-[#5E5853]">
+                      {isZh
+                        ? `（答对 ${correctCount} / ${QUIZ_QUESTIONS.length} 题 · 已作答 ${answeredCount} 题）`
+                        : `(${correctCount} / ${QUIZ_QUESTIONS.length} correct · ${answeredCount} answered)`}
+                    </span>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleRestart}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#5E5853] hover:text-[#211D1B]"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" />
-                  <span>{isZh ? '再测一次' : 'Retake Quiz'}</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {!isFullQuizCompleted && (
+                    <button
+                      type="button"
+                      onClick={() => setFinished(false)}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#211D1B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#BB4D4D]"
+                    >
+                      <span>{isZh ? '继续作答' : 'Resume Quiz'}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleRestart}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#5E5853] hover:text-[#211D1B]"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>{isZh ? '再测一次' : 'Retake Quiz'}</span>
+                  </button>
+                </div>
               </div>
 
               {wrongQuestions.length > 0 ? (
@@ -457,11 +310,17 @@ export function ExamQuizSection({
                     </div>
                   ))}
                 </div>
-              ) : (
+              ) : isPerfectFullRun ? (
                 <div className="rounded-2xl border border-[#2E8B57]/30 bg-[#EAF6EF] px-4 py-3 text-xs font-semibold text-[#1E6B4B]">
                   {isZh
-                    ? '全部答对！你已经掌握这 10 道运动解剖高频必考考点，可直接免费导出 A4 速记 PDF 考前再过一遍。'
-                    : 'Perfect score! Export the free printable A4 Cheat Sheet below for final review.'}
+                    ? '全部答对！你已经掌握这 50 道运动解剖高频必考考点，可直接免费导出 A4 速记 PDF 考前再过一遍。'
+                    : 'Perfect score across all 50 questions! Export the free printable A4 Cheat Sheet below for final review.'}
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-[#C99A49]/40 bg-[#FAF8F5] px-4 py-3 text-xs font-semibold text-[#5E5853]">
+                  {isZh
+                    ? `已完成 ${answeredCount} / ${QUIZ_QUESTIONS.length} 题，当前全部答对（答对 ${correctCount} 题）；可继续作答完整 50 题或查看错题/导出 A4 速记 PDF。`
+                    : `Answered ${answeredCount} of ${QUIZ_QUESTIONS.length} (${correctCount} correct). Resume to complete all 50 questions or export the A4 Cheat Sheet.`}
                 </div>
               )}
 

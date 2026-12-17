@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   Check,
   CheckCircle2,
   Copy,
+  CreditCard,
   Crown,
   ExternalLink,
   Gift,
@@ -20,16 +21,31 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { apiCreateOrder, apiValidateDiscountCode } from '../../services/authApi';
+import {
+  apiCreateOrder,
+  apiGetCreemStatus,
+  apiValidateDiscountCode,
+} from '../../services/authApi';
 import type { Lang } from '../../types/anatomy';
 import {
   EXAM_SPRINT_PRICING,
   PLAN_PRICING,
+  type CreemStatusResponse,
   type Currency,
   type OrderRecord,
   type PlanTier,
   type RedemptionCodeRecord,
 } from '../../types/auth';
+
+const DEFAULT_CREEM_STATUS: CreemStatusResponse = {
+  configured: false,
+  mode: 'unconfigured',
+  plans: {
+    sprint14: false,
+    pro: false,
+    creator: false,
+  },
+};
 
 interface UpgradeModalProps {
   lang: Lang;
@@ -58,6 +74,21 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
   const [selectedPlan, setSelectedPlan] = useState<PaidPlan>('pro');
   const [durationMode, setDurationMode] = useState<'lifetime' | 'sprint14'>('lifetime');
   const [activeTab, setActiveTab] = useState<ActionTab>(isZh ? 'afdian' : 'redeem');
+  const userPickedTabRef = useRef(false);
+
+  // Creem international checkout + polling state
+  const [creemStatus, setCreemStatus] =
+    useState<CreemStatusResponse>(DEFAULT_CREEM_STATUS);
+  const [startingCreem, setStartingCreem] = useState(false);
+  const [creemError, setCreemError] = useState<string | null>(null);
+  const [creemCheckout, setCreemCheckout] = useState<{
+    order: OrderRecord;
+    checkoutUrl: string;
+    baselinePlan: PlanTier;
+    baselineExpiresAt: string | null;
+  } | null>(null);
+  const [creemConfirmed, setCreemConfirmed] = useState(false);
+  const [checkingCreemPayment, setCheckingCreemPayment] = useState(false);
 
   // Afdian express checkout + polling state
   const [startingAfdian, setStartingAfdian] = useState(false);
@@ -105,13 +136,17 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
   useEffect(() => {
     if (!upgradeModalOpen) return;
 
+    userPickedTabRef.current = false;
     setSelectedPlan(upgradeInitialPlan);
     setDurationMode('lifetime');
-    setActiveTab(lang === 'zh' ? 'afdian' : 'redeem');
+    setActiveTab(lang === 'zh' ? 'afdian' : creemStatus.configured ? 'intl' : 'redeem');
     setOrderError(null);
     setAfdianError(null);
     setAfdianCheckout(null);
     setAfdianConfirmed(false);
+    setCreemError(null);
+    setCreemCheckout(null);
+    setCreemConfirmed(false);
     setRedeemError(null);
     setRedeemSuccess(null);
 
@@ -119,7 +154,23 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
       setAppliedDiscount(null);
       setDiscountInput('');
       setDiscountFeedback(null);
-      return;
+
+      let cancelled = false;
+      void apiGetCreemStatus()
+        .then((status) => {
+          if (cancelled) return;
+          setCreemStatus(status);
+          if (!userPickedTabRef.current) {
+            setActiveTab(status.configured ? 'intl' : 'redeem');
+          }
+        })
+        .catch(() => {
+          // Graceful degradation when Creem status check fails
+        });
+
+      return () => {
+        cancelled = true;
+      };
     }
 
     const isBsuCampusRef = Boolean(capturedRef && /^bsu/i.test(capturedRef.trim()));
@@ -207,6 +258,51 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     };
   }, [upgradeModalOpen, afdianCheckout, afdianConfirmed, refreshUser]);
 
+  useEffect(() => {
+    if (!upgradeModalOpen || !creemCheckout || creemConfirmed) return;
+
+    let cancelled = false;
+    let attempts = 0;
+
+    const checkUpgrade = async () => {
+      if (cancelled) return;
+      attempts += 1;
+      const latest = await refreshUser();
+      if (cancelled || !latest) return;
+
+      const { baselinePlan, baselineExpiresAt } = creemCheckout;
+      const upgradedToLifetime =
+        (latest.plan === 'pro' || latest.plan === 'creator') &&
+        latest.planExpiresAt === null &&
+        (baselineExpiresAt !== null || baselinePlan === 'free');
+      const upgradedToCreator =
+        latest.plan === 'creator' && baselinePlan !== 'creator';
+      const extendedSprint = Boolean(
+        latest.planExpiresAt &&
+          (!baselineExpiresAt ||
+            new Date(latest.planExpiresAt).getTime() >
+              new Date(baselineExpiresAt).getTime() + 5 * 86_400_000),
+      );
+
+      if (upgradedToLifetime || upgradedToCreator || extendedSprint) {
+        setCreemConfirmed(true);
+      }
+    };
+
+    const timer = window.setInterval(() => {
+      if (attempts >= 100) {
+        window.clearInterval(timer);
+        return;
+      }
+      void checkUpgrade();
+    }, 3000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [upgradeModalOpen, creemCheckout, creemConfirmed, refreshUser]);
+
   const pricingSummary = useMemo(() => {
     const discountRmb = appliedDiscount?.discountRmb ?? 0;
     const computePlan = (plan: PaidPlan) => {
@@ -234,6 +330,28 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
   }
 
   const isSprint14Selected = selectedPlan === 'pro' && durationMode === 'sprint14';
+  const activeCreemTier: 'sprint14' | 'pro' | 'creator' = isSprint14Selected
+    ? 'sprint14'
+    : selectedPlan;
+  const creemAvailableForTier =
+    creemStatus.configured && creemStatus.plans[activeCreemTier];
+
+  const handleSelectPlan = (plan: PaidPlan) => {
+    setSelectedPlan(plan);
+    setCreatedOrder(null);
+    setCreemCheckout(null);
+    setCreemError(null);
+    setCreemConfirmed(false);
+  };
+
+  const handleSelectDuration = (mode: 'lifetime' | 'sprint14') => {
+    setSelectedPlan('pro');
+    setDurationMode(mode);
+    setCreatedOrder(null);
+    setCreemCheckout(null);
+    setCreemError(null);
+    setCreemConfirmed(false);
+  };
   const activePricing = pricingSummary[selectedPlan];
   const finalAmountRmb = isSprint14Selected
     ? EXAM_SPRINT_PRICING.rmb
@@ -384,6 +502,85 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
       }
     } finally {
       setCheckingPayment(false);
+    }
+  };
+
+  const handleStartCreemCheckout = async () => {
+    if (!user) {
+      openAuthModal('register');
+      return;
+    }
+
+    setStartingCreem(true);
+    setCreemError(null);
+    setCreemConfirmed(false);
+    try {
+      const res = await apiCreateOrder({
+        plan: selectedPlan,
+        currency: 'USD',
+        paymentMethod: 'creem',
+        durationDays: isSprint14Selected
+          ? EXAM_SPRINT_PRICING.durationDays
+          : undefined,
+        note: 'Creem Express Checkout',
+      });
+
+      const checkoutUrl = res.checkoutUrl;
+      if (!checkoutUrl) {
+        throw new Error('Creem checkout URL was not returned. Please try again.');
+      }
+
+      setCreemCheckout({
+        order: res.order,
+        checkoutUrl,
+        baselinePlan: user.plan,
+        baselineExpiresAt: user.planExpiresAt,
+      });
+
+      if (res.user) {
+        await refreshUser();
+        setCreemConfirmed(true);
+      } else {
+        window.open(checkoutUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch (err) {
+      setCreemError(
+        err instanceof Error
+          ? err.message
+          : 'Failed to create Creem checkout session. Please try again.',
+      );
+    } finally {
+      setStartingCreem(false);
+    }
+  };
+
+  const handleManualCheckCreemStatus = async () => {
+    if (!creemCheckout) return;
+    setCheckingCreemPayment(true);
+    try {
+      const latest = await refreshUser();
+      if (latest) {
+        const { baselinePlan, baselineExpiresAt } = creemCheckout;
+        const upgraded =
+          (latest.planExpiresAt === null &&
+            (baselineExpiresAt !== null || baselinePlan === 'free')) ||
+          (latest.plan === 'creator' && baselinePlan !== 'creator') ||
+          Boolean(
+            latest.planExpiresAt &&
+              (!baselineExpiresAt ||
+                new Date(latest.planExpiresAt).getTime() >
+                  new Date(baselineExpiresAt).getTime() + 5 * 86_400_000),
+          );
+        if (upgraded) {
+          setCreemConfirmed(true);
+        } else {
+          setCreemError(
+            'Payment confirmation not received yet (Creem webhooks usually arrive within 3–10 seconds). Please check again shortly.',
+          );
+        }
+      }
+    } finally {
+      setCheckingCreemPayment(false);
     }
   };
 
@@ -587,15 +784,11 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
             <div
               role="button"
               tabIndex={0}
-              onClick={() => {
-                setSelectedPlan('pro');
-                setCreatedOrder(null);
-              }}
+              onClick={() => handleSelectPlan('pro')}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  setSelectedPlan('pro');
-                  setCreatedOrder(null);
+                  handleSelectPlan('pro');
                 }
               }}
               className={`relative flex cursor-pointer flex-col justify-between rounded-2xl border-2 p-5 text-left transition-all ${
@@ -669,9 +862,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setSelectedPlan('pro');
-                      setDurationMode('sprint14');
-                      setCreatedOrder(null);
+                      handleSelectDuration('sprint14');
                     }}
                     className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
                       selectedPlan === 'pro' && durationMode === 'sprint14'
@@ -687,9 +878,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setSelectedPlan('pro');
-                      setDurationMode('lifetime');
-                      setCreatedOrder(null);
+                      handleSelectDuration('lifetime');
                     }}
                     className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
                       selectedPlan === 'pro' && durationMode === 'lifetime'
@@ -718,15 +907,11 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
             <div
               role="button"
               tabIndex={0}
-              onClick={() => {
-                setSelectedPlan('creator');
-                setCreatedOrder(null);
-              }}
+              onClick={() => handleSelectPlan('creator')}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  setSelectedPlan('creator');
-                  setCreatedOrder(null);
+                  handleSelectPlan('creator');
                 }
               }}
               className={`relative flex cursor-pointer flex-col justify-between rounded-2xl border-2 p-5 text-left transition-all ${
@@ -944,7 +1129,10 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
             <div className="grid grid-cols-2 border-b border-[#E7E1DD] bg-[#F8F7F6]">
               <button
                 type="button"
-                onClick={() => setActiveTab('redeem')}
+                onClick={() => {
+                  userPickedTabRef.current = true;
+                  setActiveTab('redeem');
+                }}
                 className={`flex items-center justify-center gap-1.5 border-r border-[#E7E1DD] px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
                   activeTab === 'redeem'
                     ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
@@ -956,15 +1144,27 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
               </button>
               <button
                 type="button"
-                onClick={() => setActiveTab('intl')}
+                onClick={() => {
+                  userPickedTabRef.current = true;
+                  setActiveTab('intl');
+                }}
                 className={`flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
                   activeTab === 'intl'
                     ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
                     : 'text-[#5E5853] hover:text-[#211D1B]'
                 }`}
               >
-                <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">Get License Key ({displayPrice})</span>
+                {creemAvailableForTier ? (
+                  <>
+                    <CreditCard className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">Card / Apple Pay ({displayPrice})</span>
+                  </>
+                ) : (
+                  <>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">Get License Key ({displayPrice})</span>
+                  </>
+                )}
               </button>
             </div>
             )}
@@ -1587,49 +1787,230 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </div>
               )}
 
-              {/* Tab 4: International License Checkout (EN only) */}
+              {/* Tab 4: International Checkout via Creem (or graceful fallback) */}
               {!isZh && activeTab === 'intl' && (
-                <div className="mx-auto max-w-xl rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h4 className="text-sm font-extrabold text-[#211D1B]">
-                      Official License Store ({displayPrice} one-time)
-                    </h4>
-                    <span className="rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
-                      7-Day Refund Guarantee
-                    </span>
-                  </div>
-                  <p className="mt-2 text-xs leading-relaxed text-[#5E5853]">
-                    New accounts receive an automatic 3-day full Pro trial immediately upon signup (no credit card required). To unlock forever ({displayPrice}), obtain a license key from our official Afdian store and paste it in the{' '}
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('redeem')}
-                      className="font-bold text-[#BB4D4D] underline"
-                    >
-                      Redeem Activation Code
-                    </button>{' '}
-                    tab.
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2.5">
-                    <a
-                      href="https://afdian.com/a/anatoflow"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#A33D3D]"
-                    >
-                      <span>Open Official Afdian Store</span>
-                      <ExternalLink className="h-3.5 w-3.5" />
-                    </a>
-                    {!user && (
+                creemAvailableForTier ? (
+                  <div className="mx-auto max-w-xl rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
+                          <CreditCard className="h-3 w-3" />
+                          Card · Apple Pay · Instant Unlock
+                        </span>
+                        {creemStatus.mode === 'test' && (
+                          <span className="rounded-full bg-[#FBF4E6] px-2 py-0.5 font-mono text-[10px] font-bold text-[#9A6F24]">
+                            TEST MODE
+                          </span>
+                        )}
+                      </div>
+                      <span className="rounded-full bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57] border border-[#E7E1DD]">
+                        7-Day Refund Guarantee
+                      </span>
+                    </div>
+
+                    <div className="mt-3 rounded-xl border border-[#E7E1DD] bg-white p-4">
+                      <div className="flex items-center justify-between text-xs text-[#5E5853]">
+                        <span>Selected Plan</span>
+                        <span className="font-bold text-[#211D1B]">
+                          {isSprint14Selected
+                            ? 'Pro 14-Day Exam Pass (one-time)'
+                            : selectedPlan === 'creator'
+                              ? 'Creator Studio (2 devices + commercial)'
+                              : 'Pro Lifetime'}
+                        </span>
+                      </div>
+                      <div className="mt-2 flex items-center justify-between text-xs text-[#5E5853]">
+                        <span>Account Email</span>
+                        <span className="font-mono font-semibold text-[#211D1B]">
+                          {user ? user.email : 'Sign up free to bind license'}
+                        </span>
+                      </div>
+                      <div className="mt-2.5 flex items-baseline justify-between border-t border-[#E7E1DD] pt-2.5">
+                        <span className="text-xs font-bold text-[#211D1B]">Total</span>
+                        <div className="flex items-baseline gap-2">
+                          <span className="font-mono text-2xl font-extrabold tabular-nums text-[#BB4D4D]">
+                            {displayPrice}
+                          </span>
+                          <span className="font-mono text-xs text-[#8E8781] line-through">
+                            {displayOriginal}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {!user ? (
+                      <div className="mt-4 rounded-xl border border-[#BB4D4D]/30 bg-[#F9ECEC]/70 p-4">
+                        <p className="text-xs font-semibold text-[#211D1B]">
+                          Sign up in 10 seconds to get an automatic 3-day Pro trial (no card required), then complete checkout anytime:
+                        </p>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openAuthModal('register')}
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#A33D3D]"
+                          >
+                            <LogIn className="h-3.5 w-3.5" />
+                            <span>Start Free 3-Day Pro Trial &amp; Checkout</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openAuthModal('login')}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#211D1B] hover:border-[#211D1B]/40"
+                          >
+                            Sign In
+                          </button>
+                        </div>
+                      </div>
+                    ) : creemConfirmed ? (
+                      <div className="mt-4 rounded-xl border border-[#2E8B57]/35 bg-[#EAF6EF] p-4">
+                        <div className="flex items-center gap-2 text-sm font-bold text-[#2E8B57]">
+                          <CheckCircle2 className="h-5 w-5" />
+                          <span>Payment confirmed! All 16 Pro rigs are now unlocked</span>
+                        </div>
+                        <p className="mt-1.5 text-xs text-[#1E6B4B]">
+                          Close this modal to explore every anatomical layer and export watermark-free SVG/PNG plates.
+                        </p>
+                      </div>
+                    ) : creemCheckout ? (
+                      <div className="mt-4 space-y-3 rounded-xl border border-[#BB4D4D]/30 bg-white p-4">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#211D1B]">
+                            <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#BB4D4D]" />
+                            <span>
+                              Waiting for Creem payment confirmation (Order{' '}
+                              {creemCheckout.order.outTradeNo})
+                            </span>
+                          </span>
+                          <span className="font-mono text-[10px] text-[#8E8781]">
+                            Checking every 3s
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          <a
+                            href={creemCheckout.checkoutUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-bold text-white hover:bg-[#A33D3D]"
+                          >
+                            <span>Reopen Creem Checkout ({displayPrice})</span>
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                          <button
+                            type="button"
+                            disabled={checkingCreemPayment}
+                            onClick={() => void handleManualCheckCreemStatus()}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-bold text-[#211D1B] hover:border-[#211D1B]/40 disabled:opacity-50"
+                          >
+                            <RefreshCw
+                              className={`h-3.5 w-3.5 ${checkingCreemPayment ? 'animate-spin' : ''}`}
+                            />
+                            <span>
+                              {checkingCreemPayment
+                                ? 'Checking...'
+                                : "I've Paid — Check Status"}
+                            </span>
+                          </button>
+                        </div>
+
+                        {creemError && (
+                          <p className="text-[11px] font-medium text-[#BB4D4D]">
+                            {creemError}
+                          </p>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="mt-4 space-y-2.5">
+                        {creemError && (
+                          <p className="text-xs font-medium text-[#BB4D4D]">
+                            {creemError}
+                          </p>
+                        )}
+                        <button
+                          type="button"
+                          disabled={startingCreem}
+                          onClick={() => void handleStartCreemCheckout()}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-3 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#A33D3D] disabled:opacity-50 sm:text-sm"
+                        >
+                          <CreditCard className="h-4 w-4" />
+                          <span>
+                            {startingCreem
+                              ? 'Creating secure checkout session...'
+                              : `Pay with Card / Apple Pay via Creem (${displayPrice})`}
+                          </span>
+                          <ExternalLink className="h-4 w-4" />
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E1DD] pt-3 text-[11px] text-[#5E5853]">
                       <button
                         type="button"
-                        onClick={() => openAuthModal('register')}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2.5 text-xs font-bold text-[#211D1B] hover:border-[#211D1B]/40"
+                        onClick={() => {
+                          userPickedTabRef.current = true;
+                          setActiveTab('redeem');
+                        }}
+                        className="font-semibold text-[#BB4D4D] underline"
                       >
-                        <span>Start Free 3-Day Pro Trial</span>
+                        Have a license key? Redeem Activation Code
                       </button>
-                    )}
+                      <a
+                        href="https://afdian.com/a/anatoflow"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold hover:text-[#211D1B] hover:underline"
+                      >
+                        <span>Official Afdian Store</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <div className="mx-auto max-w-xl rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-sm font-extrabold text-[#211D1B]">
+                        Official License Store ({displayPrice} one-time)
+                      </h4>
+                      <span className="rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
+                        7-Day Refund Guarantee
+                      </span>
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-[#5E5853]">
+                      New accounts receive an automatic 3-day full Pro trial immediately upon signup (no credit card required). To unlock forever ({displayPrice}), obtain a license key from our official Afdian store and paste it in the{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          userPickedTabRef.current = true;
+                          setActiveTab('redeem');
+                        }}
+                        className="font-bold text-[#BB4D4D] underline"
+                      >
+                        Redeem Activation Code
+                      </button>{' '}
+                      tab.
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2.5">
+                      <a
+                        href="https://afdian.com/a/anatoflow"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#A33D3D]"
+                      >
+                        <span>Open Official Afdian Store</span>
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </a>
+                      {!user && (
+                        <button
+                          type="button"
+                          onClick={() => openAuthModal('register')}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2.5 text-xs font-bold text-[#211D1B] hover:border-[#211D1B]/40"
+                        >
+                          <span>Start Free 3-Day Pro Trial</span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )
               )}
             </div>
           </div>

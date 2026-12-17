@@ -11,6 +11,13 @@ import {
 } from '../../src/types/auth.js';
 import { requireAuth } from '../_lib/auth.js';
 import {
+  createCreemCheckoutSession,
+  deriveCreemSuccessUrl,
+  getCreemConfig,
+  getCreemPublicStatus,
+  resolveCreemProductId,
+} from '../_lib/creem.js';
+import {
   getSupabase,
   isSupabaseConfigured,
   mapCodeRow,
@@ -36,11 +43,22 @@ const VALID_PAYMENT_METHODS: PaymentMethod[] = [
   'afdian',
   'ltzf',
   'stripe',
+  'creem',
 ];
+
+function isPaymentMethodConstraintError(
+  error: { code?: string; message?: string } | null | undefined,
+): boolean {
+  if (!error) return false;
+  return (
+    error.code === '23514' ||
+    Boolean(error.message?.includes('kine_orders_payment_method_check'))
+  );
+}
 
 async function handleValidateDiscountCode(
   req: VercelRequest,
-  res: VercelResponse
+  res: VercelResponse,
 ): Promise<void> {
   const raw = req.query.validateCode;
   const codeValue = (Array.isArray(raw) ? raw[0] : raw || '').trim().toUpperCase();
@@ -88,8 +106,16 @@ async function handleValidateDiscountCode(
 
 export default async function handler(
   req: VercelRequest,
-  res: VercelResponse
+  res: VercelResponse,
 ): Promise<void> {
+  if (
+    req.method === 'GET' &&
+    (req.query.creemStatus === '1' || req.query.creemStatus === 'true')
+  ) {
+    res.status(200).json(getCreemPublicStatus());
+    return;
+  }
+
   if (!isSupabaseConfigured()) {
     sendDemoFallback(res);
     return;
@@ -116,7 +142,6 @@ export default async function handler(
   }
   const paidPlan = plan as Exclude<PlanTier, 'free'>;
 
-  const currency: Currency = body.currency === 'USD' ? 'USD' : 'CNY';
   const paymentMethod: PaymentMethod =
     body.paymentMethod && VALID_PAYMENT_METHODS.includes(body.paymentMethod)
       ? body.paymentMethod
@@ -125,6 +150,144 @@ export default async function handler(
   const isSprint14 =
     paidPlan === 'pro' &&
     body.durationDays === EXAM_SPRINT_PRICING.durationDays;
+
+  const supabase = getSupabase();
+
+  // Creem international USD checkout (pre-DB validation gate — zero DB mutation if unconfigured)
+  if (paymentMethod === 'creem') {
+    const creemConfig = getCreemConfig();
+    const creemProductId = resolveCreemProductId(paidPlan, isSprint14);
+
+    if (!creemConfig.apiKey || !creemProductId) {
+      res.status(503).json({
+        code: 'CREEM_NOT_CONFIGURED',
+        error: 'Creem checkout is not configured for this plan yet.',
+      });
+      return;
+    }
+
+    const amountUsd = isSprint14
+      ? EXAM_SPRINT_PRICING.usd
+      : PLAN_PRICING[paidPlan].usd;
+    const amountRmb = Math.round(amountUsd * 7.2);
+    const effectiveReferralCode = user.referredBy || null;
+    const commissionRmb = effectiveReferralCode
+      ? Math.round(amountRmb * AMBASSADOR_COMMISSION_RATE)
+      : 0;
+
+    const outTradeNo = `KA-${Date.now()}-${Math.random()
+      .toString(36)
+      .slice(2, 6)
+      .toUpperCase()}`;
+
+    const noteParts: string[] = [];
+    if (isSprint14) {
+      noteParts.push('Sprint14d');
+    }
+    if (typeof body.note === 'string' && body.note.trim()) {
+      noteParts.push(body.note.trim());
+    }
+    noteParts.push(`USD $${amountUsd}`);
+    const baseNote = noteParts.join(' | ');
+
+    let insertedOrder: DbOrderRow | null = null;
+    let orderErr: { code?: string; message?: string } | null = null;
+
+    const primaryInsert = await supabase
+      .from('kine_orders')
+      .insert({
+        out_trade_no: outTradeNo,
+        user_id: user.id,
+        user_email: user.email,
+        user_nickname: user.nickname,
+        plan: paidPlan,
+        amount_rmb: amountRmb,
+        currency: 'USD',
+        payment_method: 'creem',
+        status: 'pending',
+        referral_code: effectiveReferralCode,
+        commission_rmb: commissionRmb,
+        note: baseNote,
+        paid_at: null,
+      })
+      .select('*')
+      .single<DbOrderRow>();
+
+    insertedOrder = primaryInsert.data;
+    orderErr = primaryInsert.error;
+
+    if (orderErr && isPaymentMethodConstraintError(orderErr)) {
+      const fallbackNote = `[Creem] ${baseNote}`;
+      const fallbackInsert = await supabase
+        .from('kine_orders')
+        .insert({
+          out_trade_no: outTradeNo,
+          user_id: user.id,
+          user_email: user.email,
+          user_nickname: user.nickname,
+          plan: paidPlan,
+          amount_rmb: amountRmb,
+          currency: 'USD',
+          payment_method: 'stripe',
+          status: 'pending',
+          referral_code: effectiveReferralCode,
+          commission_rmb: commissionRmb,
+          note: fallbackNote,
+          paid_at: null,
+        })
+        .select('*')
+        .single<DbOrderRow>();
+
+      insertedOrder = fallbackInsert.data;
+      orderErr = fallbackInsert.error;
+    }
+
+    if (orderErr || !insertedOrder) {
+      res.status(500).json({ error: orderErr?.message || 'Failed to create order' });
+      return;
+    }
+
+    try {
+      const session = await createCreemCheckoutSession({
+        productId: creemProductId,
+        outTradeNo: insertedOrder.out_trade_no,
+        customerEmail: user.email,
+        customerName: user.nickname,
+        successUrl: deriveCreemSuccessUrl(req),
+        metadata: {
+          outTradeNo: insertedOrder.out_trade_no,
+          userId: user.id,
+          plan: paidPlan,
+          tier: isSprint14 ? 'sprint14' : paidPlan,
+          durationDays: isSprint14 ? EXAM_SPRINT_PRICING.durationDays : undefined,
+          referralCode: effectiveReferralCode ?? undefined,
+        },
+        apiKey: creemConfig.apiKey,
+      });
+
+      res.status(201).json({
+        order: mapOrderRow(insertedOrder),
+        checkoutUrl: session.checkoutUrl,
+      });
+      return;
+    } catch (err) {
+      await supabase
+        .from('kine_orders')
+        .update({ status: 'rejected' })
+        .eq('id', insertedOrder.id)
+        .eq('status', 'pending');
+
+      res.status(502).json({
+        error:
+          err instanceof Error
+            ? err.message
+            : 'Failed to create Creem checkout session',
+      });
+      return;
+    }
+  }
+
+  const currency: Currency = body.currency === 'USD' ? 'USD' : 'CNY';
 
   const baseRmb = isSprint14
     ? EXAM_SPRINT_PRICING.rmb
@@ -137,8 +300,6 @@ export default async function handler(
     !isSprint14 && typeof body.discountCode === 'string'
       ? body.discountCode.trim().toUpperCase()
       : '';
-
-  const supabase = getSupabase();
 
   if (rawDiscount) {
     let claimedCode: DbRedemptionCodeRow | null = null;

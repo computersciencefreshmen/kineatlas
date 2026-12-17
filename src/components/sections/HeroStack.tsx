@@ -113,7 +113,7 @@ export function HeroStack({
                 className="inline-flex items-center gap-2 rounded-full border border-[#E7E1DD] bg-white px-5 py-3 text-sm font-semibold text-[#211D1B] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
               >
                 <ClipboardCheck className="h-4 w-4 text-[#BB4D4D]" />
-                <span>{lang === 'zh' ? '10 题期末自测' : '10-Q Anatomy Quiz'}</span>
+                <span>{lang === 'zh' ? '50 题期末自测' : '50-Q Anatomy Quiz'}</span>
               </button>
 
               <button

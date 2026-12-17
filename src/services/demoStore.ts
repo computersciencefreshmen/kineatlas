@@ -7,6 +7,7 @@ import {
   isAdminUser,
   type AdminOverview,
   type ChannelMetric,
+  type CreemStatusResponse,
   type Currency,
   type OrderRecord,
   type OrderStatus,
@@ -527,6 +528,18 @@ export async function demoRedeemCode(
   };
 }
 
+export async function demoGetCreemStatus(): Promise<CreemStatusResponse> {
+  return {
+    configured: false,
+    mode: 'unconfigured',
+    plans: {
+      sprint14: false,
+      pro: false,
+      creator: false,
+    },
+  };
+}
+
 export async function demoCreateOrder(params: {
   plan: Exclude<PlanTier, 'free'>;
   currency: Currency;
@@ -538,21 +551,23 @@ export async function demoCreateOrder(params: {
   const store = loadStore();
   const user = requireCurrentUser(store);
 
+  const isCreem = params.paymentMethod === 'creem';
+  const effectiveCurrency: Currency = isCreem ? 'USD' : params.currency;
   const isSprint14 =
     params.plan === 'pro' &&
     params.durationDays === EXAM_SPRINT_PRICING.durationDays;
 
   const pricing = PLAN_PRICING[params.plan];
   let amountRmb = isSprint14
-    ? params.currency === 'USD'
+    ? effectiveCurrency === 'USD'
       ? Math.round(EXAM_SPRINT_PRICING.usd * 7.2)
       : EXAM_SPRINT_PRICING.rmb
-    : params.currency === 'USD'
+    : effectiveCurrency === 'USD'
       ? Math.round(pricing.usd * 7.2)
       : pricing.rmb;
 
   let appliedDiscount: RedemptionCodeRecord | undefined;
-  if (!isSprint14 && params.discountCode?.trim()) {
+  if (!isCreem && !isSprint14 && params.discountCode?.trim()) {
     const normalized = params.discountCode.trim().toUpperCase();
     const found = store.codes.find((c) => c.code.toUpperCase() === normalized);
     if (!found || !found.isActive || found.usedCount >= found.maxUses) {
@@ -587,6 +602,10 @@ export async function demoCreateOrder(params: {
   if (params.note?.trim()) {
     noteParts.push(params.note.trim());
   }
+  if (isCreem) {
+    const amountUsd = isSprint14 ? EXAM_SPRINT_PRICING.usd : pricing.usd;
+    noteParts.push(`USD $${amountUsd}`);
+  }
 
   const order: OrderRecord = {
     id: generateId('ord'),
@@ -596,7 +615,7 @@ export async function demoCreateOrder(params: {
     userNickname: user.nickname,
     plan: params.plan,
     amountRmb,
-    currency: params.currency,
+    currency: effectiveCurrency,
     paymentMethod: params.paymentMethod,
     status: isManualPending ? 'pending' : 'paid',
     referralCode,
@@ -628,6 +647,8 @@ export async function demoCreateOrder(params: {
       customOrderId: order.outTradeNo,
       remark: user.email,
     });
+  } else if (isCreem) {
+    checkoutUrl = '#demo-creem-checkout';
   }
 
   saveStore(store);

@@ -214,7 +214,7 @@ ${serializeJsonLd(jsonLdObj)}
     </script>`;
 }
 
-function buildHomepageRootHtml({ lang, tissues, chapters, freeTissueIds, faqs }) {
+function buildHomepageRootHtml({ lang, tissues, chapters, freeTissueIds, faqs, examGuides = [] }) {
   const isZh = lang === 'zh';
   const freeSet = new Set(freeTissueIds);
   const altHref = isZh ? '/' : '/zh';
@@ -251,6 +251,20 @@ function buildHomepageRootHtml({ lang, tissues, chapters, freeTissueIds, faqs })
             <a href="${href}" class="mt-1 block font-bold text-[#211D1B] hover:text-[#BB4D4D]">${escapeHtml(ch.title[lang])}</a>
             <p class="mt-1 text-xs text-[#5E5853]">${escapeHtml(ch.subtitle[lang])}</p>
           </li>`;
+    })
+    .join('\n');
+
+  const guidesHtml = examGuides
+    .map((g) => {
+      const href = `/zh/guides/${encodeURIComponent(g.slug)}`;
+      const shortTitle = g.title.split('（')[0];
+      return `          <article class="rounded-xl border border-[#E7E1DD] bg-white p-4">
+            <div class="font-mono text-xs text-[#BB4D4D]">${escapeHtml(g.badge)}</div>
+            <h3 class="mt-1 text-sm font-bold text-[#211D1B]">
+              <a href="${href}" class="hover:text-[#BB4D4D]">${escapeHtml(shortTitle)}</a>
+            </h3>
+            <p class="mt-1.5 text-xs text-[#5E5853]">${escapeHtml(g.description)}</p>
+          </article>`;
     })
     .join('\n');
 
@@ -314,6 +328,15 @@ ${tissueCardsHtml}
           <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 ${chaptersHtml}
           </ul>
+        </section>
+
+        <section id="exam-guides" aria-labelledby="exam-guides-heading">
+          <h2 id="exam-guides-heading" class="text-2xl font-bold text-[#211D1B]">
+            ${isZh ? `${examGuides.length} 篇运动解剖学动作分析与期末考点专题` : `${examGuides.length} Movement Biomechanics & Exam Guides (ZH)`}
+          </h2>
+          <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+${guidesHtml}
+          </div>
         </section>
 
         <section id="faq" aria-labelledby="faq-heading" class="space-y-3">
@@ -553,7 +576,7 @@ function buildExamGuideRootHtml({ guide, tissueMap, allGuides }) {
           <a href="/zh?ref=seo-guide" class="text-base font-extrabold tracking-tight text-[#211D1B]">Anato<span class="text-[#BB4D4D]">Flow</span> 肌动流 · 运动解剖专题</a>
           <nav class="flex flex-wrap items-center gap-3 text-xs font-semibold">
             <a href="/zh?ref=seo-guide" class="text-[#5E5853] hover:text-[#BB4D4D]">中文首页图谱</a>
-            <a href="/zh?ref=seo-guide#exam-quiz" class="rounded-full border border-[#E7E1DD] px-3 py-1 text-[#211D1B] hover:border-[#BB4D4D]">10 题期末自测</a>
+            <a href="/zh?ref=seo-guide#exam-quiz" class="rounded-full border border-[#E7E1DD] px-3 py-1 text-[#211D1B] hover:border-[#BB4D4D]">50 题期末自测</a>
             <a href="/zh/anatomy/biceps-brachii?ref=seo-guide" class="rounded-full bg-[#BB4D4D] px-3.5 py-1.5 text-white hover:bg-[#A33D3D]">打开 60fps 动态工作室 →</a>
           </nav>
         </div>
@@ -567,7 +590,7 @@ function buildExamGuideRootHtml({ guide, tissueMap, allGuides }) {
             标准答题踩分公式：${escapeHtml(guide.examFormula)}
           </div>
           <div class="mt-5 flex flex-wrap gap-3">
-            <a href="/zh?ref=seo-guide#exam-quiz" class="rounded-full bg-[#BB4D4D] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#A33D3D]">免费做 10 题期末自测 &amp; 领 A4 速记 PDF →</a>
+            <a href="/zh?ref=seo-guide#exam-quiz" class="rounded-full bg-[#BB4D4D] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#A33D3D]">免费做 50 题期末自测 &amp; 领 A4 速记 PDF →</a>
             <a href="/zh?ref=bsu-wall" class="rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-5 py-2.5 text-xs font-bold text-[#211D1B] hover:border-[#211D1B]">注册秒送 3 天全站 16 组 Pro（校园价 ¥69）</a>
           </div>
         </section>
@@ -807,6 +830,7 @@ async function main() {
       chapters: CHAPTERS,
       freeTissueIds: FREE_TISSUE_IDS,
       faqs,
+      examGuides: EXAM_GUIDES,
     });
 
     const finalHtml = renderTemplate(templateHtml, { lang, headMetaHtml, rootHtml });
@@ -930,7 +954,7 @@ async function main() {
     }
   }
 
-  // 3. Render 6 standalone ZH exam guides -> dist/zh/guides/<slug>/index.html
+  // 3. Render standalone ZH exam guides -> dist/zh/guides/<slug>/index.html
   let guidesCount = 0;
   for (const guide of EXAM_GUIDES) {
     const canonicalUrl = `${SITE_URL}/zh/guides/${guide.slug}`;

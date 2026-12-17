@@ -63,7 +63,7 @@ create table if not exists kine_orders (
   plan text not null check (plan in ('free', 'pro', 'creator')),
   amount_rmb integer not null default 0,
   currency text not null default 'CNY' check (currency in ('CNY', 'USD')),
-  payment_method text not null check (payment_method in ('redeem_code', 'wechat_manual', 'afdian', 'ltzf', 'stripe')),
+  payment_method text not null check (payment_method in ('redeem_code', 'wechat_manual', 'afdian', 'ltzf', 'stripe', 'creem')),
   status text not null default 'pending' check (status in ('pending', 'paid', 'rejected', 'refunded')),
   referral_code text,
   commission_rmb integer not null default 0,
@@ -119,3 +119,8 @@ on conflict (code) do nothing;
 
 -- Idempotent migration for existing deployments (Single-Device Anti-Sharing Session Lock)
 alter table kine_users add column if not exists active_sessions jsonb not null default '[]'::jsonb;
+
+-- Idempotent migration for existing deployments (Creem.io international payment method)
+alter table kine_orders drop constraint if exists kine_orders_payment_method_check;
+alter table kine_orders add constraint kine_orders_payment_method_check
+  check (payment_method in ('redeem_code', 'wechat_manual', 'afdian', 'ltzf', 'stripe', 'creem'));

@@ -6,7 +6,23 @@ export type PlanTier = 'free' | 'pro' | 'creator';
 
 export type Currency = 'CNY' | 'USD';
 
-export type PaymentMethod = 'redeem_code' | 'wechat_manual' | 'afdian' | 'ltzf' | 'stripe';
+export type PaymentMethod =
+  | 'redeem_code'
+  | 'wechat_manual'
+  | 'afdian'
+  | 'ltzf'
+  | 'stripe'
+  | 'creem';
+
+export interface CreemStatusResponse {
+  configured: boolean;
+  mode: 'live' | 'test' | 'unconfigured';
+  plans: {
+    sprint14: boolean;
+    pro: boolean;
+    creator: boolean;
+  };
+}
 
 export type OrderStatus = 'pending' | 'paid' | 'rejected' | 'refunded';
 

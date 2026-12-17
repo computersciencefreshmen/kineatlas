@@ -471,6 +471,7 @@ function checkPageSeoAndContent({
   seenTitles,
   seenDescriptions,
   tissues,
+  examGuides = [],
   tissueSpec = null,
   lang = 'en',
 }) {
@@ -640,6 +641,23 @@ function checkPageSeoAndContent({
       `${pageLabel} #root contains crawlable links for all 16 tissues`,
       missingLinks.map((t) => t.id).join(', ')
     );
+
+    if (examGuides.length > 0) {
+      const missingGuideLinks = examGuides.filter(
+        (g) =>
+          !rootHrefs.some(
+            (href) =>
+              href === `/zh/guides/${g.slug}` ||
+              href === `/zh/guides/${g.slug}/` ||
+              href === `https://anatoflow.com/zh/guides/${g.slug}`
+          )
+      );
+      assert(
+        missingGuideLinks.length === 0,
+        `${pageLabel} #root contains crawlable links for all ${examGuides.length} exam guides`,
+        missingGuideLinks.map((g) => g.slug).join(', ')
+      );
+    }
   }
 
   // Visible FAQ parity check
@@ -1423,7 +1441,22 @@ async function main() {
     Array.isArray(FREE_TISSUE_IDS) && FREE_TISSUE_IDS.length === 3,
     'FREE_TISSUE_IDS has exact 3 items'
   );
-  assert(Array.isArray(EXAM_GUIDES) && EXAM_GUIDES.length === 6, 'EXAM_GUIDES has exact 6 items');
+  assert(Array.isArray(EXAM_GUIDES) && EXAM_GUIDES.length === 12, 'EXAM_GUIDES has exact 12 items');
+  const uniqueGuideSlugs = new Set((EXAM_GUIDES || []).map((g) => g.slug));
+  assert(
+    uniqueGuideSlugs.size === (EXAM_GUIDES || []).length,
+    'EXAM_GUIDES slugs are all unique'
+  );
+  const validTissueIds = new Set(TISSUES.map((t) => t.id));
+  assert(
+    (EXAM_GUIDES || []).every(
+      (g) =>
+        Array.isArray(g.recommendedTissues) &&
+        g.recommendedTissues.length > 0 &&
+        g.recommendedTissues.every((tid) => validTissueIds.has(tid))
+    ),
+    'EXAM_GUIDES recommendedTissues are non-empty and valid TissueIds'
+  );
 
   // R1 checks (public/ and dist/)
   section('R1 Technical SEO/GEO Assets (public/ and dist/)');
@@ -1463,6 +1496,7 @@ async function main() {
       seenTitles,
       seenDescriptions,
       tissues: TISSUES,
+      examGuides: EXAM_GUIDES,
       lang: 'en',
     });
   }
@@ -1481,6 +1515,7 @@ async function main() {
       seenTitles,
       seenDescriptions,
       tissues: TISSUES,
+      examGuides: EXAM_GUIDES,
       lang: 'zh',
     });
   }
@@ -1549,15 +1584,70 @@ async function main() {
     }
   }
 
+  const zhGuidesDir = path.join(DIST_DIR, 'zh', 'guides');
+  const zhGuideDirs = existsSync(zhGuidesDir)
+    ? readdirSync(zhGuidesDir, { withFileTypes: true })
+        .filter((d) => d.isDirectory() && existsSync(path.join(zhGuidesDir, d.name, 'index.html')))
+        .map((d) => d.name)
+    : [];
+  assert(
+    zhGuideDirs.length === EXAM_GUIDES.length,
+    `Exact count = ${EXAM_GUIDES.length} ZH exam guide pages`,
+    `found ${zhGuideDirs.length}`
+  );
+
   for (const guide of EXAM_GUIDES) {
     const guidePage = path.join(DIST_DIR, 'zh', 'guides', guide.slug, 'index.html');
-    if (assert(existsSync(guidePage), `dist/zh/guides/${guide.slug}/index.html exists`)) {
+    const pageLabel = `dist/zh/guides/${guide.slug}/index.html`;
+    if (assert(existsSync(guidePage), `${pageLabel} exists`)) {
       const gHtml = readFileSync(guidePage, 'utf8');
+      const expectedCanonical = `https://anatoflow.com/zh/guides/${guide.slug}`;
+      const metas = extractMetaTags(gHtml);
+      const links = extractLinkTags(gHtml);
+      const canonicalHref = links.find((l) => l.rel === 'canonical')?.href;
+      const htmlAttrs = parseTagAttributes((/<html\b[^>]*>/i.exec(gHtml) || [''])[0]);
+
+      const titleMatches = [...gHtml.matchAll(/<title\b[^>]*>([\s\S]*?)<\/title>/gi)];
+      const titleText = normalizeText(titleMatches[0]?.[1] ?? '');
       assert(
-        gHtml.includes(`<link rel="canonical" href="https://anatoflow.com/zh/guides/${guide.slug}" />`) &&
-          gHtml.includes(guide.h1) &&
-          !/googleapis\.com|gstatic\.com/i.test(gHtml),
-        `dist/zh/guides/${guide.slug}/index.html has canonical, title/H1, and zero external font links`
+        titleMatches.length === 1 && titleText.length > 10 && !seenTitles.has(titleText),
+        `${pageLabel} has unique non-empty <title>`,
+        `title="${titleText}"`
+      );
+      seenTitles.add(titleText);
+
+      const descText = normalizeText(metas.find((m) => m.name === 'description')?.content ?? '');
+      assert(
+        descText.length > 25 && !seenDescriptions.has(descText),
+        `${pageLabel} has unique non-empty meta description`,
+        `desc="${descText.slice(0, 60)}"`
+      );
+      seenDescriptions.add(descText);
+
+      const normalizedVisible = normalizeText(stripHtmlTags(gHtml));
+      assert(
+        htmlAttrs.lang === 'zh-CN' &&
+          canonicalHref === expectedCanonical &&
+          normalizedVisible.includes(normalizeText(guide.h1)) &&
+          !/googleapis\.com|gstatic\.com/i.test(gHtml) &&
+          !gHtml.includes('10 题'),
+        `${pageLabel} has zh-CN lang, canonical, normalized H1, zero external font links, and no stale 10-question copy`
+      );
+
+      const jsonLdBlocks = extractJsonLdObjects(gHtml);
+      const allNodes = [];
+      for (const block of jsonLdBlocks) {
+        try {
+          allNodes.push(...flattenJsonLdNodes(JSON.parse(block)));
+        } catch (err) {
+          fail(`${pageLabel} JSON-LD valid JSON`, err.message);
+        }
+      }
+      const hasLearningResource = allNodes.some((n) => hasSchemaType(n, 'LearningResource'));
+      const faqNode = allNodes.find((n) => hasSchemaType(n, 'FAQPage'));
+      assert(
+        hasLearningResource && Boolean(faqNode) && Array.isArray(faqNode.mainEntity) && faqNode.mainEntity.length > 0,
+        `${pageLabel} JSON-LD includes LearningResource and non-empty FAQPage`
       );
     }
   }

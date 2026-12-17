@@ -136,7 +136,7 @@ async function main() {
     `SEO/GEO health snapshot written to ${path.relative(ROOT_DIR, reportPath)} (HTTP all ok=${allHttpOk}, sitemap=${sitemapCount}, GitHub stars=${gh.ok ? gh.stars : 'n/a'}).`,
   );
 
-  if (!allHttpOk || sitemapCount < 34) {
+  if (!allHttpOk || sitemapCount < 46) {
     process.exitCode = 1;
   }
 }

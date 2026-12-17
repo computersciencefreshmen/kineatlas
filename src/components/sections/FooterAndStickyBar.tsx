@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUp, Code2, Sparkles, X } from 'lucide-react';
 import { TISSUES, TISSUE_MAP } from '../../data/tissues';
+import { EXAM_GUIDES } from '../../data/examGuides';
 import type { Lang, TissueId } from '../../types/anatomy';
 import { buildRoutePath } from '../../utils/routing';
 
@@ -186,7 +187,28 @@ export function FooterAndStickyBar({
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#E7E1DD] pt-6 text-[11px] text-[#8E8781] sm:flex-row sm:items-center">
+          <div className="mt-8 border-t border-[#E7E1DD] pt-6">
+            <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#211D1B]">
+              {lang === 'zh'
+                ? `运动解剖动作分析与考点专题（${EXAM_GUIDES.length} 篇）`
+                : `Biomechanics & Exam Analysis Guides (ZH · ${EXAM_GUIDES.length})`}
+            </h4>
+            <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 text-xs sm:grid-cols-2 lg:grid-cols-4">
+              {EXAM_GUIDES.map((guide) => (
+                <li key={guide.slug}>
+                  <a
+                    href={`/zh/guides/${guide.slug}`}
+                    className="block truncate text-[#5E5853] transition-colors hover:text-[#BB4D4D]"
+                    title={guide.h1}
+                  >
+                    {guide.title.split('（')[0]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-[#E7E1DD] pt-6 text-[11px] text-[#8E8781] sm:flex-row sm:items-center">
             <p>
               © {new Date().getFullYear()} AnatoFlow ·{' '}
               {lang === 'zh'

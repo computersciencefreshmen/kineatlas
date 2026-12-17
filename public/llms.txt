@@ -64,13 +64,19 @@
   - EN: https://anatoflow.com/anatomy/sarcomere — Actin & myosin filaments ratcheting between Z-discs via ATP-driven cross-bridges
   - ZH: https://anatoflow.com/zh/anatomy/sarcomere — Z线之间的微观动力单元：ATP驱动肌球蛋白横桥拉动肌动蛋白滑行
 
-## 6 High-Intent Sports Anatomy Exam Guides (ZH)
+## 12 High-Intent Sports Anatomy Exam Guides (ZH)
 - **俯卧撑（Push-Up）运动解剖学动作分析与必考考点** — https://anatoflow.com/zh/guides/pushup-biomechanics (俯卧撑 动作分析, 俯卧撑 原动肌, 前锯肌 翼状肩, 运动解剖学 期末大题)
 - **负重深蹲（Squat）生物力学与《运动解剖学》考点精解** — https://anatoflow.com/zh/guides/squat-biomechanics (深蹲 动作分析, 深蹲 原动肌, 股四头肌 离心收缩, 膝内扣 臀中肌, 踝背屈 受限)
 - **原地单手肩上投篮动作分析：下肢蹬伸到指腕鞭打的运动解剖解析** — https://anatoflow.com/zh/guides/basketball-shooting-analysis (单手肩上投篮 动作分析, 篮球投篮 原动肌, 动力链 运动解剖学, 三角肌前束 肱三头肌)
 - **引体向上（Pull-Up / Chin-Up）关节运动与正反握原动肌对比** — https://anatoflow.com/zh/guides/pullup-biomechanics (引体向上 动作分析, 正握反握 肱二头肌, 背阔肌 肩内收, 肱桡肌 前臂旋前)
 - **臀中肌力学杠杆与 Trendelenburg 征（单腿站立骨盆下坠）精解** — https://anatoflow.com/zh/guides/trendelenburg-gluteus-medius (Trendelenburg征, 臀中肌 单腿站立, 悬空侧骨盆下坠, 髋关节 第一类杠杆)
 - **《运动解剖学》期末高频考点速查：六大四肢关节、16 组肌群与大题公式** — https://anatoflow.com/zh/guides/sports-anatomy-exam-cheatsheet (运动解剖学 期末总结, 肌肉起止点 速记, 北体 运动解剖学 复习, 动作分析 公式)
+- **硬拉（Deadlift）生物力学与《运动解剖学》髋铰链考点精解** — https://anatoflow.com/zh/guides/deadlift-biomechanics (硬拉 动作分析, 髋铰链 原动肌, 臀大肌 腘绳肌 硬拉, 竖脊肌 等长收缩, 运动解剖学 硬拉)
+- **杠铃卧推（Bench Press）运动解剖学分析与上肢推类考点** — https://anatoflow.com/zh/guides/bench-press-biomechanics (卧推 动作分析, 胸大肌 扭转止点, 卧推 原动肌, 肩胛骨 后缩固定, 运动解剖学 卧推)
+- **立定跳远与垂直纵跳动作分析：三关节爆发力链与摆臂动量解析** — https://anatoflow.com/zh/guides/standing-long-jump-biomechanics (立定跳远 动作分析, 纵跳 生物力学, 三关节蹬伸, 跟腱 弹性储能, 运动解剖学 立定跳远)
+- **冲刺跑与短跑周期生物力学：支撑推进与摆动期腘绳肌损伤考点** — https://anatoflow.com/zh/guides/sprint-running-biomechanics (冲刺跑 动作分析, 短跑 步态周期, 腘绳肌 拉伤 摆动末期, 足底绞盘机制 跑步, 运动解剖学 跑步)
+- **哑铃侧平举与肩峰下撞击综合征解析：疼痛弧、SITS 力偶与 2:1 节律** — https://anatoflow.com/zh/guides/rotator-cuff-impingement-analysis (肩峰撞击 疼痛弧, 侧平举 动作分析, 肩袖肌群 SITS, 肩肱节律 2:1, Hawkins测试 运动解剖)
+- **肌节（Sarcomere）滑行学说与骨骼肌向心/离心/等长收缩机制全解** — https://anatoflow.com/zh/guides/sarcomere-sliding-filament-mechanism (肌丝滑行学说, 肌节 A带 I带 H带, 向心离心等长对比, 横桥 ATP 收缩, 运动解剖学 肌节)
 
 ## 15 Curriculum Chapters
 - Ch.01 Anatomy Basics (解剖基础与微观收缩) [Foundations & Micro / 基础与微观层] — Featured rig: https://anatoflow.com/anatomy/sarcomere

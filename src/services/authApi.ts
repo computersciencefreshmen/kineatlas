@@ -1,5 +1,6 @@
 import type {
   AdminOverview,
+  CreemStatusResponse,
   Currency,
   OrderRecord,
   OrderStatus,
@@ -10,6 +11,16 @@ import type {
   UserProfile,
   UserRole,
 } from '../types/auth';
+
+const DEFAULT_CREEM_STATUS: CreemStatusResponse = {
+  configured: false,
+  mode: 'unconfigured',
+  plans: {
+    sprint14: false,
+    pro: false,
+    creator: false,
+  },
+};
 export async function detectStorageMode(): Promise<StorageMode> {
   if (import.meta.env.PROD) {
     return 'supabase';
@@ -165,6 +176,37 @@ export async function apiValidateDiscountCode(code: string): Promise<{
   }>(`/api/billing/checkout?validateCode=${encoded}`, {
     method: 'GET',
   });
+}
+
+export async function apiGetCreemStatus(): Promise<CreemStatusResponse> {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoGetCreemStatus } = await import('./demoStore');
+    return demoGetCreemStatus();
+  }
+  try {
+    const res = await fetch('/api/billing/checkout?creemStatus=1', {
+      method: 'GET',
+      credentials: 'include',
+    });
+    if (!res.ok) return DEFAULT_CREEM_STATUS;
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) return DEFAULT_CREEM_STATUS;
+    const data = (await res.json()) as Partial<CreemStatusResponse>;
+    return {
+      configured: Boolean(data?.configured),
+      mode:
+        data?.mode === 'live' || data?.mode === 'test'
+          ? data.mode
+          : 'unconfigured',
+      plans: {
+        sprint14: Boolean(data?.plans?.sprint14),
+        pro: Boolean(data?.plans?.pro),
+        creator: Boolean(data?.plans?.creator),
+      },
+    };
+  } catch {
+    return DEFAULT_CREEM_STATUS;
+  }
 }
 
 export async function apiCreateOrder(params: {
