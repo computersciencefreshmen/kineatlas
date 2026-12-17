@@ -12,6 +12,7 @@ interface HeaderProps {
   isPro?: boolean;
   isAdmin?: boolean;
   onOpenAuth?: (tab?: 'login' | 'register') => void;
+  onOpenAccount?: () => void;
   onOpenUpgrade?: () => void;
   onOpenAdmin?: () => void;
   onLogout?: () => void;
@@ -34,6 +35,7 @@ export function Header({
   isPro = false,
   isAdmin = false,
   onOpenAuth,
+  onOpenAccount,
   onOpenUpgrade,
   onOpenAdmin,
   onLogout,
@@ -53,7 +55,7 @@ export function Header({
       : 'border border-[#E7E1DD] bg-[#F7F2EF] text-[#5E5853]';
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E7E1DD] bg-[#F8F7F6]/95 backdrop-blur-md">
+    <header className="pt-safe sticky top-0 z-50 border-b border-[#E7E1DD] bg-[#F8F7F6]/95 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* AnatoFlow Geometric Anatomical Mark + Wordmark */}
         <a
@@ -176,14 +178,19 @@ export function Header({
             </>
           ) : (
             <>
-              <div className="hidden items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white py-1 pl-2.5 pr-1.5 text-xs font-semibold text-[#211D1B] sm:inline-flex">
+              <button
+                type="button"
+                onClick={() => onOpenAccount?.()}
+                className="hidden items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white py-1 pl-2.5 pr-1.5 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#BB4D4D]/45 sm:inline-flex"
+                title={lang === 'zh' ? '账号与隐私设置' : 'Account & Settings'}
+              >
                 <span className="max-w-[96px] truncate">{user.nickname}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider ${tierBadgeClass}`}
                 >
                   {tierLabel}
                 </span>
-              </div>
+              </button>
 
               {isAdmin && (
                 <button
@@ -284,8 +291,15 @@ export function Header({
             ) : (
               <div className="space-y-2">
                 <div className="flex items-center justify-between rounded-xl border border-[#E7E1DD] bg-white px-3.5 py-2.5">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="truncate text-sm font-semibold text-[#211D1B]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      onOpenAccount?.();
+                    }}
+                    className="flex min-w-0 items-center gap-2 text-left"
+                  >
+                    <span className="truncate text-sm font-semibold text-[#211D1B] underline decoration-[#E7E1DD] underline-offset-4">
                       {user.nickname}
                     </span>
                     <span
@@ -293,7 +307,7 @@ export function Header({
                     >
                       {tierLabel}
                     </span>
-                  </div>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {

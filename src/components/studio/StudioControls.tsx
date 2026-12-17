@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { ContractionMode, Lang, LayerState } from '../../types/anatomy';
 import { PRO_ONLY_LAYERS } from '../../types/auth';
+import { triggerHaptic } from '../../utils/platform';
 
 export interface StudioControlsProps {
   isPlaying: boolean;
@@ -152,7 +153,10 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
 
           <button
             type="button"
-            onClick={() => onStepFrame(-1)}
+            onClick={() => {
+              void triggerHaptic('selection');
+              onStepFrame(-1);
+            }}
             title={lang === 'zh' ? '上一帧 (-1)' : 'Step back 1 frame (-1)'}
             className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-[#E7E1DD] bg-white px-2 text-xs font-mono font-medium text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F7F2EF]"
           >
@@ -162,7 +166,10 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
 
           <button
             type="button"
-            onClick={() => onStepFrame(1)}
+            onClick={() => {
+              void triggerHaptic('selection');
+              onStepFrame(1);
+            }}
             title={lang === 'zh' ? '下一帧 (+1)' : 'Step forward 1 frame (+1)'}
             className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-[#E7E1DD] bg-white px-2 text-xs font-mono font-medium text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F7F2EF]"
           >
@@ -242,6 +249,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
                       );
                       return;
                     }
+                    void triggerHaptic('selection');
                     onModeChange(item.id);
                   }}
                   className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
@@ -331,6 +339,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
                     );
                     return;
                   }
+                  void triggerHaptic('selection');
                   onToggleLayer(chip.key);
                 }}
                 className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${

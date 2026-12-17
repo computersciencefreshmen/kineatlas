@@ -21,4 +21,11 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
-.vercel
+# Android / Capacitor generated build artifacts & secrets
+android/app/src/main/assets/public
+android/app/build
+android/build
+android/.gradle
+*.jks
+*.keystore
+play-service-account.json

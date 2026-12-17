@@ -26,6 +26,32 @@ html {
   background-color: var(--bg-page);
 }
 
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+body.native-app {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (pointer: coarse) {
+  input[type='range'].kine-scrubber::-webkit-slider-thumb {
+    height: 22px;
+    width: 22px;
+    margin-top: -8px;
+  }
+
+  input[type='range'].kine-scrubber::-moz-range-thumb {
+    height: 22px;
+    width: 22px;
+  }
+}
+
 .blueprint-grid {
   background-image: radial-gradient(rgba(33, 29, 27, 0.085) 1px, transparent 1px);
   background-size: 20px 20px;

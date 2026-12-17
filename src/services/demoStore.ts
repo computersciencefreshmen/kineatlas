@@ -421,6 +421,19 @@ export async function demoLogout(): Promise<void> {
   saveStore(store);
 }
 
+export async function demoDeleteAccount(password: string): Promise<void> {
+  const store = loadStore();
+  const user = requireCurrentUser(store);
+  if (user.password !== password) {
+    throw new Error('密码不正确 / Incorrect password');
+  }
+  store.users = store.users.filter((u) => u.id !== user.id);
+  store.orders = store.orders.filter((o) => o.userId !== user.id);
+  store.redemptions = store.redemptions.filter((r) => r.userId !== user.id);
+  store.currentUserId = null;
+  saveStore(store);
+}
+
 export async function demoGetMe(): Promise<{ user: UserProfile | null }> {
   const store = loadStore();
   if (!store.currentUserId) {

@@ -11,6 +11,13 @@ import type {
   UserProfile,
   UserRole,
 } from '../types/auth';
+import {
+  clearNativeAuthToken,
+  getApiBaseUrl,
+  getNativeAuthToken,
+  isNativeApp,
+  setNativeAuthToken,
+} from '../utils/platform';
 
 const DEFAULT_CREEM_STATUS: CreemStatusResponse = {
   configured: false,
@@ -34,7 +41,7 @@ export async function detectStorageMode(): Promise<StorageMode> {
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 4000);
     try {
-      const res = await fetch('/api/health', {
+      const res = await fetch(`${getApiBaseUrl()}/api/health`, {
         method: 'GET',
         credentials: 'include',
         signal: controller.signal,
@@ -57,11 +64,14 @@ export async function detectStorageMode(): Promise<StorageMode> {
 let storageModePromise: Promise<StorageMode> | null = null;
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, {
+  const token = getNativeAuthToken();
+  const fullUrl = url.startsWith('http') ? url : `${getApiBaseUrl()}${url}`;
+  const res = await fetch(fullUrl, {
     credentials: 'include',
     ...init,
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init?.headers || {}),
     },
   });
@@ -85,15 +95,22 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 export async function apiLogin(
   email: string,
   password: string,
-): Promise<{ user: UserProfile }> {
+): Promise<{ user: UserProfile; token?: string }> {
   if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
     const { demoLogin } = await import('./demoStore');
     return demoLogin(email, password);
   }
-  return requestJson<{ user: UserProfile }>('/api/auth/login', {
-    method: 'POST',
-    body: JSON.stringify({ email, password }),
-  });
+  const result = await requestJson<{ user: UserProfile; token?: string }>(
+    '/api/auth/login',
+    {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    },
+  );
+  if (isNativeApp() && result.token) {
+    setNativeAuthToken(result.token);
+  }
+  return result;
 }
 
 export async function apiRegister(params: {
@@ -102,25 +119,50 @@ export async function apiRegister(params: {
   nickname: string;
   referralCode?: string | null;
   adminInviteCode?: string;
-}): Promise<{ user: UserProfile }> {
+}): Promise<{ user: UserProfile; token?: string }> {
   if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
     const { demoRegister } = await import('./demoStore');
     return demoRegister(params);
   }
-  return requestJson<{ user: UserProfile }>('/api/auth/register', {
-    method: 'POST',
-    body: JSON.stringify(params),
-  });
+  const result = await requestJson<{ user: UserProfile; token?: string }>(
+    '/api/auth/register',
+    {
+      method: 'POST',
+      body: JSON.stringify(params),
+    },
+  );
+  if (isNativeApp() && result.token) {
+    setNativeAuthToken(result.token);
+  }
+  return result;
 }
 
 export async function apiLogout(): Promise<void> {
-  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
-    const { demoLogout } = await import('./demoStore');
-    return demoLogout();
+  try {
+    if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+      const { demoLogout } = await import('./demoStore');
+      return demoLogout();
+    }
+    await requestJson<{ ok: boolean }>('/api/auth/logout', {
+      method: 'POST',
+    });
+  } finally {
+    clearNativeAuthToken();
   }
-  await requestJson<{ ok: boolean }>('/api/auth/logout', {
+}
+
+export async function apiDeleteAccount(password: string): Promise<void> {
+  if (import.meta.env.DEV && (await detectStorageMode()) === 'demo') {
+    const { demoDeleteAccount } = await import('./demoStore');
+    await demoDeleteAccount(password);
+    clearNativeAuthToken();
+    return;
+  }
+  await requestJson<{ ok: boolean }>('/api/auth/delete-account', {
     method: 'POST',
+    body: JSON.stringify({ password }),
   });
+  clearNativeAuthToken();
 }
 
 export async function apiGetMe(): Promise<{
@@ -184,7 +226,7 @@ export async function apiGetCreemStatus(): Promise<CreemStatusResponse> {
     return demoGetCreemStatus();
   }
   try {
-    const res = await fetch('/api/billing/checkout?creemStatus=1', {
+    const res = await fetch(`${getApiBaseUrl()}/api/billing/checkout?creemStatus=1`, {
       method: 'GET',
       credentials: 'include',
     });
@@ -223,6 +265,21 @@ export async function apiCreateOrder(params: {
   }
   return requestJson<{ order: OrderRecord; user?: UserProfile; checkoutUrl?: string }>(
     '/api/billing/checkout',
+    {
+      method: 'POST',
+      body: JSON.stringify(params),
+    },
+  );
+}
+
+export async function apiVerifyGooglePlayPurchase(params: {
+  productId: string;
+  purchaseToken: string;
+  orderId?: string;
+  packageName?: string;
+}): Promise<{ ok: boolean; user: UserProfile; order?: OrderRecord }> {
+  return requestJson<{ ok: boolean; user: UserProfile; order?: OrderRecord }>(
+    '/api/billing/google-play',
     {
       method: 'POST',
       body: JSON.stringify(params),

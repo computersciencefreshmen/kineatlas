@@ -20,8 +20,9 @@
     { "source": "/privacy", "destination": "/privacy/index.html" },
     { "source": "/terms", "destination": "/terms/index.html" },
     { "source": "/refund", "destination": "/refund/index.html" },
+    { "source": "/delete-account", "destination": "/delete-account/index.html" },
     {
-      "source": "/((?!api/|assets/|icons/|anatomy/|zh(?:/|$)|privacy(?:/|$)|terms(?:/|$)|refund(?:/|$)|\\.well-known/|robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|sw\\.js|manifest\\.webmanifest|.*\\.[^/]+$).*)",
+      "source": "/((?!api/|assets/|icons/|anatomy/|zh(?:/|$)|privacy(?:/|$)|terms(?:/|$)|refund(?:/|$)|delete-account(?:/|$)|\\.well-known/|robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|sw\\.js|manifest\\.webmanifest|.*\\.[^/]+$).*)",
       "destination": "/index.html"
     }
   ]

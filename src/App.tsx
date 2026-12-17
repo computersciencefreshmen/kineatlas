@@ -18,11 +18,14 @@ import { CurriculumGrid } from './components/sections/CurriculumGrid';
 import { UseCasesAndPlans } from './components/sections/UseCasesAndPlans';
 import { FooterAndStickyBar } from './components/sections/FooterAndStickyBar';
 import { AuthModal } from './components/auth/AuthModal';
+import { AccountModal } from './components/auth/AccountModal';
 import { UpgradeModal } from './components/billing/UpgradeModal';
 import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
 import { PartnerPlaybookPage } from './components/partner/PartnerPlaybookPage';
 import { StudyCheatSheetModal } from './components/study/StudyCheatSheetModal';
 import { TrialConversionBanner } from './components/growth/TrialConversionBanner';
+import { MobileBottomNav } from './components/mobile/MobileBottomNav';
+import { NativeAppBridge } from './components/mobile/NativeAppBridge';
 
 function extractPartnerSlug(pathname: string): string | null {
   const normalized = pathname.replace(/\/+$/, '');
@@ -78,11 +81,20 @@ function AppShell() {
     user,
     isPro,
     isAdmin,
+    authModalOpen,
+    upgradeModalOpen,
+    adminModalOpen,
+    accountModalOpen,
     sessionKickedMessage,
     clearSessionKickedMessage,
     openAuthModal,
+    closeAuthModal,
     openUpgradeModal,
+    closeUpgradeModal,
     openAdminModal,
+    closeAdminModal,
+    openAccountModal,
+    closeAccountModal,
     logout,
   } = useAuth();
 
@@ -239,8 +251,49 @@ function AppShell() {
     [openUpgradeModal],
   );
 
+  const handleJumpSection = useCallback((sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, []);
+
+  const hasAnyModalOpen =
+    fieldManualOpen ||
+    cheatSheetOpen ||
+    authModalOpen ||
+    upgradeModalOpen ||
+    adminModalOpen ||
+    accountModalOpen;
+
+  const handleCloseTopModal = useCallback(() => {
+    if (accountModalOpen) return closeAccountModal();
+    if (upgradeModalOpen) return closeUpgradeModal();
+    if (authModalOpen) return closeAuthModal();
+    if (adminModalOpen) return closeAdminModal();
+    if (cheatSheetOpen) return setCheatSheetOpen(false);
+    if (fieldManualOpen) return setFieldManualOpen(false);
+  }, [
+    accountModalOpen,
+    adminModalOpen,
+    authModalOpen,
+    cheatSheetOpen,
+    closeAccountModal,
+    closeAdminModal,
+    closeAuthModal,
+    closeUpgradeModal,
+    fieldManualOpen,
+    upgradeModalOpen,
+  ]);
+
   return (
-    <div id="top" className="min-h-screen bg-white text-[#211D1B]">
+    <div id="top" className="min-h-screen bg-white pb-20 text-[#211D1B] lg:pb-0">
+      <NativeAppBridge
+        lang={lang}
+        hasAnyModalOpen={hasAnyModalOpen}
+        onCloseTopModal={handleCloseTopModal}
+      />
+
       <Header
         lang={lang}
         onToggleLang={handleToggleLang}
@@ -250,6 +303,7 @@ function AppShell() {
         isPro={isPro}
         isAdmin={isAdmin}
         onOpenAuth={openAuthModal}
+        onOpenAccount={openAccountModal}
         onOpenUpgrade={() => openUpgradeModal('pro')}
         onOpenAdmin={openAdminModal}
         onLogout={() => {
@@ -405,8 +459,14 @@ function AppShell() {
         lang={lang}
       />
       <AuthModal lang={lang} />
+      <AccountModal lang={lang} />
       <UpgradeModal lang={lang} />
       <AdminDashboardModal lang={lang} />
+      <MobileBottomNav
+        lang={lang}
+        onJumpSection={handleJumpSection}
+        onOpenFieldManual={() => setFieldManualOpen(true)}
+      />
     </div>
   );
 }

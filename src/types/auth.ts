@@ -12,7 +12,8 @@ export type PaymentMethod =
   | 'afdian'
   | 'ltzf'
   | 'stripe'
-  | 'creem';
+  | 'creem'
+  | 'google_play';
 
 export interface CreemStatusResponse {
   configured: boolean;
@@ -144,6 +145,17 @@ export function buildAfdianCheckoutUrl(params: {
   }
   return `https://afdian.com/order/create?${query.toString()}`;
 }
+
+export const GOOGLE_PLAY_PACKAGE_NAME = 'com.anatoflow.app';
+
+export const GOOGLE_PLAY_PRODUCT_IDS = {
+  sprint14: 'anatoflow_sprint_14d',
+  pro: 'anatoflow_pro_lifetime',
+  creator: 'anatoflow_creator_lifetime',
+} as const;
+
+export type GooglePlayProductId =
+  (typeof GOOGLE_PLAY_PRODUCT_IDS)[keyof typeof GOOGLE_PLAY_PRODUCT_IDS];
 
 export const AMBASSADOR_COMMISSION_RATE = 0.35;
 

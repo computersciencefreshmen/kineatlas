@@ -772,6 +772,40 @@ const LEGAL_PAGES = [
       },
     ],
   },
+  {
+    slug: 'delete-account',
+    title: 'Account & Data Deletion | AnatoFlow · 肌动流',
+    description:
+      'How to permanently delete your AnatoFlow account and associated personal data via the Android/Web app or by emailing support@anatoflow.com.',
+    badge: 'GOOGLE PLAY & PRIVACY · ACCOUNT DELETION',
+    h1: 'Account & Data Deletion / 账号与数据永久注销指南',
+    updatedDate: '2026-12-18',
+    intro:
+      'AnatoFlow users can permanently delete their account and associated data directly inside the AnatoFlow Android app and Web app at any time, or submit a request via email.',
+    sections: [
+      {
+        heading: '1. Self-Service Deletion Inside the App / 应用内自助注销（即时生效）',
+        paragraphs: [
+          '1) Open AnatoFlow on Android or Web (https://anatoflow.com) and sign in to your account.',
+          '2) Tap the "Account / 我的" tab (bottom navigation on mobile) or click your nickname badge in the top-right header to open "My Account / 我的账号".',
+          '3) Expand "Delete Account & Personal Data / 注销并永久删除账号", enter your password, and confirm permanent deletion. Your account record is erased immediately.',
+        ],
+      },
+      {
+        heading: '2. Email Deletion Request / 无法登录时的邮件注销通道',
+        paragraphs: [
+          'If you no longer have access to your password, email support@anatoflow.com from your registered email address with the subject "Account Deletion Request". We verify ownership and permanently delete your account within 7 business days.',
+        ],
+      },
+      {
+        heading: '3. Data Deleted & Retention Scope / 删除与保留说明',
+        paragraphs: [
+          'What is permanently deleted: your user profile (email address, nickname, bcrypt password hash), active session tokens, redemption history, order logs tied to your user ID, and referral records.',
+          'Payment processor records: Merchant of Record partners (Google Play / Creem / Afdian) may retain statutory financial transaction invoices solely where required by applicable tax law.',
+        ],
+      },
+    ],
+  },
 ];
 
 function buildLegalPageRootHtml(page) {
@@ -822,6 +856,7 @@ ${sectionsHtml}
             <a href="/privacy" class="hover:text-[#BB4D4D]">Privacy Policy</a>
             <a href="/terms" class="hover:text-[#BB4D4D]">Terms of Service</a>
             <a href="/refund" class="hover:text-[#BB4D4D]">Refund Policy</a>
+            <a href="/delete-account" class="hover:text-[#BB4D4D]">Account Deletion</a>
           </div>
         </div>
       </footer>

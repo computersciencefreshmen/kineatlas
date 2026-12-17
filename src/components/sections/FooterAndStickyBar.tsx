@@ -3,6 +3,7 @@ import { ArrowRight, ArrowUp, Code2, Sparkles, X } from 'lucide-react';
 import { TISSUES, TISSUE_MAP } from '../../data/tissues';
 import { EXAM_GUIDES } from '../../data/examGuides';
 import type { Lang, TissueId } from '../../types/anatomy';
+import { isAndroidNative } from '../../utils/platform';
 import { buildRoutePath } from '../../utils/routing';
 
 interface FooterAndStickyBarProps {
@@ -44,6 +45,7 @@ export function FooterAndStickyBar({
   }, []);
 
   const activeSpec = TISSUE_MAP[selectedTissueId];
+  const androidNative = isAndroidNative();
 
   return (
     <>
@@ -151,18 +153,20 @@ export function FooterAndStickyBar({
                     {lang === 'zh' ? '动作分析考点专题' : 'Exam Biomechanics Guides (ZH)'}
                   </a>
                 </li>
-                <li>
-                  <a
-                    href="https://afdian.com/a/anatoflow"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-[#BB4D4D] hover:underline"
-                  >
-                    {lang === 'zh'
-                      ? '爱发电官方主页 (afdian.com/a/anatoflow)'
-                      : 'Support on Afdian (afdian.com/a/anatoflow)'}
-                  </a>
-                </li>
+                {!androidNative && (
+                  <li>
+                    <a
+                      href="https://afdian.com/a/anatoflow"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[#BB4D4D] hover:underline"
+                    >
+                      {lang === 'zh'
+                        ? '爱发电官方主页 (afdian.com/a/anatoflow)'
+                        : 'Support on Afdian (afdian.com/a/anatoflow)'}
+                    </a>
+                  </li>
+                )}
               </ul>
             </div>
 
@@ -245,10 +249,10 @@ export function FooterAndStickyBar({
         </div>
       </footer>
 
-      {/* Scroll-Aware Compact Bottom-Right Dock */}
-      {!stickyDismissed && (
+      {/* Scroll-Aware Compact Bottom-Right Dock (Desktop / Web only; mobile uses MobileBottomNav) */}
+      {!androidNative && !stickyDismissed && (
         <div
-          className={`fixed bottom-4 right-4 z-40 w-auto max-w-sm transition-all duration-300 ${
+          className={`fixed bottom-4 right-4 z-40 hidden w-auto max-w-sm transition-all duration-300 lg:block ${
             showSticky
               ? 'translate-y-0 opacity-100'
               : 'pointer-events-none translate-y-6 opacity-0'

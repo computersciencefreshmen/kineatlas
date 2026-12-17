@@ -150,14 +150,14 @@ export function clearSessionCookie(res: VercelResponse): void {
 export async function issueTrackedSession(
   user: UserProfile,
   res: VercelResponse
-): Promise<void> {
+): Promise<string> {
   const sid = randomUUID();
   const token = signSessionToken(user, sid);
   setSessionCookie(res, token);
 
   const limit = getMaxConcurrentSessions(user);
   if (!Number.isFinite(limit) || !isSupabaseConfigured()) {
-    return;
+    return token;
   }
 
   try {
@@ -170,7 +170,7 @@ export async function issueTrackedSession(
 
     if (error) {
       // Gracefully ignore if active_sessions migration has not been run yet
-      return;
+      return token;
     }
 
     const existing = Array.isArray(data?.active_sessions)
@@ -185,6 +185,19 @@ export async function issueTrackedSession(
   } catch {
     // Do not block sign-in if session column migration is pending
   }
+
+  return token;
+}
+
+function extractBearerToken(req: VercelRequest): string | null {
+  const authHeader = req.headers.authorization;
+  if (typeof authHeader === 'string') {
+    const match = authHeader.match(/^Bearer\s+(.+)$/i);
+    if (match && match[1]?.trim()) {
+      return match[1].trim();
+    }
+  }
+  return null;
 }
 
 export async function getSessionState(
@@ -194,7 +207,7 @@ export async function getSessionState(
     return { user: null, kickedOut: false };
   }
   const cookies = parseCookies(req);
-  const token = cookies[SESSION_COOKIE_NAME];
+  const token = extractBearerToken(req) || cookies[SESSION_COOKIE_NAME];
   if (!token) {
     return { user: null, kickedOut: false };
   }

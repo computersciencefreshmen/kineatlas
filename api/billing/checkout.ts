@@ -10,6 +10,7 @@ import {
   type PlanTier,
 } from '../../src/types/auth.js';
 import { requireAuth } from '../_lib/auth.js';
+import { applyCors } from '../_lib/cors.js';
 import {
   createCreemCheckoutSession,
   deriveCreemSuccessUrl,
@@ -108,6 +109,7 @@ export default async function handler(
   req: VercelRequest,
   res: VercelResponse,
 ): Promise<void> {
+  if (applyCors(req, res)) return;
   if (
     req.method === 'GET' &&
     (req.query.creemStatus === '1' || req.query.creemStatus === 'true')

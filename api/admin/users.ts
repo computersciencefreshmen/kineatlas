@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { PlanTier, UserRole } from '../../src/types/auth.js';
 import { requireAdmin } from '../_lib/auth.js';
+import { applyCors } from '../_lib/cors.js';
 import {
   getSupabase,
   mapUserRow,
@@ -25,6 +26,7 @@ export default async function handler(
   req: VercelRequest,
   res: VercelResponse
 ): Promise<void> {
+  if (applyCors(req, res)) return;
   const admin = await requireAdmin(req, res);
   if (!admin) return;
 

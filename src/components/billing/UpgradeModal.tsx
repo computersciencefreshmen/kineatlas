@@ -25,10 +25,21 @@ import {
   apiCreateOrder,
   apiGetCreemStatus,
   apiValidateDiscountCode,
+  apiVerifyGooglePlayPurchase,
 } from '../../services/authApi';
+import {
+  acknowledgePlayPurchase,
+  PLAY_FALLBACK_PRICES,
+  purchasePlayProduct,
+  queryPlayProducts,
+  restorePlayPurchases,
+  type PlayBillingProduct,
+} from '../../services/playBilling';
 import type { Lang } from '../../types/anatomy';
 import {
   EXAM_SPRINT_PRICING,
+  GOOGLE_PLAY_PACKAGE_NAME,
+  GOOGLE_PLAY_PRODUCT_IDS,
   PLAN_PRICING,
   type CreemStatusResponse,
   type Currency,
@@ -36,6 +47,7 @@ import {
   type PlanTier,
   type RedemptionCodeRecord,
 } from '../../types/auth';
+import { isAndroidNative, triggerHaptic } from '../../utils/platform';
 
 const DEFAULT_CREEM_STATUS: CreemStatusResponse = {
   configured: false,
@@ -51,7 +63,7 @@ interface UpgradeModalProps {
   lang: Lang;
 }
 
-type ActionTab = 'afdian' | 'wechat' | 'redeem' | 'group' | 'intl';
+type ActionTab = 'afdian' | 'wechat' | 'redeem' | 'group' | 'intl' | 'google_play';
 type PaidPlan = Exclude<PlanTier, 'free'>;
 
 export function UpgradeModal({ lang }: UpgradeModalProps) {
@@ -70,11 +82,21 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
   } = useAuth();
 
   const isZh = lang === 'zh';
-  const currency: Currency = isZh ? 'CNY' : 'USD';
+  const androidNative = isAndroidNative();
+  const currency: Currency = androidNative ? 'USD' : isZh ? 'CNY' : 'USD';
   const [selectedPlan, setSelectedPlan] = useState<PaidPlan>('pro');
   const [durationMode, setDurationMode] = useState<'lifetime' | 'sprint14'>('lifetime');
-  const [activeTab, setActiveTab] = useState<ActionTab>(isZh ? 'afdian' : 'redeem');
+  const [activeTab, setActiveTab] = useState<ActionTab>(
+    androidNative ? 'google_play' : isZh ? 'afdian' : 'redeem',
+  );
   const userPickedTabRef = useRef(false);
+
+  // Google Play Billing state (native Android only)
+  const [playProducts, setPlayProducts] = useState<Record<string, PlayBillingProduct>>({});
+  const [purchasingPlay, setPurchasingPlay] = useState(false);
+  const [restoringPlay, setRestoringPlay] = useState(false);
+  const [playError, setPlayError] = useState<string | null>(null);
+  const [playConfirmed, setPlayConfirmed] = useState(false);
 
   // Creem international checkout + polling state
   const [creemStatus, setCreemStatus] =
@@ -139,7 +161,15 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     userPickedTabRef.current = false;
     setSelectedPlan(upgradeInitialPlan);
     setDurationMode('lifetime');
-    setActiveTab(lang === 'zh' ? 'afdian' : creemStatus.configured ? 'intl' : 'redeem');
+    setActiveTab(
+      androidNative
+        ? 'google_play'
+        : lang === 'zh'
+          ? 'afdian'
+          : creemStatus.configured
+            ? 'intl'
+            : 'redeem',
+    );
     setOrderError(null);
     setAfdianError(null);
     setAfdianCheckout(null);
@@ -147,8 +177,30 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     setCreemError(null);
     setCreemCheckout(null);
     setCreemConfirmed(false);
+    setPlayError(null);
+    setPlayConfirmed(false);
     setRedeemError(null);
     setRedeemSuccess(null);
+
+    if (androidNative) {
+      setAppliedDiscount(null);
+      setDiscountInput('');
+      setDiscountFeedback(null);
+
+      let cancelled = false;
+      void queryPlayProducts().then((items) => {
+        if (cancelled) return;
+        const map: Record<string, PlayBillingProduct> = {};
+        for (const item of items) {
+          map[item.productId] = item;
+        }
+        setPlayProducts(map);
+      });
+
+      return () => {
+        cancelled = true;
+      };
+    }
 
     if (lang !== 'zh') {
       setAppliedDiscount(null);
@@ -200,7 +252,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     return () => {
       cancelled = true;
     };
-  }, [upgradeModalOpen, upgradeInitialPlan, lang, capturedRef]);
+  }, [upgradeModalOpen, upgradeInitialPlan, lang, capturedRef, androidNative]);
 
   useEffect(() => {
     if (!upgradeModalOpen) return;
@@ -336,22 +388,6 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
   const creemAvailableForTier =
     creemStatus.configured && creemStatus.plans[activeCreemTier];
 
-  const handleSelectPlan = (plan: PaidPlan) => {
-    setSelectedPlan(plan);
-    setCreatedOrder(null);
-    setCreemCheckout(null);
-    setCreemError(null);
-    setCreemConfirmed(false);
-  };
-
-  const handleSelectDuration = (mode: 'lifetime' | 'sprint14') => {
-    setSelectedPlan('pro');
-    setDurationMode(mode);
-    setCreatedOrder(null);
-    setCreemCheckout(null);
-    setCreemError(null);
-    setCreemConfirmed(false);
-  };
   const activePricing = pricingSummary[selectedPlan];
   const finalAmountRmb = isSprint14Selected
     ? EXAM_SPRINT_PRICING.rmb
@@ -368,6 +404,123 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
     : currency === 'CNY'
       ? `¥${activePricing.rmbOriginal}`
       : `$${activePricing.usdOriginal}`;
+
+  const activePlayProductId = isSprint14Selected
+    ? GOOGLE_PLAY_PRODUCT_IDS.sprint14
+    : selectedPlan === 'creator'
+      ? GOOGLE_PLAY_PRODUCT_IDS.creator
+      : GOOGLE_PLAY_PRODUCT_IDS.pro;
+  const activePlayFormattedPrice =
+    playProducts[activePlayProductId]?.formattedPrice ||
+    PLAY_FALLBACK_PRICES[activePlayProductId] ||
+    displayPrice;
+
+  const handleGooglePlayPurchase = async () => {
+    if (!user) {
+      openAuthModal('register');
+      return;
+    }
+
+    setPurchasingPlay(true);
+    setPlayError(null);
+    setPlayConfirmed(false);
+    void triggerHaptic('light');
+
+    try {
+      const purchase = await purchasePlayProduct(activePlayProductId, user.id);
+      await apiVerifyGooglePlayPurchase({
+        productId: purchase.productId || activePlayProductId,
+        purchaseToken: purchase.purchaseToken,
+        orderId: purchase.orderId,
+        packageName: GOOGLE_PLAY_PACKAGE_NAME,
+      });
+      await acknowledgePlayPurchase(purchase.purchaseToken);
+      await refreshUser();
+      setPlayConfirmed(true);
+      void triggerHaptic('medium');
+    } catch (err) {
+      setPlayError(
+        err instanceof Error
+          ? err.message
+          : isZh
+            ? 'Google Play 购买未完成或验证失败，请重试。'
+            : 'Google Play purchase did not complete. Please try again.',
+      );
+    } finally {
+      setPurchasingPlay(false);
+    }
+  };
+
+  const handleGooglePlayRestore = async () => {
+    if (!user) {
+      openAuthModal('login');
+      return;
+    }
+
+    setRestoringPlay(true);
+    setPlayError(null);
+    try {
+      const purchases = await restorePlayPurchases();
+      if (purchases.length === 0) {
+        setPlayError(
+          isZh
+            ? '当前 Google 账号名下未查询到已购买记录。'
+            : 'No prior Google Play purchases were found for this Google account.',
+        );
+        return;
+      }
+
+      let restoredAny = false;
+      for (const p of purchases) {
+        if (!p.purchaseToken || !p.productId) continue;
+        await apiVerifyGooglePlayPurchase({
+          productId: p.productId,
+          purchaseToken: p.purchaseToken,
+          orderId: p.orderId,
+          packageName: GOOGLE_PLAY_PACKAGE_NAME,
+        });
+        await acknowledgePlayPurchase(p.purchaseToken);
+        restoredAny = true;
+      }
+
+      if (restoredAny) {
+        await refreshUser();
+        setPlayConfirmed(true);
+        void triggerHaptic('medium');
+      }
+    } catch (err) {
+      setPlayError(
+        err instanceof Error
+          ? err.message
+          : isZh
+            ? '恢复购买失败，请确认 Google Play 商店已登录。'
+            : 'Failed to restore purchases from Google Play.',
+      );
+    } finally {
+      setRestoringPlay(false);
+    }
+  };
+
+  const handleSelectPlan = (plan: PaidPlan) => {
+    setSelectedPlan(plan);
+    setCreatedOrder(null);
+    setCreemCheckout(null);
+    setCreemError(null);
+    setCreemConfirmed(false);
+    setPlayError(null);
+    setPlayConfirmed(false);
+  };
+
+  const handleSelectDuration = (mode: 'lifetime' | 'sprint14') => {
+    setSelectedPlan('pro');
+    setDurationMode(mode);
+    setCreatedOrder(null);
+    setCreemCheckout(null);
+    setCreemError(null);
+    setCreemConfirmed(false);
+    setPlayError(null);
+    setPlayConfirmed(false);
+  };
 
   const groupInquiryMessage = `你好！我想申请 AnatoFlow 肌动流「高校/北体大 5 人团购」（¥49/人，共 ¥245）。
 我们的需求：5 位同学已注册 AnatoFlow 账号，计划用于《运动解剖学》/ 运动康复学习与图谱导出。
@@ -870,9 +1023,11 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                         : 'text-[#5E5853] hover:text-[#211D1B]'
                     }`}
                   >
-                    {lang === 'zh'
+                    {currency === 'CNY'
                       ? `期末 14 天冲刺 ¥${EXAM_SPRINT_PRICING.rmb}`
-                      : `14-Day Sprint $${EXAM_SPRINT_PRICING.usd}`}
+                      : lang === 'zh'
+                        ? `期末 14 天冲刺 $${EXAM_SPRINT_PRICING.usd}`
+                        : `14-Day Sprint $${EXAM_SPRINT_PRICING.usd}`}
                   </button>
                   <button
                     type="button"
@@ -886,9 +1041,11 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                         : 'text-[#5E5853] hover:text-[#211D1B]'
                     }`}
                   >
-                    {lang === 'zh'
+                    {currency === 'CNY'
                       ? `永久买断 ¥${pricingSummary.pro.finalRmb}`
-                      : `Lifetime $${pricingSummary.pro.finalUsd}`}
+                      : lang === 'zh'
+                        ? `永久买断 $${pricingSummary.pro.finalUsd}`
+                        : `Lifetime $${pricingSummary.pro.finalUsd}`}
                   </button>
                 </div>
                 <span className="font-mono text-[#8E8781]">
@@ -988,8 +1145,8 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
             </div>
           </div>
 
-          {/* Campus / Promo Discount Code Bar (CNY / ZH only) */}
-          {isZh && !isSprint14Selected && (
+          {/* Campus / Promo Discount Code Bar (Web CNY / ZH only — hidden in Play Store app) */}
+          {isZh && !androidNative && !isSprint14Selected && (
           <div className="mt-4 rounded-xl border border-[#E7E1DD] bg-white p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-start gap-2.5">
@@ -1072,9 +1229,48 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
           </div>
           )}
 
-          {/* Action Tabs (Locale-strict: CNY 4 tabs vs USD 2 tabs) */}
+          {/* Action Tabs (Android Native Play Billing vs Web CNY / USD) */}
           <div className="mt-5 overflow-hidden rounded-2xl border border-[#E7E1DD] bg-white">
-            {isZh ? (
+            {androidNative ? (
+            <div className="grid grid-cols-2 border-b border-[#E7E1DD] bg-[#F8F7F6]">
+              <button
+                type="button"
+                onClick={() => {
+                  userPickedTabRef.current = true;
+                  setActiveTab('google_play');
+                }}
+                className={`flex items-center justify-center gap-1.5 border-r border-[#E7E1DD] px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
+                  activeTab === 'google_play'
+                    ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                <Zap className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">
+                  {isZh
+                    ? `Google Play 内购 (${activePlayFormattedPrice})`
+                    : `Google Play (${activePlayFormattedPrice})`}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  userPickedTabRef.current = true;
+                  setActiveTab('redeem');
+                }}
+                className={`flex items-center justify-center gap-1.5 px-3 py-3 text-xs font-bold transition-colors sm:text-[13px] ${
+                  activeTab === 'redeem'
+                    ? 'border-b-2 border-[#BB4D4D] bg-white text-[#BB4D4D]'
+                    : 'text-[#5E5853] hover:text-[#211D1B]'
+                }`}
+              >
+                <KeyRound className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">
+                  {isZh ? '兑换授权码' : 'Redeem Code'}
+                </span>
+              </button>
+            </div>
+            ) : isZh ? (
             <div className="grid grid-cols-2 border-b border-[#E7E1DD] bg-[#F8F7F6] sm:grid-cols-4">
               <button
                 type="button"
@@ -1170,8 +1366,145 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
             )}
 
             <div className="p-5">
-              {/* Tab 0: Afdian Zero-Touch Automatic Checkout (ZH Default) */}
-              {isZh && activeTab === 'afdian' && (
+              {/* Native Android Google Play Billing Tab */}
+              {androidNative && activeTab === 'google_play' && (
+                <div className="mx-auto max-w-xl rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
+                      <ShieldCheck className="h-3 w-3" />
+                      {isZh
+                        ? 'Google Play 官方安全支付 · 即时解锁'
+                        : 'Google Play Billing · Instant Unlock'}
+                    </span>
+                    <span className="rounded-full border border-[#E7E1DD] bg-white px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
+                      {isZh ? '支持 7 天退款' : '7-Day Refund Guarantee'}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 rounded-xl border border-[#E7E1DD] bg-white p-4">
+                    <div className="flex items-center justify-between text-xs text-[#5E5853]">
+                      <span>{isZh ? '当前方案' : 'Selected Plan'}</span>
+                      <span className="font-bold text-[#211D1B]">
+                        {isSprint14Selected
+                          ? isZh
+                            ? 'Pro 14 天冲刺包（一次性）'
+                            : 'Pro 14-Day Exam Pass (one-time)'
+                          : selectedPlan === 'creator'
+                            ? isZh
+                              ? 'Creator 创作者版（2 设备）'
+                              : 'Creator Studio (2 devices)'
+                            : isZh
+                              ? 'Pro 永久买断'
+                              : 'Pro Lifetime'}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between text-xs text-[#5E5853]">
+                      <span>{isZh ? '绑定账号' : 'Account'}</span>
+                      <span className="font-mono font-semibold text-[#211D1B]">
+                        {user
+                          ? user.email
+                          : isZh
+                            ? '请先登录/注册绑定授权'
+                            : 'Sign in to bind license'}
+                      </span>
+                    </div>
+                    <div className="mt-2.5 flex items-baseline justify-between border-t border-[#E7E1DD] pt-2.5">
+                      <span className="text-xs font-bold text-[#211D1B]">
+                        {isZh ? 'Play Store 价格' : 'Total'}
+                      </span>
+                      <span className="font-mono text-2xl font-extrabold tabular-nums text-[#BB4D4D]">
+                        {activePlayFormattedPrice}
+                      </span>
+                    </div>
+                  </div>
+
+                  {!user ? (
+                    <div className="mt-4 rounded-xl border border-[#BB4D4D]/30 bg-[#F9ECEC]/70 p-4">
+                      <p className="text-xs font-semibold text-[#211D1B]">
+                        {isZh
+                          ? '先免费注册（即送 3 天全站 Pro 试用），满意后再通过 Google Play 买断并同步到网页端与所有设备：'
+                          : 'Sign up in 10 seconds (includes an instant 3-day free Pro trial) so your Google Play license syncs across Web & Android:'}
+                      </p>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openAuthModal('register')}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#A33D3D]"
+                        >
+                          <LogIn className="h-3.5 w-3.5" />
+                          <span>
+                            {isZh ? '免费注册并试用 3 天 Pro' : 'Start Free 3-Day Pro Trial'}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openAuthModal('login')}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#211D1B]"
+                        >
+                          {isZh ? '已有账号登录' : 'Sign In'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : playConfirmed ? (
+                    <div className="mt-4 rounded-xl border border-[#2E8B57]/35 bg-[#EAF6EF] p-4">
+                      <div className="flex items-center gap-2 text-sm font-bold text-[#2E8B57]">
+                        <CheckCircle2 className="h-5 w-5" />
+                        <span>
+                          {isZh
+                            ? 'Google Play 支付成功！全站 16 组 Pro 权限已解锁'
+                            : 'Google Play purchase verified! All 16 Pro rigs are unlocked'}
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="mt-4 space-y-2.5">
+                      {playError && (
+                        <p className="rounded-lg bg-[#F9ECEC] px-3 py-2 text-xs font-medium text-[#BB4D4D]">
+                          {playError}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        disabled={purchasingPlay}
+                        onClick={() => void handleGooglePlayPurchase()}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#A33D3D] disabled:opacity-50 sm:text-sm"
+                      >
+                        <Zap className="h-4 w-4" />
+                        <span>
+                          {purchasingPlay
+                            ? isZh
+                              ? '正在调起 Google Play...'
+                              : 'Opening Google Play...'
+                            : isZh
+                              ? `通过 Google Play 购买 (${activePlayFormattedPrice})`
+                              : `Purchase via Google Play (${activePlayFormattedPrice})`}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={restoringPlay}
+                        onClick={() => void handleGooglePlayRestore()}
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#5E5853] hover:text-[#211D1B] disabled:opacity-50"
+                      >
+                        <RefreshCw className={`h-3.5 w-3.5 ${restoringPlay ? 'animate-spin' : ''}`} />
+                        <span>
+                          {restoringPlay
+                            ? isZh
+                              ? '正在恢复购买...'
+                              : 'Restoring...'
+                            : isZh
+                              ? '已购买过？恢复 Google Play 授权'
+                              : 'Restore Previous Google Play Purchase'}
+                        </span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Tab 0: Afdian Zero-Touch Automatic Checkout (Web ZH Default) */}
+              {!androidNative && isZh && activeTab === 'afdian' && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
                   <div className="rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-4 md:col-span-5">
                     <div className="flex items-center justify-between gap-2">
@@ -1325,8 +1658,8 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </div>
               )}
 
-              {/* Tab 1: WeChat / Alipay Manual Verification (ZH Backup) */}
-              {isZh && activeTab === 'wechat' && (
+              {/* Tab 1: WeChat / Alipay Manual Verification (Web ZH Backup) */}
+              {!androidNative && isZh && activeTab === 'wechat' && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
                   {/* Left: Login-gated Dual-QR WeChat & Alipay Cashier */}
                   <div className="rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-4 md:col-span-5">
@@ -1587,7 +1920,13 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                           : 'Redeem an Activation or 7-Day Trial Code'}
                       </h4>
                       <p className="mt-1 text-xs leading-relaxed text-[#5E5853]">
-                        {isZh ? (
+                        {androidNative ? (
+                          isZh ? (
+                            '输入已发放的体验码或授权激活码即可立即解锁对应权限。'
+                          ) : (
+                            'Paste any access code provided by your instructor or AnatoFlow team to unlock immediately.'
+                          )
+                        ) : isZh ? (
                           <>
                             适用于爱发电自助购码或北体大校园大使发放的 7 天体验码（如{' '}
                             <code className="rounded bg-[#F8F7F6] px-1.5 py-0.5 font-mono text-[#211D1B]">
@@ -1596,22 +1935,24 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                             ）、Pro 永久激活码或 Creator 创作者激活码。
                           </>
                         ) : (
-                          'Paste any license key purchased via Afdian or provided by your instructor to unlock all 16 rigs immediately.'
+                          'Paste any license key purchased via Creem, Afdian, or provided by your instructor to unlock all 16 rigs immediately.'
                         )}
                       </p>
-                      <a
-                        href="https://afdian.com/a/anatoflow"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#BB4D4D] hover:underline"
-                      >
-                        <span>
-                          {isZh
-                            ? '还没有兑换码？前往爱发电官方主页购码 →'
-                            : 'Need an activation key? Get yours on Afdian →'}
-                        </span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
+                      {!androidNative && (
+                        <a
+                          href="https://afdian.com/a/anatoflow"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#BB4D4D] hover:underline"
+                        >
+                          <span>
+                            {isZh
+                              ? '还没有兑换码？前往爱发电官方主页购码 →'
+                              : 'Need an activation key? Get yours on Afdian →'}
+                          </span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
                     </div>
                   </div>
 
@@ -1712,8 +2053,8 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </div>
               )}
 
-              {/* Tab 3: Campus / BSU 5-Person Group Buy (ZH only) */}
-              {isZh && activeTab === 'group' && (
+              {/* Tab 3: Campus / BSU 5-Person Group Buy (Web ZH only) */}
+              {!androidNative && isZh && activeTab === 'group' && (
                 <div className="grid grid-cols-1 gap-5 md:grid-cols-12">
                   <div className="space-y-3 md:col-span-6">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF1FB] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2E66B8]">
@@ -1787,8 +2128,8 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </div>
               )}
 
-              {/* Tab 4: International Checkout via Creem (or graceful fallback) */}
-              {!isZh && activeTab === 'intl' && (
+              {/* Tab 4: International Checkout via Creem (Web EN only — hidden in Play Store app) */}
+              {!androidNative && !isZh && activeTab === 'intl' && (
                 creemAvailableForTier ? (
                   <div className="mx-auto max-w-xl rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -2022,21 +2363,34 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                   ? '✓ 支持 7 天无理由全额退款 · 一次性付款绝不自动续费扣款'
                   : '✓ 7-day no-questions-asked refund · One-time payment, zero auto-renewal'}
               </span>
-              <a
-                href="https://afdian.com/a/anatoflow"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono underline hover:text-[#BB4D4D]"
-              >
-                {isZh
-                  ? '官方客服：爱发电私信 (afdian.com/a/anatoflow)'
-                  : 'Support: afdian.com/a/anatoflow'}
-              </a>
+              {androidNative ? (
+                <a
+                  href="mailto:support@anatoflow.com"
+                  className="font-mono underline hover:text-[#BB4D4D]"
+                >
+                  support@anatoflow.com
+                </a>
+              ) : (
+                <a
+                  href="https://afdian.com/a/anatoflow"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono underline hover:text-[#BB4D4D]"
+                >
+                  {isZh
+                    ? '官方客服：爱发电私信 (afdian.com/a/anatoflow)'
+                    : 'Support: support@anatoflow.com'}
+                </a>
+              )}
             </div>
             <p className="mt-1 text-[#5E5853]">
-              {isZh
-                ? '支付遇问题可直接点击上方爱发电主页私信客服或通过校园大使核对开通；站内康复实践卡仅作《运动解剖学》教学复习与体能评估参考，不作为医疗诊断或临床治疗承诺。'
-                : 'Need help with activation? Message our verified creator page on Afdian. Field Cards are strictly for educational reference, not medical diagnosis.'}
+              {androidNative
+                ? isZh
+                  ? '如有内购或账号问题，请发送邮件至 support@anatoflow.com；站内康复实践卡仅作教学与评估参考，不构成医疗诊断或临床治疗承诺。'
+                  : 'Need help with Google Play purchases or your account? Email support@anatoflow.com. Field Cards are strictly for educational reference, not medical diagnosis.'
+                : isZh
+                  ? '支付遇问题可直接点击上方爱发电主页私信客服或通过校园大使核对开通；站内康复实践卡仅作《运动解剖学》教学复习与体能评估参考，不作为医疗诊断或临床治疗承诺。'
+                  : 'Need help with activation? Email support@anatoflow.com. Field Cards are strictly for educational reference, not medical diagnosis.'}
             </p>
           </div>
         </div>

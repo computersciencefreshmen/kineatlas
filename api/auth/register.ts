@@ -5,6 +5,7 @@ import {
   issueTrackedSession,
   parseAdminInviteCodes,
 } from '../_lib/auth.js';
+import { applyCors } from '../_lib/cors.js';
 import {
   getSupabase,
   isSupabaseConfigured,
@@ -63,6 +64,7 @@ export default async function handler(
   req: VercelRequest,
   res: VercelResponse
 ): Promise<void> {
+  if (applyCors(req, res)) return;
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
@@ -189,7 +191,7 @@ export default async function handler(
   }
 
   const user = mapUserRow(inserted);
-  await issueTrackedSession(user, res);
+  const token = await issueTrackedSession(user, res);
 
-  res.status(201).json({ user });
+  res.status(201).json({ user, token });
 }

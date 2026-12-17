@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import {
+  apiDeleteAccount,
   apiGetMe,
   apiLogin,
   apiLogout,
@@ -15,6 +16,7 @@ import {
   apiRegister,
   detectStorageMode,
 } from '../services/authApi';
+import { clearNativeAuthToken } from '../utils/platform';
 import {
   hasCreatorAccess,
   hasProAccess,
@@ -90,6 +92,7 @@ export interface AuthContextValue {
   upgradeInitialPlan: Exclude<PlanTier, 'free'>;
   upgradeReason: string | null;
   adminModalOpen: boolean;
+  accountModalOpen: boolean;
   sessionKickedMessage: string | null;
   clearSessionKickedMessage: () => void;
   openAuthModal: (tab?: 'login' | 'register') => void;
@@ -101,9 +104,12 @@ export interface AuthContextValue {
   closeUpgradeModal: () => void;
   openAdminModal: () => void;
   closeAdminModal: () => void;
+  openAccountModal: () => void;
+  closeAccountModal: () => void;
   login: (email: string, password: string) => Promise<UserProfile>;
   register: (params: RegisterParams) => Promise<UserProfile>;
   logout: () => Promise<void>;
+  deleteAccount: (password: string) => Promise<void>;
   redeemCode: (
     code: string,
   ) => Promise<{ user: UserProfile; code: RedemptionCodeRecord }>;
@@ -129,6 +135,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     useState<Exclude<PlanTier, 'free'>>('pro');
   const [upgradeReason, setUpgradeReason] = useState<string | null>(null);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
   const [sessionKickedMessage, setSessionKickedMessage] = useState<string | null>(
     null,
   );
@@ -197,6 +204,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAdminModalOpen(false);
   }, []);
 
+  const openAccountModal = useCallback(() => {
+    setAccountModalOpen(true);
+  }, []);
+
+  const closeAccountModal = useCallback(() => {
+    setAccountModalOpen(false);
+  }, []);
+
   const clearSessionKickedMessage = useCallback(() => {
     setSessionKickedMessage(null);
   }, []);
@@ -227,6 +242,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessionKickedMessage(null);
     setUser(null);
     setAdminModalOpen(false);
+    setAccountModalOpen(false);
+  }, []);
+
+  const deleteAccount = useCallback(async (password: string) => {
+    await apiDeleteAccount(password);
+    setSessionKickedMessage(null);
+    setUser(null);
+    setAdminModalOpen(false);
+    setAccountModalOpen(false);
   }, []);
 
   const redeemCode = useCallback(async (code: string) => {
@@ -238,8 +262,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshUser = useCallback(async () => {
     const res = await apiGetMe();
     if (res.kickedOut) {
+      clearNativeAuthToken();
       setUser(null);
       setAdminModalOpen(false);
+      setAccountModalOpen(false);
       setSessionKickedMessage(
         '您的账号已在另一台设备登录，当前设备已自动下线（个人版限单设备同时在线）。',
       );
@@ -259,8 +285,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const res = await apiGetMe();
         if (res.kickedOut) {
+          clearNativeAuthToken();
           setUser(null);
           setAdminModalOpen(false);
+          setAccountModalOpen(false);
           setSessionKickedMessage(
             '您的账号已在另一台设备登录，当前设备已自动下线（个人版限单设备同时在线）。',
           );
@@ -307,6 +335,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       upgradeInitialPlan,
       upgradeReason,
       adminModalOpen,
+      accountModalOpen,
       sessionKickedMessage,
       clearSessionKickedMessage,
       openAuthModal,
@@ -315,9 +344,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       closeUpgradeModal,
       openAdminModal,
       closeAdminModal,
+      openAccountModal,
+      closeAccountModal,
       login,
       register,
       logout,
+      deleteAccount,
       redeemCode,
       refreshUser,
     }),
@@ -332,6 +364,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       upgradeInitialPlan,
       upgradeReason,
       adminModalOpen,
+      accountModalOpen,
       sessionKickedMessage,
       clearSessionKickedMessage,
       openAuthModal,
@@ -340,9 +373,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       closeUpgradeModal,
       openAdminModal,
       closeAdminModal,
+      openAccountModal,
+      closeAccountModal,
       login,
       register,
       logout,
+      deleteAccount,
       redeemCode,
       refreshUser,
     ],

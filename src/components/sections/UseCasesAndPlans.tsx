@@ -12,6 +12,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import type { Lang, TissueId } from '../../types/anatomy';
 import { EXAM_SPRINT_PRICING, PLAN_PRICING, type PlanTier } from '../../types/auth';
+import { isAndroidNative } from '../../utils/platform';
 
 interface UseCasesAndPlansProps {
   lang: Lang;
@@ -83,9 +84,12 @@ export function UseCasesAndPlans({
   onOpenUpgrade,
 }: UseCasesAndPlansProps) {
   const { capturedRef } = useAuth();
-  const currency = lang === 'zh' ? 'CNY' : 'USD';
+  const androidNative = isAndroidNative();
+  const currency = androidNative ? 'USD' : lang === 'zh' ? 'CNY' : 'USD';
   const isBsuCampusRef =
-    lang === 'zh' && Boolean(capturedRef && /^bsu/i.test(capturedRef.trim()));
+    !androidNative &&
+    lang === 'zh' &&
+    Boolean(capturedRef && /^bsu/i.test(capturedRef.trim()));
 
   const proPrice =
     currency === 'CNY'
@@ -283,7 +287,9 @@ export function UseCasesAndPlans({
                     {lang === 'zh'
                       ? isBsuCampusRef
                         ? `已自动套用北体校园码 BSU2026（立减 ¥30）· 期末 14 天冲刺仅 ¥${EXAM_SPRINT_PRICING.rmb}`
-                        : `期末 14 天冲刺仅 ¥${EXAM_SPRINT_PRICING.rmb} · 校园码 BSU2026 永久 ¥69`
+                        : androidNative
+                          ? `Google Play 14 天冲刺 $${EXAM_SPRINT_PRICING.usd} · 永久版 $${PLAN_PRICING.pro.usd}`
+                          : `期末 14 天冲刺仅 ¥${EXAM_SPRINT_PRICING.rmb} · 校园码 BSU2026 永久 ¥69`
                       : `14-Day Exam Pass $${EXAM_SPRINT_PRICING.usd} · Lifetime $${PLAN_PRICING.pro.usd}`}
                   </span>
                 </div>
@@ -354,8 +360,12 @@ export function UseCasesAndPlans({
                   <GraduationCap className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {lang === 'zh'
-                      ? '5人高校团购 ¥49/人 · 支持教研室拼团'
-                      : '5-Seat Lab & Classroom Pack available'}
+                      ? androidNative
+                        ? '支持 2 台设备同时在线（网页 + 平板/手机）'
+                        : '5人高校团购 ¥49/人 · 支持教研室拼团'
+                      : androidNative
+                        ? 'Up to 2 active devices (Web + Android)'
+                        : '5-Seat Lab & Classroom Pack available'}
                   </span>
                 </div>
 
@@ -408,9 +418,13 @@ export function UseCasesAndPlans({
                 : '✓ 7-day no-questions-asked refund · Zero auto-renewal'}
             </span>
             <span>
-              {lang === 'zh'
-                ? '✓ 官方客服：afdian.com/a/anatoflow（仅作教学与评估参考，非医疗诊断）'
-                : '✓ Support: afdian.com/a/anatoflow (educational reference only)'}
+              {androidNative
+                ? lang === 'zh'
+                  ? '✓ 官方客服：support@anatoflow.com（仅作教学与评估参考，非医疗诊断）'
+                  : '✓ Support: support@anatoflow.com (educational reference only)'
+                : lang === 'zh'
+                  ? '✓ 官方客服：afdian.com/a/anatoflow（仅作教学与评估参考，非医疗诊断）'
+                  : '✓ Support: support@anatoflow.com (educational reference only)'}
             </span>
           </div>
         </div>

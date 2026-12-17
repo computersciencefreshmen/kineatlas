@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import type { PlanTier } from '../../src/types/auth.js';
 import { requireAuth } from '../_lib/auth.js';
+import { applyCors } from '../_lib/cors.js';
 import {
   getSupabase,
   mapCodeRow,
@@ -72,6 +73,7 @@ export default async function handler(
   req: VercelRequest,
   res: VercelResponse
 ): Promise<void> {
+  if (applyCors(req, res)) return;
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method not allowed' });
     return;
