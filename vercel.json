@@ -17,8 +17,11 @@
     { "source": "/zh/anatomy/:id", "destination": "/zh/anatomy/:id/index.html" },
     { "source": "/zh/guides/:slug", "destination": "/zh/guides/:slug/index.html" },
     { "source": "/zh", "destination": "/zh/index.html" },
+    { "source": "/privacy", "destination": "/privacy/index.html" },
+    { "source": "/terms", "destination": "/terms/index.html" },
+    { "source": "/refund", "destination": "/refund/index.html" },
     {
-      "source": "/((?!api/|assets/|icons/|anatomy/|zh(?:/|$)|\\.well-known/|robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|sw\\.js|manifest\\.webmanifest|.*\\.[^/]+$).*)",
+      "source": "/((?!api/|assets/|icons/|anatomy/|zh(?:/|$)|privacy(?:/|$)|terms(?:/|$)|refund(?:/|$)|\\.well-known/|robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|sw\\.js|manifest\\.webmanifest|.*\\.[^/]+$).*)",
       "destination": "/index.html"
     }
   ]

@@ -192,7 +192,7 @@ function buildHeadMetaHtml({
     <meta name="description" content="${escapeHtml(description)}" />
     <link rel="canonical" href="${escapeHtml(canonicalUrl)}" />
 ${enUrl ? `    <link rel="alternate" hreflang="en" href="${escapeHtml(enUrl)}" />` : ''}
-    <link rel="alternate" hreflang="zh-CN" href="${escapeHtml(zhUrl)}" />
+${zhUrl ? `    <link rel="alternate" hreflang="zh-CN" href="${escapeHtml(zhUrl)}" />` : ''}
     <link rel="alternate" hreflang="x-default" href="${escapeHtml(enUrl || zhUrl)}" />
     <meta property="og:type" content="${escapeHtml(ogType)}" />
     <meta property="og:site_name" content="AnatoFlow · 肌动流" />
@@ -348,6 +348,20 @@ ${faqHtml}
           </div>
         </section>
       </main>
+      <footer class="border-t border-[#E7E1DD] bg-[#F8F7F6] px-4 py-8 text-xs text-[#5E5853]">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="font-bold text-[#211D1B]">AnatoFlow · 肌动流</span>
+            <span class="mx-2 text-[#D5CDC7]">|</span>
+            <span>${isZh ? '客服与支持邮箱：' : 'Support: '}<a href="mailto:support@anatoflow.com" class="font-semibold text-[#BB4D4D] hover:underline">support@anatoflow.com</a></span>
+          </div>
+          <nav aria-label="Legal" class="flex flex-wrap items-center gap-4">
+            <a href="/privacy" class="hover:text-[#BB4D4D]">${isZh ? '隐私政策 (Privacy)' : 'Privacy Policy'}</a>
+            <a href="/terms" class="hover:text-[#BB4D4D]">${isZh ? '服务条款 (Terms)' : 'Terms of Service'}</a>
+            <a href="/refund" class="hover:text-[#BB4D4D]">${isZh ? '7 天退款政策 (Refund)' : 'Refund Policy'}</a>
+          </nav>
+        </div>
+      </footer>
     </div>`;
 }
 
@@ -641,6 +655,176 @@ ${faqItemsHtml}
           </div>
         </nav>
       </main>
+    </div>`;
+}
+
+const LEGAL_PAGES = [
+  {
+    slug: 'privacy',
+    title: 'Privacy Policy | AnatoFlow · 肌动流',
+    description:
+      'AnatoFlow (anatoflow.com) Privacy Policy: how account data, purchase entitlements via Creem and Afdian, and support requests at support@anatoflow.com are handled.',
+    badge: 'LEGAL · PRIVACY POLICY',
+    h1: 'Privacy Policy / 隐私政策',
+    updatedDate: '2026-12-17',
+    intro:
+      'AnatoFlow (“we”, “us”, or “our”) operates the interactive human anatomy and biomechanics learning web application at https://anatoflow.com. This Privacy Policy explains what limited information we collect, how payments are processed securely by Merchant of Record partners, and how you can access or delete your data.',
+    sections: [
+      {
+        heading: '1. Information We Collect / 收集的信息',
+        paragraphs: [
+          'Account Information: When you register an AnatoFlow account, we collect your email address, chosen display name, optional referral code, and a one-way cryptographic password hash (bcrypt). We never store plaintext passwords.',
+          'Entitlement & Order Records: When you unlock a paid plan, we store your plan tier (e.g., 14-Day Exam Pass, Pro Lifetime, Creator), expiration timestamp (if time-limited), and provider transaction reference (order ID) to grant access across sessions.',
+          'Local Browser Storage: Essential authentication tokens and UI preferences (such as selected language EN/ZH) are stored locally in your browser so the studio functions reliably offline as a Progressive Web App (PWA).',
+        ],
+      },
+      {
+        heading: '2. Payment Processing & Merchant of Record / 支付与第三方结算',
+        paragraphs: [
+          'International card and digital payments are processed by Creem (creem.io), and CNY domestic payments are processed by Afdian (afdian.com). AnatoFlow never collects, processes, or stores your credit card numbers, CVV codes, or bank account credentials on our servers.',
+          'When you initiate checkout, we send only your internal order reference and account identifier/email needed to automatically fulfill your license upon webhook confirmation.',
+        ],
+      },
+      {
+        heading: '3. Zero Ad Trackers & Data Sharing / 不出售数据与无广告追踪',
+        paragraphs: [
+          'We do not sell, rent, or trade your personal information to data brokers or advertisers, and we do not embed third-party behavioral advertising pixels.',
+          'Infrastructure providers used strictly to operate the service include Vercel (web hosting and serverless API execution) and Supabase (managed PostgreSQL database for user accounts and order records).',
+        ],
+      },
+      {
+        heading: '4. Your Rights, Retention & Contact / 数据删除与联系我们',
+        paragraphs: [
+          'You may request access to, correction of, or permanent deletion of your AnatoFlow account and associated personal data at any time by emailing support@anatoflow.com from your registered email address. Deletion requests are processed within 7 business days.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'terms',
+    title: 'Terms of Service | AnatoFlow · 肌动流',
+    description:
+      'AnatoFlow (anatoflow.com) Terms of Service: license tiers (Free, 14-Day Exam Pass, Pro Lifetime, Creator Commercial), acceptable use, educational disclaimer, and support contact.',
+    badge: 'LEGAL · TERMS OF SERVICE',
+    h1: 'Terms of Service / 服务条款',
+    updatedDate: '2026-12-17',
+    intro:
+      'By accessing or using AnatoFlow (https://anatoflow.com), including our interactive 60 FPS anatomical rigs, 50-question exam bank, printable study sheets, and paid plans, you agree to these Terms of Service.',
+    sections: [
+      {
+        heading: '1. Digital Products & Transparent Pricing / 产品方案与一次性付费说明',
+        paragraphs: [
+          'Free Tier ($0): Free access to 3 core interactive rigs, 16 open Training & Rehab Field Cards, the 50-question sports anatomy self-check quiz, and printable A4 study sheets.',
+          '14-Day Exam Pass ($9 USD / ¥19 CNY): One-time non-renewing 14-day access to all 16 parametric rigs, all 6 dissection layers, concentric/eccentric/isometric contraction modes, and watermark-free PNG/SVG export.',
+          'Pro Lifetime ($39 USD / ¥99 CNY; campus promo ¥69 CNY): One-time lifetime personal license (no recurring subscription fees) for 1 active personal session at a time.',
+          'Creator Plan ($99 USD / ¥249 CNY): One-time lifetime commercial license for educators, coaches, and content creators allowing up to 2 simultaneous active devices plus commercial use in classroom presentations, courses, and educational videos.',
+        ],
+      },
+      {
+        heading: '2. License Scope & Acceptable Use / 授权范围与使用规范',
+        paragraphs: [
+          'Your paid license grants a non-transferable right to use AnatoFlow for study, coaching, or (under Creator Plan) commercial educational instruction. Reselling account credentials, automated bulk scraping of rendered assets for competing databases, or bypassing access controls is strictly prohibited.',
+        ],
+      },
+      {
+        heading: '3. Educational Disclaimer / 教学用途与非医疗诊断声明',
+        paragraphs: [
+          'AnatoFlow is strictly an anatomical, kinesiology, and biomechanical educational visualization tool. Content, screening tests, and exercise cues are provided for learning and teaching purposes only and do not constitute medical diagnosis, clinical treatment, or individualized physical therapy advice.',
+        ],
+      },
+      {
+        heading: '4. Support & Governing Contact / 客服支持',
+        paragraphs: [
+          'For licensing questions, classroom group purchases, or technical support, contact us at support@anatoflow.com.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'refund',
+    title: 'Refund Policy | AnatoFlow · 肌动流',
+    description:
+      'AnatoFlow 7-day no-questions-asked refund policy for all one-time digital purchases (14-Day Exam Pass, Pro Lifetime, Creator Plan). Contact support@anatoflow.com.',
+    badge: 'LEGAL · 7-DAY REFUND POLICY',
+    h1: 'Refund Policy / 7 天无理由退款政策',
+    updatedDate: '2026-12-17',
+    intro:
+      'All paid AnatoFlow plans (14-Day Exam Pass, Pro Lifetime, and Creator Plan) are one-time digital purchases with zero automatic renewal. We stand behind our product with a clear 7-day refund guarantee.',
+    sections: [
+      {
+        heading: '1. 7-Day Full Refund Guarantee / 7 天全额退款承诺',
+        paragraphs: [
+          'Within 7 calendar days of your purchase date, if AnatoFlow does not meet your study, teaching, or workflow expectations for any reason, you are eligible for a full 100% refund — no complicated paperwork required.',
+        ],
+      },
+      {
+        heading: '2. How to Request a Refund / 如何申请退款',
+        paragraphs: [
+          'Send an email to support@anatoflow.com with the subject line "Refund Request" and include: (1) your AnatoFlow registered email address, and (2) your Creem or Afdian order ID (or payment receipt screenshot).',
+          'We review and approve eligible requests within 1–3 business days. Refunds are returned directly to your original payment method via our payment partner (Creem or Afdian), typically appearing on your statement within 3–7 business days depending on your card issuer.',
+        ],
+      },
+      {
+        heading: '3. License Deactivation After Refund / 退款后权益变更',
+        paragraphs: [
+          'Once a refund is issued, the associated paid license (Pro or Creator) is deactivated and your account reverts to the Free Forever tier, while keeping your account access to free rigs and Field Cards intact.',
+        ],
+      },
+    ],
+  },
+];
+
+function buildLegalPageRootHtml(page) {
+  const sectionsHtml = page.sections
+    .map(
+      (sec) => `        <section class="rounded-2xl border border-[#E7E1DD] bg-white p-6">
+          <h2 class="text-lg font-extrabold text-[#211D1B]">${escapeHtml(sec.heading)}</h2>
+          <div class="mt-3 space-y-3 text-sm leading-relaxed text-[#5E5853]">
+            ${sec.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('\n            ')}
+          </div>
+        </section>`,
+    )
+    .join('\n');
+
+  const legalNavLinks = LEGAL_PAGES.map((item) => {
+    const active = item.slug === page.slug;
+    return `<a href="/${item.slug}" class="${
+      active
+        ? 'rounded-full bg-[#211D1B] px-3 py-1 text-white'
+        : 'rounded-full border border-[#E7E1DD] bg-white px-3 py-1 text-[#5E5853] hover:border-[#BB4D4D] hover:text-[#BB4D4D]'
+    }">${escapeHtml(item.h1.split(' / ')[0])}</a>`;
+  }).join('\n            ');
+
+  return `<div class="min-h-screen bg-[#FAF8F5] text-[#211D1B]">
+      <header class="border-b border-[#E7E1DD] bg-white/95 px-6 py-4">
+        <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
+          <a href="/" class="text-base font-extrabold tracking-tight text-[#211D1B]">Anato<span class="text-[#BB4D4D]">Flow</span> · Legal &amp; Compliance</a>
+          <nav class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <a href="/" class="text-[#5E5853] hover:text-[#BB4D4D]">English Atlas</a>
+            <a href="/zh" class="text-[#5E5853] hover:text-[#BB4D4D]">中文首页</a>
+            ${legalNavLinks}
+          </nav>
+        </div>
+      </header>
+      <main class="mx-auto max-w-4xl space-y-6 px-6 py-10">
+        <section class="rounded-2xl border border-[#E7E1DD] bg-white p-6 shadow-sm sm:p-8">
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#BB4D4D]">${escapeHtml(page.badge)}</span>
+          <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-[#211D1B] sm:text-3xl">${escapeHtml(page.h1)}</h1>
+          <p class="mt-2 font-mono text-xs text-[#8E8781]">Last updated: ${escapeHtml(page.updatedDate)} · Contact: <a href="mailto:support@anatoflow.com" class="font-semibold text-[#BB4D4D] hover:underline">support@anatoflow.com</a></p>
+          <p class="mt-4 text-sm leading-relaxed text-[#5E5853] sm:text-base">${escapeHtml(page.intro)}</p>
+        </section>
+${sectionsHtml}
+      </main>
+      <footer class="border-t border-[#E7E1DD] bg-white px-6 py-6 text-xs text-[#5E5853]">
+        <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
+          <span>© ${new Date().getFullYear()} AnatoFlow · Support: <a href="mailto:support@anatoflow.com" class="font-semibold text-[#BB4D4D] hover:underline">support@anatoflow.com</a></span>
+          <div class="flex flex-wrap items-center gap-4">
+            <a href="/privacy" class="hover:text-[#BB4D4D]">Privacy Policy</a>
+            <a href="/terms" class="hover:text-[#BB4D4D]">Terms of Service</a>
+            <a href="/refund" class="hover:text-[#BB4D4D]">Refund Policy</a>
+          </div>
+        </div>
+      </footer>
     </div>`;
 }
 
@@ -1025,10 +1209,55 @@ async function main() {
     guidesCount += 1;
   }
 
-  // 4. Re-sync dist/sw.js precache hash after updating dist/index.html
+  // 4. Render 3 standalone legal & compliance pages (/privacy, /terms, /refund)
+  let legalCount = 0;
+  for (const page of LEGAL_PAGES) {
+    const canonicalUrl = `${SITE_URL}/${page.slug}`;
+    const jsonLdObj = {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: page.title,
+      description: page.description,
+      url: canonicalUrl,
+      inLanguage: 'en',
+      publisher: {
+        '@type': 'Organization',
+        name: 'AnatoFlow',
+        url: SITE_URL,
+        email: 'support@anatoflow.com',
+      },
+    };
+
+    const headMetaHtml = buildHeadMetaHtml({
+      lang: 'en',
+      title: page.title,
+      description: page.description,
+      canonicalUrl,
+      enUrl: canonicalUrl,
+      zhUrl: '',
+      ogType: 'website',
+      ogImageAlt: page.h1,
+      jsonLdObj,
+    });
+
+    const rootHtml = buildLegalPageRootHtml(page);
+    const finalHtml = renderTemplate(templateHtml, {
+      lang: 'en',
+      headMetaHtml,
+      rootHtml,
+      stripSpaScript: true,
+    });
+
+    const outDir = path.join(DIST_DIR, page.slug);
+    mkdirSync(outDir, { recursive: true });
+    writeFileSync(path.join(outDir, 'index.html'), finalHtml, 'utf8');
+    legalCount += 1;
+  }
+
+  // 5. Re-sync dist/sw.js precache hash after updating dist/index.html
   const swSync = syncDistServiceWorkerHash();
   console.log(
-    `Prerendered 2 homepages + ${tissuePagesCount} tissue pages + ${guidesCount} exam guides (${2 + tissuePagesCount + guidesCount} total).` +
+    `Prerendered 2 homepages + ${tissuePagesCount} tissue pages + ${guidesCount} exam guides + ${legalCount} legal pages (${2 + tissuePagesCount + guidesCount + legalCount} total).` +
       (swSync ? ` Synced dist/sw.js precache hash: ${swSync.oldBuildHash} -> ${swSync.newBuildHash}` : ''),
   );
 }

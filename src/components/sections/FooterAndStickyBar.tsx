@@ -68,6 +68,15 @@ export function FooterAndStickyBar({
               <p className="mt-4 font-mono text-[11px] text-[#8E8781]">
                 EN / 中文 · 60 FPS SVG Kinematics
               </p>
+              <p className="mt-2 text-xs text-[#5E5853]">
+                {lang === 'zh' ? '客服支持：' : 'Support: '}
+                <a
+                  href="mailto:support@anatoflow.com"
+                  className="font-semibold text-[#BB4D4D] hover:underline"
+                >
+                  support@anatoflow.com
+                </a>
+              </p>
             </div>
 
             {/* Col 2: All 16 Tissue Systems (crawlable static routes + SPA intercept) */}
@@ -215,11 +224,23 @@ export function FooterAndStickyBar({
                 ? '肌动流 · 生物力学与人体运动解剖视觉图谱'
                 : 'Living Human Anatomy & Tissue Biomechanics Atlas'}
             </p>
-            <p className="font-mono">
-              {lang === 'zh'
-                ? '仅作解剖与生物力学教学演示之用'
-                : 'Built for anatomical & biomechanical education'}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+              <a href="/privacy" className="transition-colors hover:text-[#BB4D4D]">
+                {lang === 'zh' ? '隐私政策 Privacy' : 'Privacy Policy'}
+              </a>
+              <a href="/terms" className="transition-colors hover:text-[#BB4D4D]">
+                {lang === 'zh' ? '服务条款 Terms' : 'Terms of Service'}
+              </a>
+              <a href="/refund" className="transition-colors hover:text-[#BB4D4D]">
+                {lang === 'zh' ? '7天退款政策 Refund' : 'Refund Policy'}
+              </a>
+              <a
+                href="mailto:support@anatoflow.com"
+                className="font-mono text-[#5E5853] transition-colors hover:text-[#BB4D4D]"
+              >
+                support@anatoflow.com
+              </a>
+            </div>
           </div>
         </div>
       </footer>
