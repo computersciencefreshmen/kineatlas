@@ -1,3 +1,14 @@
+import { saveNativeExportFile, shareNativeExportFile } from '../services/nativeFiles';
+import { isAndroidNative } from './platform';
+
+export interface ExportFileResult {
+  ok: boolean;
+  filename: string;
+  mimeType: string;
+  base64Data: string;
+  location?: string;
+}
+
 function getSvgViewBoxDimensions(svg: SVGSVGElement): {
   x: number;
   y: number;
@@ -184,20 +195,57 @@ function triggerDownload(url: string, filename: string): void {
   document.body.removeChild(link);
 }
 
-export function exportSvgFile(
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      const commaIdx = result.indexOf(',');
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error('Failed to encode export blob'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+export async function exportSvgFile(
   svg: SVGSVGElement,
   filename: string,
   watermarkText?: string,
-): void {
+): Promise<ExportFileResult> {
   const safeName = filename.toLowerCase().endsWith('.svg') ? filename : `${filename}.svg`;
   const serialized = cloneSvgWithBackground(svg, undefined, undefined, watermarkText);
   const blob = new Blob([serialized], { type: 'image/svg+xml;charset=utf-8' });
+  const base64Data = await blobToBase64(blob);
+
+  if (isAndroidNative()) {
+    const nativeRes = await saveNativeExportFile({
+      filename: safeName,
+      mimeType: 'image/svg+xml',
+      base64Data,
+    });
+    return {
+      ok: Boolean(nativeRes?.saved),
+      filename: safeName,
+      mimeType: 'image/svg+xml',
+      base64Data,
+      location: nativeRes?.location,
+    };
+  }
+
   const url = URL.createObjectURL(blob);
   try {
     triggerDownload(url, safeName);
   } finally {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
+
+  return {
+    ok: true,
+    filename: safeName,
+    mimeType: 'image/svg+xml',
+    base64Data,
+  };
 }
 
 export async function exportPngFile(
@@ -205,7 +253,7 @@ export async function exportPngFile(
   filename: string,
   scale = 2,
   watermarkText?: string,
-): Promise<void> {
+): Promise<ExportFileResult> {
   const safeName = filename.toLowerCase().endsWith('.png') ? filename : `${filename}.png`;
   const width = Math.round(600 * scale);
   const height = Math.round(480 * scale);
@@ -242,6 +290,30 @@ export async function exportPngFile(
       canvas.toBlob((blob) => resolve(blob), 'image/png');
     });
 
+    let base64Data = '';
+    if (pngBlob) {
+      base64Data = await blobToBase64(pngBlob);
+    } else {
+      const dataUrl = canvas.toDataURL('image/png');
+      const commaIdx = dataUrl.indexOf(',');
+      base64Data = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+    }
+
+    if (isAndroidNative()) {
+      const nativeRes = await saveNativeExportFile({
+        filename: safeName,
+        mimeType: 'image/png',
+        base64Data,
+      });
+      return {
+        ok: Boolean(nativeRes?.saved),
+        filename: safeName,
+        mimeType: 'image/png',
+        base64Data,
+        location: nativeRes?.location,
+      };
+    }
+
     if (pngBlob) {
       const pngUrl = URL.createObjectURL(pngBlob);
       try {
@@ -250,9 +322,28 @@ export async function exportPngFile(
         window.setTimeout(() => URL.revokeObjectURL(pngUrl), 1000);
       }
     } else {
-      triggerDownload(canvas.toDataURL('image/png'), safeName);
+      triggerDownload(`data:image/png;base64,${base64Data}`, safeName);
     }
+
+    return {
+      ok: true,
+      filename: safeName,
+      mimeType: 'image/png',
+      base64Data,
+    };
   } finally {
     URL.revokeObjectURL(svgUrl);
   }
+}
+
+export async function shareExportedFile(result: ExportFileResult, title?: string): Promise<boolean> {
+  if (isAndroidNative()) {
+    return shareNativeExportFile({
+      filename: result.filename,
+      mimeType: result.mimeType,
+      base64Data: result.base64Data,
+      title,
+    });
+  }
+  return false;
 }

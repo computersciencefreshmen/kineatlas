@@ -5,14 +5,17 @@ import type { Lang, TissueId } from '../../types/anatomy';
 
 interface CurriculumGridProps {
   lang: Lang;
+  nativeMode?: boolean;
   onOpenStudio: (id?: TissueId) => void;
 }
 
-export function CurriculumGrid({ lang, onOpenStudio }: CurriculumGridProps) {
+export function CurriculumGrid({ lang, nativeMode = false, onOpenStudio }: CurriculumGridProps) {
   return (
     <section
       id="chapters"
-      className="scroll-mt-16 border-b border-[#E7E1DD] bg-[#F8F7F6] py-16 sm:py-20 lg:py-24"
+      className={`scroll-mt-16 border-b border-[#E7E1DD] bg-[#F8F7F6] ${
+        nativeMode ? 'py-5 sm:py-10' : 'py-16 sm:py-20 lg:py-24'
+      }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">

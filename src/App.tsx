@@ -24,8 +24,12 @@ import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
 import { PartnerPlaybookPage } from './components/partner/PartnerPlaybookPage';
 import { StudyCheatSheetModal } from './components/study/StudyCheatSheetModal';
 import { TrialConversionBanner } from './components/growth/TrialConversionBanner';
-import { MobileBottomNav } from './components/mobile/MobileBottomNav';
+import { MobileBottomNav, type MobileTabId } from './components/mobile/MobileBottomNav';
 import { NativeAppBridge } from './components/mobile/NativeAppBridge';
+import { NativeAppShell } from './components/mobile/NativeAppShell';
+import { isNativeApp } from './utils/platform';
+
+const NATIVE_LANG_KEY = 'anatoflow_lang';
 
 function extractPartnerSlug(pathname: string): string | null {
   const normalized = pathname.replace(/\/+$/, '');
@@ -36,6 +40,22 @@ function extractPartnerSlug(pathname: string): string | null {
 function getInitialRoute(): ParsedRoute {
   if (typeof window === 'undefined') {
     return { tissueId: 'biceps-brachii', lang: 'en', isTissueRoute: false };
+  }
+  if (isNativeApp()) {
+    let savedLang: string | null = null;
+    try {
+      savedLang = window.localStorage.getItem(NATIVE_LANG_KEY);
+    } catch {
+      savedLang = null;
+    }
+    const navLang = typeof navigator !== 'undefined' ? navigator.language : undefined;
+    const lang: Lang =
+      savedLang === 'zh' || savedLang === 'en'
+        ? savedLang
+        : navLang && navLang.toLowerCase().startsWith('zh')
+          ? 'zh'
+          : 'en';
+    return { tissueId: 'biceps-brachii', lang, isTissueRoute: false };
   }
   return parseRoute(
     window.location.pathname,
@@ -72,7 +92,8 @@ function AppShell() {
   const [regionFilter, setRegionFilter] = useState<'all' | JointRegion>('all');
   const [fieldManualOpen, setFieldManualOpen] = useState(false);
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
-  const [ambientPhase, setAmbientPhase] = useState(0.18);
+  const [nativeTab, setNativeTab] = useState<MobileTabId>('studio');
+  const nativeApp = isNativeApp();
   const lastRouteKeyRef = useRef<string>(
     typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '/',
   );
@@ -98,31 +119,16 @@ function AppShell() {
     logout,
   } = useAuth();
 
-  useEffect(() => {
-    let rafId = 0;
-    let lastTime = performance.now();
-
-    const tick = (now: number) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.05);
-      lastTime = now;
-      setAmbientPhase((prev) => (prev + dt * 0.24) % 1);
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
-
   // Scroll #studio into view when landing directly on /anatomy/<id> or /zh/anatomy/<id>
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (nativeApp || typeof window === 'undefined') return;
     if (initialRouteRef.current?.isTissueRoute && !window.location.hash) {
       const studioEl = document.getElementById('studio');
       if (studioEl) {
         studioEl.scrollIntoView({ behavior: 'auto', block: 'start' });
       }
     }
-  }, []);
+  }, [nativeApp]);
 
   // Synchronize document metadata on state changes
   useEffect(() => {
@@ -181,7 +187,7 @@ function AppShell() {
   const handleSelectTissue = useCallback(
     (id: TissueId) => {
       setSelectedTissueId(id);
-      if (typeof window !== 'undefined' && isTissueRoute) {
+      if (!nativeApp && typeof window !== 'undefined' && isTissueRoute) {
         const targetPath = buildRoutePath(id, lang, true);
         if (window.location.pathname !== targetPath) {
           const nextRouteKey = `${targetPath}${window.location.search}`;
@@ -194,33 +200,41 @@ function AppShell() {
         }
       }
     },
-    [isTissueRoute, lang],
+    [isTissueRoute, lang, nativeApp],
   );
 
   const handleToggleLang = useCallback(() => {
     const nextLang: Lang = lang === 'en' ? 'zh' : 'en';
     setLang(nextLang);
-    if (typeof window !== 'undefined') {
-      const targetPath = buildRoutePath(selectedTissueId, nextLang, isTissueRoute);
-      let nextSearch = buildUpdatedSearch(window.location.search, nextLang);
-      const navLang = typeof navigator !== 'undefined' ? navigator.language : undefined;
-      if (!isTissueRoute && parseRoute(targetPath, nextSearch, navLang).lang !== nextLang) {
-        const params = new URLSearchParams(nextSearch);
-        params.set('lang', nextLang);
-        nextSearch = `?${params.toString()}`;
+    if (typeof window === 'undefined') return;
+    if (nativeApp) {
+      try {
+        window.localStorage.setItem(NATIVE_LANG_KEY, nextLang);
+      } catch {
+        // Ignore storage write errors
       }
-      const nextRouteKey = `${targetPath}${nextSearch}`;
-      const nextUrl = `${nextRouteKey}${window.location.hash}`;
-      if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
-        lastRouteKeyRef.current = nextRouteKey;
-        window.history.pushState(
-          { tissueId: selectedTissueId, lang: nextLang, isTissueRoute },
-          '',
-          nextUrl,
-        );
-      }
+      return;
     }
-  }, [isTissueRoute, lang, selectedTissueId]);
+
+    const targetPath = buildRoutePath(selectedTissueId, nextLang, isTissueRoute);
+    let nextSearch = buildUpdatedSearch(window.location.search, nextLang);
+    const navLang = typeof navigator !== 'undefined' ? navigator.language : undefined;
+    if (!isTissueRoute && parseRoute(targetPath, nextSearch, navLang).lang !== nextLang) {
+      const params = new URLSearchParams(nextSearch);
+      params.set('lang', nextLang);
+      nextSearch = `?${params.toString()}`;
+    }
+    const nextRouteKey = `${targetPath}${nextSearch}`;
+    const nextUrl = `${nextRouteKey}${window.location.hash}`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
+      lastRouteKeyRef.current = nextRouteKey;
+      window.history.pushState(
+        { tissueId: selectedTissueId, lang: nextLang, isTissueRoute },
+        '',
+        nextUrl,
+      );
+    }
+  }, [isTissueRoute, lang, nativeApp, selectedTissueId]);
 
   const handleOpenStudio = useCallback(
     (id?: TissueId) => {
@@ -236,12 +250,19 @@ function AppShell() {
           }
         }
       }
+      if (nativeApp) {
+        setNativeTab('studio');
+        if (typeof window !== 'undefined') {
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+        return;
+      }
       const studioEl = document.getElementById('studio');
       if (studioEl) {
         studioEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     },
-    [handleSelectTissue, regionFilter, searchQuery],
+    [handleSelectTissue, nativeApp, regionFilter, searchQuery],
   );
 
   const handleRequireUpgrade = useCallback(
@@ -285,6 +306,43 @@ function AppShell() {
     fieldManualOpen,
     upgradeModalOpen,
   ]);
+
+  if (nativeApp) {
+    return (
+      <>
+        <NativeAppBridge
+          lang={lang}
+          hasAnyModalOpen={hasAnyModalOpen}
+          onCloseTopModal={handleCloseTopModal}
+          activeNativeTab={nativeTab}
+          onReturnToStudioTab={() => setNativeTab('studio')}
+        />
+        <NativeAppShell
+          lang={lang}
+          onToggleLang={handleToggleLang}
+          activeTab={nativeTab}
+          onSelectTab={setNativeTab}
+          selectedTissueId={selectedTissueId}
+          onSelectTissue={handleSelectTissue}
+          onJumpToStudioRig={handleOpenStudio}
+          searchQuery={searchQuery}
+          onSearchQueryChange={setSearchQuery}
+          regionFilter={regionFilter}
+          onRegionFilterChange={setRegionFilter}
+          onOpenCheatSheet={() => setCheatSheetOpen(true)}
+        />
+        <StudyCheatSheetModal
+          open={cheatSheetOpen}
+          onClose={() => setCheatSheetOpen(false)}
+          lang={lang}
+        />
+        <AuthModal lang={lang} />
+        <AccountModal lang={lang} />
+        <UpgradeModal lang={lang} />
+        <AdminDashboardModal lang={lang} />
+      </>
+    );
+  }
 
   return (
     <div id="top" className="min-h-screen bg-white pb-20 text-[#211D1B] lg:pb-0">
@@ -361,7 +419,6 @@ function AppShell() {
       <main>
         <HeroStack
           lang={lang}
-          phase={ambientPhase}
           onOpenStudio={handleOpenStudio}
           onOpenQuiz={() => {
             const quizEl = document.getElementById('exam-quiz');
@@ -380,7 +437,6 @@ function AppShell() {
 
         <SplitCrossroads
           lang={lang}
-          phase={ambientPhase}
           onOpenStudio={handleOpenStudio}
         />
 
@@ -399,19 +455,16 @@ function AppShell() {
 
         <MotionShowcase
           lang={lang}
-          phase={ambientPhase}
           onOpenStudio={handleOpenStudio}
         />
 
         <MechanicsToMotion
           lang={lang}
-          phase={ambientPhase}
           onOpenStudio={handleOpenStudio}
         />
 
         <LearningPath
           lang={lang}
-          phase={ambientPhase}
           onOpenStudio={handleOpenStudio}
         />
 

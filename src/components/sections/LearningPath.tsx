@@ -1,12 +1,13 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { TISSUE_MAP } from '../../data/tissues';
+import { useSectionAmbientPhase } from '../../hooks/useAmbientPhase';
 import type { Lang, LayerState, TissueId } from '../../types/anatomy';
 import { TissueStageRenderer } from '../animations/TissueStageRenderer';
 
 interface LearningPathProps {
   lang: Lang;
-  phase: number;
+  phase?: number;
   onOpenStudio: (id?: TissueId) => void;
 }
 
@@ -102,7 +103,10 @@ const STEPS: PathStep[] = [
 
 const RIG_OPTIONS: TissueId[] = ['deltoid-shoulder', 'core-spine'];
 
-export function LearningPath({ lang, phase, onOpenStudio }: LearningPathProps) {
+export function LearningPath({ lang, phase: propPhase, onOpenStudio }: LearningPathProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const localPhase = useSectionAmbientPhase(sectionRef, 0.24);
+  const phase = propPhase ?? localPhase;
   const [stepIdx, setStepIdx] = useState(0);
   const [selectedRig, setSelectedRig] = useState<TissueId>('deltoid-shoulder');
 
@@ -111,6 +115,7 @@ export function LearningPath({ lang, phase, onOpenStudio }: LearningPathProps) {
 
   return (
     <section
+      ref={sectionRef}
       id="learning-path"
       className="scroll-mt-16 border-b border-[#E7E1DD] bg-white py-16 sm:py-20 lg:py-24"
     >

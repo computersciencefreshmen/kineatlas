@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, Lock, RotateCcw, Search, X } from 'lucide-react';
+import { BookOpen, Check, Lock, RotateCcw, Search, Share2, SlidersHorizontal, X } from 'lucide-react';
 import { UI_TEXT } from '../../data/i18n';
 import { TISSUES, TISSUE_MAP } from '../../data/tissues';
 import {
@@ -13,7 +13,13 @@ import {
   type TissueId,
 } from '../../types/anatomy';
 import { FREE_TISSUE_IDS, PRO_ONLY_LAYERS } from '../../types/auth';
-import { exportPngFile, exportSvgFile } from '../../utils/exportSvg';
+import {
+  exportPngFile,
+  exportSvgFile,
+  shareExportedFile,
+  type ExportFileResult,
+} from '../../utils/exportSvg';
+import { isAndroidNative, triggerHaptic } from '../../utils/platform';
 import { TissueStageRenderer } from '../animations/TissueStageRenderer';
 import { REGION_FILTER_IDS, matchesTissueSearch } from '../sections/FieldManualDirectory';
 import { AnatomyInspector } from './AnatomyInspector';
@@ -24,6 +30,7 @@ export interface TissueStudioProps {
   onSelectTissue: (id: TissueId) => void;
   lang: Lang;
   isPro?: boolean;
+  nativeMode?: boolean;
   onRequireUpgrade?: (reason: string) => void;
   onOpenFieldManual?: () => void;
   searchQuery?: string;
@@ -76,6 +83,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   onSelectTissue,
   lang,
   isPro = true,
+  nativeMode = false,
   onRequireUpgrade,
   onOpenFieldManual,
   searchQuery: controlledSearchQuery,
@@ -86,12 +94,20 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   const [internalSearchQuery, setInternalSearchQuery] = useState('');
   const [internalRegionFilter, setInternalRegionFilter] = useState<'all' | JointRegion>('all');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
+  const [filtersOpenMobile, setFiltersOpenMobile] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [phase, setPhase] = useState(0);
   const [speed, setSpeed] = useState(1);
   const [mode, setMode] = useState<ContractionMode>('concentric');
   const [stageView, setStageView] = useState<StageViewMode>('primary');
   const [layers, setLayers] = useState<LayerState>(() => createInitialLayers(isPro));
+  const [exportToast, setExportToast] = useState<{
+    message: string;
+    file?: ExportFileResult;
+  } | null>(null);
+  const [isDraggingStage, setIsDraggingStage] = useState(false);
+
+  const androidNative = isAndroidNative();
 
   const searchQuery =
     controlledSearchQuery !== undefined ? controlledSearchQuery : internalSearchQuery;
@@ -120,6 +136,17 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   );
 
   const stageWrapperRef = useRef<HTMLDivElement>(null);
+  const specimenButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const exportToastTimerRef = useRef<number | null>(null);
+  const dragStateRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    startPhase: number;
+    stageWidth: number;
+    scrubbing: boolean;
+    lastHapticBucket: number;
+  } | null>(null);
   const prevSelectedTissueIdRef = useRef<TissueId>(selectedTissueId);
 
   const selectedTissue = TISSUE_MAP[selectedTissueId] ?? TISSUES[0];
@@ -137,6 +164,25 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
       setCategoryFilter('all');
     }
   }, [selectedTissueId, categoryFilter]);
+
+  // Keep the selected specimen centered inside the horizontal strip
+  useEffect(() => {
+    const btn = specimenButtonRefs.current[selectedTissue.id];
+    if (!btn) return;
+    try {
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    } catch {
+      // Fallback ignored in environments without smooth scrollIntoView options
+    }
+  }, [selectedTissue.id]);
+
+  useEffect(() => {
+    return () => {
+      if (exportToastTimerRef.current !== null) {
+        window.clearTimeout(exportToastTimerRef.current);
+      }
+    };
+  }, []);
 
   const effectiveLayers = useMemo<LayerState>(() => {
     if (isPro) return layers;
@@ -195,6 +241,21 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   const hasActiveFilters =
     searchQuery.trim() !== '' || regionFilter !== 'all' || categoryFilter !== 'all';
 
+  const activeFilterCount =
+    (searchQuery.trim() !== '' ? 1 : 0) +
+    (regionFilter !== 'all' ? 1 : 0) +
+    (categoryFilter !== 'all' ? 1 : 0);
+
+  const showToast = useCallback((message: string, file?: ExportFileResult) => {
+    setExportToast({ message, file });
+    if (exportToastTimerRef.current !== null) {
+      window.clearTimeout(exportToastTimerRef.current);
+    }
+    exportToastTimerRef.current = window.setTimeout(() => {
+      setExportToast(null);
+    }, 4200);
+  }, []);
+
   const handleClearAllFilters = useCallback(() => {
     setSearchQuery('');
     setRegionFilter('all');
@@ -208,6 +269,72 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   const handlePhaseChange = useCallback((nextPhase: number) => {
     const normalized = ((nextPhase % 1) + 1) % 1;
     setPhase(normalized);
+  }, []);
+
+  const handleStagePointerDown = useCallback(
+    (e: React.PointerEvent<HTMLDivElement>) => {
+      if (isTissueLocked || e.button > 0) return;
+      const width = e.currentTarget.getBoundingClientRect().width || 360;
+      dragStateRef.current = {
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        startPhase: phase,
+        stageWidth: width,
+        scrubbing: false,
+        lastHapticBucket: Math.floor((((phase % 1) + 1) % 1) * 20),
+      };
+    },
+    [isTissueLocked, phase],
+  );
+
+  const handleStagePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    if (!state || state.pointerId !== e.pointerId) return;
+
+    const dx = e.clientX - state.startX;
+    const dy = e.clientY - state.startY;
+
+    if (!state.scrubbing) {
+      if (Math.abs(dx) > 6 && Math.abs(dx) > Math.abs(dy)) {
+        state.scrubbing = true;
+        setIsDraggingStage(true);
+        setIsPlaying(false);
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore capture failures on older browsers
+        }
+      } else {
+        return;
+      }
+    }
+
+    const deltaPhase = dx / Math.max(220, state.stageWidth * 0.85);
+    const nextPhase = (((state.startPhase + deltaPhase) % 1) + 1) % 1;
+    setPhase(nextPhase);
+
+    const bucket = Math.floor(nextPhase * 20);
+    if (bucket !== state.lastHapticBucket) {
+      state.lastHapticBucket = bucket;
+      void triggerHaptic('selection');
+    }
+  }, []);
+
+  const handleStagePointerEnd = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    if (!state || state.pointerId !== e.pointerId) return;
+    if (state.scrubbing) {
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore release errors
+      }
+    }
+    dragStateRef.current = null;
+    setIsDraggingStage(false);
   }, []);
 
   const handleStepFrame = useCallback((delta: number) => {
@@ -227,7 +354,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
     return stageWrapperRef.current?.querySelector('svg') ?? null;
   }, []);
 
-  const handleExportSvg = useCallback(() => {
+  const handleExportSvg = useCallback(async () => {
     if (isTissueLocked) {
       onRequireUpgrade?.(
         lang === 'zh'
@@ -238,12 +365,32 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
     }
     const svg = getStageSvg();
     if (!svg) return;
-    exportSvgFile(
-      svg,
-      `anatoflow-${selectedTissue.id}`,
-      isPro ? undefined : 'AnatoFlow · anatoflow.com',
-    );
+    try {
+      const result = await exportSvgFile(
+        svg,
+        `anatoflow-${selectedTissue.id}`,
+        isPro ? undefined : 'AnatoFlow · anatoflow.com',
+      );
+      if (result.ok) {
+        void triggerHaptic('light');
+        showToast(
+          androidNative
+            ? lang === 'zh'
+              ? `SVG 矢量图已保存至 ${result.location || 'Downloads/AnatoFlow'}`
+              : `Saved SVG to ${result.location || 'Downloads/AnatoFlow'}`
+            : lang === 'zh'
+              ? `已导出 SVG：${result.filename}`
+              : `Exported ${result.filename}`,
+          result,
+        );
+      }
+    } catch {
+      showToast(
+        lang === 'zh' ? 'SVG 导出失败，请重试' : 'Failed to export SVG',
+      );
+    }
   }, [
+    androidNative,
     getStageSvg,
     isPro,
     isTissueLocked,
@@ -252,9 +399,10 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
     selectedTissue.id,
     selectedTissue.name.en,
     selectedTissue.name.zh,
+    showToast,
   ]);
 
-  const handleExportPng = useCallback(() => {
+  const handleExportPng = useCallback(async () => {
     if (isTissueLocked) {
       onRequireUpgrade?.(
         lang === 'zh'
@@ -265,13 +413,33 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
     }
     const svg = getStageSvg();
     if (!svg) return;
-    void exportPngFile(
-      svg,
-      `anatoflow-${selectedTissue.id}`,
-      2,
-      isPro ? undefined : 'AnatoFlow · anatoflow.com',
-    );
+    try {
+      const result = await exportPngFile(
+        svg,
+        `anatoflow-${selectedTissue.id}`,
+        2,
+        isPro ? undefined : 'AnatoFlow · anatoflow.com',
+      );
+      if (result.ok) {
+        void triggerHaptic('light');
+        showToast(
+          androidNative
+            ? lang === 'zh'
+              ? `高清图谱已保存至 ${result.location || 'Pictures/AnatoFlow'}`
+              : `Saved PNG to ${result.location || 'Pictures/AnatoFlow'}`
+            : lang === 'zh'
+              ? `已导出高清 PNG：${result.filename}`
+              : `Exported ${result.filename}`,
+          result,
+        );
+      }
+    } catch {
+      showToast(
+        lang === 'zh' ? 'PNG 导出失败，请重试' : 'Failed to export PNG',
+      );
+    }
   }, [
+    androidNative,
     getStageSvg,
     isPro,
     isTissueLocked,
@@ -280,6 +448,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
     selectedTissue.id,
     selectedTissue.name.en,
     selectedTissue.name.zh,
+    showToast,
   ]);
 
   const handleJumpChapter = useCallback(() => {
@@ -296,23 +465,67 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   return (
     <section
       id="studio"
-      className="scroll-mt-16 border-b border-[#E7E1DD] bg-[#FFFFFF] py-14 sm:py-16 lg:py-20"
+      className={`scroll-mt-16 border-b border-[#E7E1DD] bg-[#FFFFFF] ${
+        nativeMode ? 'py-4 sm:py-6' : 'py-8 sm:py-14 lg:py-20'
+      }`}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Studio Header Bar: Title + Search + Category Filter Pills */}
-        <div className="border-b border-[#E7E1DD] pb-5">
-          <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BB4D4D]">
-              {lang === 'zh' ? '交互式解剖动力学工作室' : 'INTERACTIVE TISSUE STUDIO'}
-            </span>
-            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#211D1B] sm:text-3xl">
-              {lang === 'zh'
-                ? '实时起止点、力矢量与生物力学标本台'
-                : 'Live Origins, Insertions & Motion Workbench'}
-            </h2>
+      <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8">
+        {/* Studio Header Bar: Compact Mobile/Native Strip + Expandable Search/Category/Region Filters */}
+        <div className={`border-b border-[#E7E1DD] ${nativeMode ? 'pb-3' : 'pb-4 sm:pb-5'}`}>
+          <div className="flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#BB4D4D] sm:text-[11px]">
+                {lang === 'zh' ? '交互式解剖动力学工作室' : 'INTERACTIVE TISSUE STUDIO'}
+              </span>
+              <h2
+                className={`mt-1 font-extrabold tracking-tight text-[#211D1B] ${
+                  nativeMode ? 'text-[17px] leading-snug sm:text-2xl' : 'text-xl sm:text-3xl'
+                }`}
+              >
+                {nativeMode && lang === 'zh'
+                  ? '起止点、力矢量与生物力学标本台'
+                  : lang === 'zh'
+                    ? '实时起止点、力矢量与生物力学标本台'
+                    : 'Live Origins, Insertions & Motion Workbench'}
+              </h2>
+            </div>
+
+            {/* Compact Filter Toggle Button (Mobile & Native) */}
+            <div className={`flex shrink-0 items-center gap-1.5 ${nativeMode ? '' : 'lg:hidden'}`}>
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleClearAllFilters}
+                  className="inline-flex h-8 items-center gap-1 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-2.5 text-[11px] font-semibold text-[#BB4D4D]"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  <span>{lang === 'zh' ? '重置' : 'Reset'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setFiltersOpenMobile((prev) => !prev)}
+                aria-expanded={filtersOpenMobile}
+                className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[11px] font-bold transition-colors ${
+                  filtersOpenMobile || hasActiveFilters
+                    ? 'border-[#BB4D4D] bg-[#F9ECEC] text-[#BB4D4D]'
+                    : 'border-[#E7E1DD] bg-[#F8F7F6] text-[#211D1B]'
+                }`}
+              >
+                <SlidersHorizontal className="h-3 w-3" />
+                <span>{lang === 'zh' ? '筛选' : 'Filter'}</span>
+                <span className="rounded-full bg-white px-1.5 py-0.2 font-mono text-[10px] text-[#5E5853] ring-1 ring-[#E7E1DD]">
+                  {activeFilterCount > 0 ? activeFilterCount : filteredTissues.length}
+                </span>
+              </button>
+            </div>
           </div>
 
-          <div className="mt-4 space-y-2.5">
+          <div
+            className={`mt-3 space-y-2.5 ${
+              filtersOpenMobile ? 'block' : nativeMode ? 'hidden' : 'hidden lg:block'
+            }`}
+          >
             <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
               {/* Search Input */}
               <div className="flex items-center gap-2">
@@ -410,7 +623,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
         </div>
 
         {/* Selectable Tissue Strip */}
-        <div className="mt-4">
+        <div className="mt-3">
           {filteredTissues.length > 0 ? (
             <div
               className="no-scrollbar flex gap-2 overflow-x-auto pb-1.5"
@@ -424,11 +637,14 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                 return (
                   <button
                     key={item.id}
+                    ref={(el) => {
+                      specimenButtonRefs.current[item.id] = el;
+                    }}
                     type="button"
                     role="option"
                     aria-selected={isSelected}
                     onClick={() => onSelectTissue(item.id)}
-                    className={`group flex shrink-0 items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BB4D4D]/40 ${
+                    className={`group flex shrink-0 items-start gap-2.5 rounded-xl border px-3.5 py-2 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#BB4D4D]/40 ${
                       isSelected
                         ? 'border-[#BB4D4D] bg-[#F7F2EF] shadow-sm'
                         : 'border-[#E7E1DD] bg-white hover:border-[#211D1B]/25 hover:bg-[#F8F7F6]'
@@ -545,12 +761,25 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                 </div>
               </div>
 
-              {/* Blueprint Grid Stage */}
-              <div className="blueprint-grid relative aspect-[5/4] w-full overflow-hidden bg-white">
+              {/* Blueprint Grid Stage (Pointer/Touch Drag-to-Scrub Enabled) */}
+              <div
+                onPointerDown={handleStagePointerDown}
+                onPointerMove={handleStagePointerMove}
+                onPointerUp={handleStagePointerEnd}
+                onPointerCancel={handleStagePointerEnd}
+                style={{ touchAction: 'pan-y' }}
+                className={`blueprint-grid relative aspect-[5/4] w-full overflow-hidden bg-white select-none ${
+                  isTissueLocked
+                    ? ''
+                    : isDraggingStage
+                      ? 'cursor-grabbing'
+                      : 'cursor-grab'
+                }`}
+              >
                 {/* Live Animated SVG Specimen */}
                 <div
                   ref={stageWrapperRef}
-                  className={`flex h-full w-full items-center justify-center p-2 sm:p-4 transition-all duration-300 ${
+                  className={`flex h-full w-full items-center justify-center p-3 sm:p-4 transition-all duration-300 ${
                     isTissueLocked ? 'pointer-events-none select-none opacity-35 blur-[1.5px]' : ''
                   }`}
                 >
@@ -565,31 +794,35 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                 </div>
 
                 {isTissueLocked && (
-                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#F8F7F6]/45 p-4 backdrop-blur-[2px]">
-                    <div className="w-full max-w-md rounded-2xl border border-[#E7E1DD] bg-white/95 p-5 text-center shadow-[0_20px_50px_rgba(33,29,27,0.12)] backdrop-blur-md sm:p-6">
+                  <div className="absolute inset-0 z-10 flex items-center justify-center bg-[#F8F7F6]/45 p-3 backdrop-blur-[2px] sm:p-4">
+                    <div className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl border border-[#E7E1DD] bg-white/95 p-4 text-center shadow-[0_20px_50px_rgba(33,29,27,0.12)] backdrop-blur-md sm:p-6">
                       <div className="mx-auto inline-flex items-center gap-1.5 rounded-full border border-[#BB4D4D]/25 bg-[#F9ECEC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#BB4D4D]">
                         <Lock className="h-3 w-3" />
                         <span>{lang === 'zh' ? 'PRO 专属组织' : 'PRO SPECIMEN'}</span>
                       </div>
 
-                      <h3 className="mt-3 text-lg font-extrabold tracking-tight text-[#211D1B] sm:text-xl">
+                      <h3 className="mt-2.5 text-base font-extrabold tracking-tight text-[#211D1B] sm:text-xl">
                         {lang === 'zh' ? 'Pro 专属人体组织动效' : 'Pro Anatomical Tissue Rig'}
                       </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-[#5E5853] sm:text-[13px]">
+                      <p className="mt-1 text-xs leading-relaxed text-[#5E5853] sm:text-[13px]">
                         {lang === 'zh'
-                          ? '实践卡（触诊 / 筛查 / 处方）、完整起止点与三重视角专著笔记仍可免费查阅。升级 Pro 即可实时拖拽操控当前动效：'
+                          ? '实践卡（触诊 / 筛查 / 处方）、完整起止点与三重视角专著笔记仍可免费查阅。解锁 Pro 即可实时拖拽操控当前动效：'
                           : 'Full Field Card (palpation, screening, drills), origin, insertion, and clinical notes remain open. Unlock Pro to scrub this live rig:'}
                       </p>
 
-                      <div className="mt-3 inline-flex items-center gap-2 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1.5 font-mono text-xs font-semibold text-[#211D1B]">
+                      <div className="mt-2.5 inline-flex items-center gap-2 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1 font-mono text-[11px] font-semibold text-[#211D1B] sm:text-xs">
                         <span>
-                          {lang === 'zh'
-                            ? '¥99 永久买断（北体/校园码 ¥69）'
-                            : '$39 Lifetime'}
+                          {androidNative
+                            ? lang === 'zh'
+                              ? 'Google Play · $9 冲刺 / $39 永久'
+                              : 'Google Play · $9 Sprint / $39 Lifetime'
+                            : lang === 'zh'
+                              ? '¥99 永久买断（北体/校园码 ¥69）'
+                              : '$39 Lifetime'}
                         </span>
                       </div>
 
-                      <div className="mt-4 flex flex-col gap-2">
+                      <div className="mt-3 flex flex-col gap-2">
                         <button
                           type="button"
                           onClick={() =>
@@ -599,7 +832,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                                 : `Unlock ${selectedTissue.name.en} and all 16 tissue rigs`,
                             )
                           }
-                          className="inline-flex w-full items-center justify-center rounded-full bg-[#BB4D4D] px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D] sm:text-sm"
+                          className="inline-flex w-full items-center justify-center rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D] sm:py-2.5 sm:text-sm"
                         >
                           {lang === 'zh'
                             ? '立即解锁全部 16 组动画 →'
@@ -614,7 +847,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                                 : 'Enter a 7-day trial or redemption code',
                             )
                           }
-                          className="inline-flex w-full items-center justify-center rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F8F7F6]"
+                          className="inline-flex w-full items-center justify-center rounded-full border border-[#E7E1DD] bg-white px-4 py-1.5 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F8F7F6] sm:py-2"
                         >
                           {lang === 'zh'
                             ? '输入 7天体验码 / 兑换码'
@@ -648,7 +881,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                 </div>
 
                 <span className="font-mono text-[10px] uppercase tracking-wider text-[#8E8781]">
-                  {lang === 'zh' ? '矢量可导出' : 'VECTOR READY'}
+                  {lang === 'zh' ? '左右滑动拖拽相位 · 矢量可导出' : 'DRAG TO SCRUB · VECTOR READY'}
                 </span>
               </div>
             </div>
@@ -690,6 +923,48 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Export Success Toast + Native Share Button */}
+      {exportToast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-20 left-1/2 z-[85] flex w-[92%] max-w-md -translate-x-1/2 items-center justify-between gap-2 rounded-2xl border border-[#2E8B57]/35 bg-[#211D1B] px-4 py-2.5 text-xs font-semibold text-white shadow-xl lg:bottom-6"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <Check className="h-4 w-4 shrink-0 text-[#4ADE80]" />
+            <span className="truncate">{exportToast.message}</span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            {androidNative && exportToast.file && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!exportToast.file) return;
+                  void shareExportedFile(
+                    exportToast.file,
+                    lang === 'zh'
+                      ? `分享 ${selectedTissue.name.zh} 图谱`
+                      : `Share ${selectedTissue.name.en} Plate`,
+                  );
+                }}
+                className="inline-flex items-center gap-1 rounded-full bg-[#BB4D4D] px-3 py-1 text-[11px] font-bold text-white"
+              >
+                <Share2 className="h-3 w-3" />
+                <span>{lang === 'zh' ? '分享' : 'Share'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setExportToast(null)}
+              aria-label={lang === 'zh' ? '关闭通知' : 'Dismiss'}
+              className="rounded-full p-1 text-white/70 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
     </section>
   );
 };

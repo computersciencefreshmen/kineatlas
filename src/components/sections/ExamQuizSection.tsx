@@ -12,15 +12,18 @@ import { useAuth } from '../../context/AuthContext';
 import { QUIZ_QUESTIONS } from '../../data/examQuiz';
 import { TISSUE_MAP } from '../../data/tissues';
 import type { Lang, TissueId } from '../../types/anatomy';
+import { isAndroidNative } from '../../utils/platform';
 
 interface ExamQuizSectionProps {
   lang: Lang;
+  nativeMode?: boolean;
   onOpenStudio: (id?: TissueId) => void;
   onOpenCheatSheet: () => void;
 }
 
 export function ExamQuizSection({
   lang,
+  nativeMode = false,
   onOpenStudio,
   onOpenCheatSheet,
 }: ExamQuizSectionProps) {
@@ -30,6 +33,7 @@ export function ExamQuizSection({
   const [finished, setFinished] = useState(false);
 
   const isZh = lang === 'zh';
+  const androidNative = isAndroidNative();
   const currentQ = QUIZ_QUESTIONS[currentIdx];
   const chosenIndex = answers[currentQ.id];
   const hasAnsweredCurrent = chosenIndex !== undefined;
@@ -66,7 +70,9 @@ export function ExamQuizSection({
   return (
     <section
       id="exam-quiz"
-      className="scroll-mt-16 border-b border-[#E7E1DD] bg-[#FAF8F5] py-14 sm:py-16"
+      className={`scroll-mt-16 border-b border-[#E7E1DD] bg-[#FAF8F5] ${
+        nativeMode ? 'py-5 sm:py-10' : 'py-14 sm:py-16'
+      }`}
     >
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
@@ -82,7 +88,9 @@ export function ExamQuizSection({
             </h2>
             <p className="mt-1.5 text-xs text-[#5E5853] sm:text-sm">
               {isZh
-                ? '免登录直接测，每道错题可直接跳去对应 60fps 肌肉动图看起止点原理；测完可领可打印 A4 期末速记 PDF。'
+                ? androidNative
+                  ? '免登录直接测，每道错题可直接跳去对应 60fps 肌肉动图看起止点原理；测完可打开或分享 16 组起止点速记手册。'
+                  : '免登录直接测，每道错题可直接跳去对应 60fps 肌肉动图看起止点原理；测完可领可打印 A4 期末速记 PDF。'
                 : 'Test origin, insertion, force couples, and contraction types with zero login — missed questions link directly to live biomechanical rigs.'}
             </p>
           </div>
@@ -93,7 +101,15 @@ export function ExamQuizSection({
             className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-bold text-[#211D1B] shadow-sm transition hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
           >
             <FileText className="h-3.5 w-3.5 text-[#2E8B57]" />
-            <span>{isZh ? '查看 / 打印 A4 速记 PDF' : 'Open A4 Cheat Sheet'}</span>
+            <span>
+              {isZh
+                ? androidNative
+                  ? '查看 / 分享 A4 速记手册'
+                  : '查看 / 打印 A4 速记 PDF'
+                : androidNative
+                  ? 'Open Study Reference'
+                  : 'Open A4 Cheat Sheet'}
+            </span>
           </button>
         </div>
 
@@ -356,7 +372,15 @@ export function ExamQuizSection({
                       className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-bold text-[#211D1B] transition hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
                     >
                       <FileText className="h-3.5 w-3.5 text-[#2E8B57]" />
-                      <span>{isZh ? '免费打印 A4 PDF' : 'Free A4 PDF'}</span>
+                      <span>
+                        {isZh
+                          ? androidNative
+                            ? '查看 / 分享速记手册'
+                            : '免费打印 A4 PDF'
+                          : androidNative
+                            ? 'Study Reference'
+                            : 'Free A4 PDF'}
+                      </span>
                     </button>
                     {!user && (
                       <button

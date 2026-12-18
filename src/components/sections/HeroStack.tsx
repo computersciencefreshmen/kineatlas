@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowRight,
   ChevronLeft,
@@ -8,13 +8,15 @@ import {
   Play,
 } from 'lucide-react';
 import { TISSUE_MAP } from '../../data/tissues';
+import { useSectionAmbientPhase } from '../../hooks/useAmbientPhase';
 import type { Lang, LayerState, TissueId } from '../../types/anatomy';
 import { FREE_TISSUE_IDS } from '../../types/auth';
+import { isAndroidNative } from '../../utils/platform';
 import { TissueStageRenderer } from '../animations/TissueStageRenderer';
 
 interface HeroStackProps {
   lang: Lang;
-  phase: number;
+  phase?: number;
   onOpenStudio: (id?: TissueId) => void;
   onOpenQuiz?: () => void;
   onOpenCheatSheet?: () => void;
@@ -39,11 +41,15 @@ const HERO_LAYERS: LayerState = {
 
 export function HeroStack({
   lang,
-  phase,
+  phase: propPhase,
   onOpenStudio,
   onOpenQuiz,
   onOpenCheatSheet,
 }: HeroStackProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const localPhase = useSectionAmbientPhase(sectionRef, 0.24);
+  const phase = propPhase ?? localPhase;
+  const androidNative = isAndroidNative();
   const [activeIndex, setActiveIndex] = useState(2);
 
   const cycle = (delta: number) => {
@@ -55,6 +61,7 @@ export function HeroStack({
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       className="blueprint-grid-subtle relative overflow-hidden border-b border-[#E7E1DD] bg-white pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pb-24 lg:pt-16"
     >
@@ -130,9 +137,13 @@ export function HeroStack({
             <div className="mt-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-[#E7E1DD] bg-[#FAF8F5] px-3.5 py-2 text-xs font-medium text-[#5E5853]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#2E8B57]" />
               <span>
-                {lang === 'zh'
-                  ? '3 组模型 + 16 张康复实践卡免登录免费 · 注册秒送 3 天全站 Pro · 期末 14 天冲刺 ¥19 / 校园永久 ¥69'
-                  : '3 Rigs + 16 Field Cards Free · Sign up for 3-Day Pro Trial · 14-Day Pass $9 / Pro Lifetime $39'}
+                {androidNative
+                  ? lang === 'zh'
+                    ? '3 组模型 + 16 张康复实践卡免费 · 注册秒送 3 天全站 Pro · 14 天冲刺 $9 / Pro 永久 $39'
+                    : '3 Rigs + 16 Field Cards Free · Sign up for 3-Day Pro Trial · 14-Day Pass $9 / Pro Lifetime $39'
+                  : lang === 'zh'
+                    ? '3 组模型 + 16 张康复实践卡免登录免费 · 注册秒送 3 天全站 Pro · 期末 14 天冲刺 ¥19 / 校园永久 ¥69'
+                    : '3 Rigs + 16 Field Cards Free · Sign up for 3-Day Pro Trial · 14-Day Pass $9 / Pro Lifetime $39'}
               </span>
             </div>
 
@@ -159,7 +170,7 @@ export function HeroStack({
 
           {/* Interactive Fanned 5-Card Stack */}
           <div className="lg:col-span-6">
-            <div className="relative mx-auto flex h-[390px] w-full max-w-[540px] items-center justify-center sm:h-[430px]">
+            <div className="relative mx-auto flex h-[340px] w-full max-w-[540px] origin-center scale-[0.88] items-center justify-center sm:h-[430px] sm:scale-100">
               {STACK_IDS.map((id, idx) => {
                 let rel = idx - activeIndex;
                 if (rel > 2) rel -= STACK_IDS.length;

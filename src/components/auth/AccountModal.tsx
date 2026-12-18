@@ -14,8 +14,9 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { openExternalUrl } from '../../services/nativeFiles';
 import type { Lang } from '../../types/anatomy';
-import { isAndroidNative } from '../../utils/platform';
+import { isAndroidNative, isNativeApp } from '../../utils/platform';
 
 interface AccountModalProps {
   lang: Lang;
@@ -259,35 +260,45 @@ export function AccountModal({ lang }: AccountModalProps) {
               {isZh ? '条款、隐私与客服支持' : 'Legal & Support'}
             </div>
             <div className="mt-2.5 flex flex-wrap gap-3">
-              <a
-                href="/privacy"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-[#211D1B] hover:text-[#BB4D4D]"
-              >
-                <span>{isZh ? '隐私政策' : 'Privacy Policy'}</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
-              <a
-                href="/terms"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-[#211D1B] hover:text-[#BB4D4D]"
-              >
-                <span>{isZh ? '服务条款' : 'Terms of Service'}</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
-              <a
-                href="/refund"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-[#211D1B] hover:text-[#BB4D4D]"
-              >
-                <span>{isZh ? '退款政策' : 'Refund Policy'}</span>
-                <ExternalLink className="h-3 w-3" />
-              </a>
+              {[
+                {
+                  path: 'https://anatoflow.com/privacy',
+                  label: isZh ? '隐私政策' : 'Privacy Policy',
+                },
+                {
+                  path: 'https://anatoflow.com/terms',
+                  label: isZh ? '服务条款' : 'Terms of Service',
+                },
+                {
+                  path: 'https://anatoflow.com/refund',
+                  label: isZh ? '退款政策' : 'Refund Policy',
+                },
+              ].map((link) => (
+                <a
+                  key={link.path}
+                  href={link.path}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    if (isNativeApp()) {
+                      e.preventDefault();
+                      void openExternalUrl(link.path);
+                    }
+                  }}
+                  className="inline-flex items-center gap-1 font-medium text-[#211D1B] hover:text-[#BB4D4D]"
+                >
+                  <span>{link.label}</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              ))}
               <a
                 href="mailto:support@anatoflow.com"
+                onClick={(e) => {
+                  if (isNativeApp()) {
+                    e.preventDefault();
+                    void openExternalUrl('mailto:support@anatoflow.com');
+                  }
+                }}
                 className="font-mono font-semibold text-[#BB4D4D] hover:underline"
               >
                 support@anatoflow.com

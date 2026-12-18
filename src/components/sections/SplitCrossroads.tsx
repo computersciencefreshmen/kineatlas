@@ -1,10 +1,12 @@
+import { useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useSectionAmbientPhase } from '../../hooks/useAmbientPhase';
 import type { Lang, LayerState, TissueId } from '../../types/anatomy';
 import { TissueStageRenderer } from '../animations/TissueStageRenderer';
 
 interface SplitCrossroadsProps {
   lang: Lang;
-  phase: number;
+  phase?: number;
   onOpenStudio: (id?: TissueId) => void;
 }
 
@@ -26,9 +28,13 @@ const RIGHT_LAYERS: LayerState = {
   labels: true,
 };
 
-export function SplitCrossroads({ lang, phase, onOpenStudio }: SplitCrossroadsProps) {
+export function SplitCrossroads({ lang, phase: propPhase, onOpenStudio }: SplitCrossroadsProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const localPhase = useSectionAmbientPhase(sectionRef, 0.24);
+  const phase = propPhase ?? localPhase;
+
   return (
-    <section id="crossroads" className="border-b border-[#E7E1DD]">
+    <section ref={sectionRef} id="crossroads" className="border-b border-[#E7E1DD]">
       <div className="grid grid-cols-1 lg:grid-cols-2">
         {/* Left Pane — Warm Cream: Origin-to-Insertion Atlas */}
         <div className="flex flex-col justify-between border-b border-[#E7E1DD] bg-[#F7F2EF] px-6 py-12 sm:px-10 lg:border-b-0 lg:border-r lg:px-14 lg:py-16">

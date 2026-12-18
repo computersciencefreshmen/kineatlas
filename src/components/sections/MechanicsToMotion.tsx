@@ -1,10 +1,12 @@
+import { useRef } from 'react';
 import { ArrowDown, ArrowRight } from 'lucide-react';
+import { useSectionAmbientPhase } from '../../hooks/useAmbientPhase';
 import type { Lang, LayerState, TissueId } from '../../types/anatomy';
 import { TissueStageRenderer } from '../animations/TissueStageRenderer';
 
 interface MechanicsToMotionProps {
   lang: Lang;
-  phase: number;
+  phase?: number;
   onOpenStudio: (id?: TissueId) => void;
 }
 
@@ -120,11 +122,16 @@ const PAIRS: ComparisonPair[] = [
 
 export function MechanicsToMotion({
   lang,
-  phase,
+  phase: propPhase,
   onOpenStudio,
 }: MechanicsToMotionProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const localPhase = useSectionAmbientPhase(sectionRef, 0.24);
+  const phase = propPhase ?? localPhase;
+
   return (
     <section
+      ref={sectionRef}
       id="mechanics-motion"
       className="blueprint-grid-subtle scroll-mt-16 border-b border-[#E7E1DD] bg-[#F8F7F6] py-16 sm:py-20 lg:py-24"
     >

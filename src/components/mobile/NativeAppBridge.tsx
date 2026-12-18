@@ -5,26 +5,35 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 import { useAuth } from '../../context/AuthContext';
 import type { Lang } from '../../types/anatomy';
 import { isNativeApp } from '../../utils/platform';
+import type { MobileTabId } from './MobileBottomNav';
 
 interface NativeAppBridgeProps {
   lang: Lang;
   hasAnyModalOpen: boolean;
   onCloseTopModal: () => void;
+  activeNativeTab?: MobileTabId;
+  onReturnToStudioTab?: () => void;
 }
 
 export function NativeAppBridge({
   lang,
   hasAnyModalOpen,
   onCloseTopModal,
+  activeNativeTab = 'studio',
+  onReturnToStudioTab,
 }: NativeAppBridgeProps) {
   const { refreshUser } = useAuth();
   const [exitToast, setExitToast] = useState(false);
   const lastBackPressRef = useRef<number>(0);
   const hasModalRef = useRef(hasAnyModalOpen);
   const closeModalRef = useRef(onCloseTopModal);
+  const activeTabRef = useRef<MobileTabId>(activeNativeTab);
+  const returnToStudioRef = useRef(onReturnToStudioTab);
 
   hasModalRef.current = hasAnyModalOpen;
   closeModalRef.current = onCloseTopModal;
+  activeTabRef.current = activeNativeTab;
+  returnToStudioRef.current = onReturnToStudioTab;
 
   useEffect(() => {
     if (!isNativeApp()) return;
@@ -44,7 +53,12 @@ export function NativeAppBridge({
         return;
       }
 
-      if (canGoBack && window.history.length > 1) {
+      if (returnToStudioRef.current && activeTabRef.current !== 'studio') {
+        returnToStudioRef.current();
+        return;
+      }
+
+      if (!returnToStudioRef.current && canGoBack && window.history.length > 1) {
         window.history.back();
         return;
       }

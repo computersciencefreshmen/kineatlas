@@ -3,6 +3,7 @@ import { Check, Clock, Copy, Gift, Sparkles, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import type { Lang } from '../../types/anatomy';
 import { EXAM_SPRINT_PRICING, PLAN_PRICING } from '../../types/auth';
+import { isAndroidNative } from '../../utils/platform';
 
 interface TrialConversionBannerProps {
   lang: Lang;
@@ -21,6 +22,7 @@ export function TrialConversionBanner({ lang }: TrialConversionBannerProps) {
   if (isLifetimePaid) return null;
 
   const isZh = lang === 'zh';
+  const androidNative = isAndroidNative();
   const nowMs = Date.now();
   const expiresMs = user.planExpiresAt ? new Date(user.planExpiresAt).getTime() : 0;
   const remainingMs = Math.max(0, expiresMs - nowMs);
@@ -30,7 +32,8 @@ export function TrialConversionBanner({ lang }: TrialConversionBannerProps) {
   const hours = Math.floor((remainingMs % 86_400_000) / 3_600_000);
   const invitedCount = user.invitedCount ?? 0;
 
-  const isBsuCampusRef = isZh && Boolean(capturedRef && /^bsu/i.test(capturedRef.trim()));
+  const isBsuCampusRef =
+    !androidNative && isZh && Boolean(capturedRef && /^bsu/i.test(capturedRef.trim()));
   const proDisplayRmb = isBsuCampusRef ? Math.max(0, PLAN_PRICING.pro.rmb - 30) : PLAN_PRICING.pro.rmb;
 
   const inviteUrl = `https://anatoflow.com/${isZh ? 'zh' : ''}?ref=${encodeURIComponent(user.referralCode)}`;
@@ -70,37 +73,41 @@ export function TrialConversionBanner({ lang }: TrialConversionBannerProps) {
                 : 'Pro Trial Expired'}
           </span>
 
-          <span className="text-[11px] font-medium text-[#5E5853] sm:text-xs">
-            {isZh
-              ? '每邀 1 位同学免费注册，双方各得 3 天全站 Pro（最高叠加 14 天）'
-              : 'Invite a classmate for +3 free days of Pro each (up to 14 days)'}
-            {invitedCount > 0 && (
-              <strong className="ml-1.5 font-mono text-[#2E8B57]">
-                · {isZh ? `已邀 ${invitedCount} 人` : `${invitedCount} invited`}
-              </strong>
-            )}
-          </span>
+          {!androidNative && (
+            <span className="text-[11px] font-medium text-[#5E5853] sm:text-xs">
+              {isZh
+                ? '每邀 1 位同学免费注册，双方各得 3 天全站 Pro（最高叠加 14 天）'
+                : 'Invite a classmate for +3 free days of Pro each (up to 14 days)'}
+              {invitedCount > 0 && (
+                <strong className="ml-1.5 font-mono text-[#2E8B57]">
+                  · {isZh ? `已邀 ${invitedCount} 人` : `${invitedCount} invited`}
+                </strong>
+              )}
+            </span>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void handleCopyInvite()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#2E8B57]/35 bg-white px-3 py-1 text-[11px] font-bold text-[#1E6B4B] shadow-sm transition-colors hover:bg-[#EAF6EF]"
-          >
-            {copiedInvite ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-[#2E8B57]" />
-                <span>{isZh ? '已复制室友邀请文案！' : 'Invite link copied!'}</span>
-              </>
-            ) : (
-              <>
-                <Gift className="h-3.5 w-3.5 text-[#2E8B57]" />
-                <Copy className="h-3 w-3" />
-                <span>{isZh ? '邀 1 位同学免费 +3 天 Pro' : 'Invite Classmate (+3d Pro)'}</span>
-              </>
-            )}
-          </button>
+          {!androidNative && (
+            <button
+              type="button"
+              onClick={() => void handleCopyInvite()}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#2E8B57]/35 bg-white px-3 py-1 text-[11px] font-bold text-[#1E6B4B] shadow-sm transition-colors hover:bg-[#EAF6EF]"
+            >
+              {copiedInvite ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[#2E8B57]" />
+                  <span>{isZh ? '已复制室友邀请文案！' : 'Invite link copied!'}</span>
+                </>
+              ) : (
+                <>
+                  <Gift className="h-3.5 w-3.5 text-[#2E8B57]" />
+                  <Copy className="h-3 w-3" />
+                  <span>{isZh ? '邀 1 位同学免费 +3 天 Pro' : 'Invite Classmate (+3d Pro)'}</span>
+                </>
+              )}
+            </button>
+          )}
 
           <button
             type="button"
@@ -109,9 +116,13 @@ export function TrialConversionBanner({ lang }: TrialConversionBannerProps) {
           >
             <Sparkles className="h-3 w-3" />
             <span>
-              {isZh
-                ? `¥${EXAM_SPRINT_PRICING.rmb} 冲刺 / ¥${proDisplayRmb} 永久`
-                : `$${EXAM_SPRINT_PRICING.usd} Sprint / $${PLAN_PRICING.pro.usd} Lifetime`}
+              {androidNative
+                ? isZh
+                  ? `$${EXAM_SPRINT_PRICING.usd} 冲刺 / $${PLAN_PRICING.pro.usd} 永久`
+                  : `$${EXAM_SPRINT_PRICING.usd} Sprint / $${PLAN_PRICING.pro.usd} Lifetime`
+                : isZh
+                  ? `¥${EXAM_SPRINT_PRICING.rmb} 冲刺 / ¥${proDisplayRmb} 永久`
+                  : `$${EXAM_SPRINT_PRICING.usd} Sprint / $${PLAN_PRICING.pro.usd} Lifetime`}
             </span>
           </button>
 

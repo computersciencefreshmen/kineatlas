@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BookOpen, Crown, Globe, LogOut, Menu, ShieldCheck, Sparkles, X } from 'lucide-react';
 import type { Lang, TissueId } from '../../types/anatomy';
 import type { UserProfile } from '../../types/auth';
+import { isAndroidNative } from '../../utils/platform';
 
 interface HeaderProps {
   lang: Lang;
@@ -41,6 +42,7 @@ export function Header({
   onLogout,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const androidNative = isAndroidNative();
 
   const handleLaunch = () => {
     setMobileOpen(false);
@@ -210,7 +212,15 @@ export function Header({
                   className="hidden items-center gap-1 rounded-full bg-[#BB4D4D] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D] sm:inline-flex"
                 >
                   <Crown className="h-3.5 w-3.5" />
-                  <span>{lang === 'zh' ? '升级 Pro ¥99' : 'Upgrade Pro'}</span>
+                  <span>
+                    {androidNative
+                      ? lang === 'zh'
+                        ? '升级 Pro'
+                        : 'Upgrade Pro'
+                      : lang === 'zh'
+                        ? '升级 Pro ¥99'
+                        : 'Upgrade Pro'}
+                  </span>
                 </button>
               )}
 
@@ -346,7 +356,15 @@ export function Header({
                     className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
                   >
                     <Crown className="h-4 w-4" />
-                    <span>{lang === 'zh' ? '升级 Pro ¥99' : 'Upgrade Pro'}</span>
+                    <span>
+                    {androidNative
+                      ? lang === 'zh'
+                        ? '升级 Pro'
+                        : 'Upgrade Pro'
+                      : lang === 'zh'
+                        ? '升级 Pro ¥99'
+                        : 'Upgrade Pro'}
+                  </span>
                   </button>
                 )}
 

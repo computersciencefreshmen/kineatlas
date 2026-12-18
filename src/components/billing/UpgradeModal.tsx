@@ -1247,9 +1247,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
               >
                 <Zap className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">
-                  {isZh
-                    ? `Google Play 内购 (${activePlayFormattedPrice})`
-                    : `Google Play (${activePlayFormattedPrice})`}
+                  {`Google Play (${activePlayFormattedPrice})`}
                 </span>
               </button>
               <button
@@ -1398,9 +1396,9 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                               : 'Pro Lifetime'}
                       </span>
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-xs text-[#5E5853]">
-                      <span>{isZh ? '绑定账号' : 'Account'}</span>
-                      <span className="font-mono font-semibold text-[#211D1B]">
+                    <div className="mt-2 flex items-center justify-between gap-3 text-xs text-[#5E5853]">
+                      <span className="shrink-0 whitespace-nowrap">{isZh ? '绑定账号' : 'Account'}</span>
+                      <span className="min-w-0 truncate font-mono font-semibold text-[#211D1B]">
                         {user
                           ? user.email
                           : isZh
@@ -2372,9 +2370,9 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </a>
               ) : (
                 <a
-                  href="https://afdian.com/a/anatoflow"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href={isZh ? 'https://afdian.com/a/anatoflow' : 'mailto:support@anatoflow.com'}
+                  target={isZh ? '_blank' : undefined}
+                  rel={isZh ? 'noopener noreferrer' : undefined}
                   className="font-mono underline hover:text-[#BB4D4D]"
                 >
                   {isZh

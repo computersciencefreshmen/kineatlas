@@ -6,7 +6,6 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   server: {
     androidScheme: 'https',
-    allowNavigation: ['anatoflow.com', '*.anatoflow.com'],
   },
   plugins: {
     SplashScreen: {
@@ -17,6 +16,7 @@ const config: CapacitorConfig = {
       androidScaleType: 'CENTER_CROP',
     },
     StatusBar: {
+      overlaysWebView: false,
       style: 'LIGHT',
       backgroundColor: '#F8F7F6',
     },

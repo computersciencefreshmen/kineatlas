@@ -1,11 +1,13 @@
+import { useRef } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { TISSUE_MAP } from '../../data/tissues';
+import { useSectionAmbientPhase } from '../../hooks/useAmbientPhase';
 import type { Lang, LayerState, TissueId } from '../../types/anatomy';
 import { TissueStageRenderer } from '../animations/TissueStageRenderer';
 
 interface MotionShowcaseProps {
   lang: Lang;
-  phase: number;
+  phase?: number;
   onOpenStudio: (id?: TissueId) => void;
 }
 
@@ -62,9 +64,14 @@ const SHOWCASE_ITEMS: Array<{
   },
 ];
 
-export function MotionShowcase({ lang, phase, onOpenStudio }: MotionShowcaseProps) {
+export function MotionShowcase({ lang, phase: propPhase, onOpenStudio }: MotionShowcaseProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const localPhase = useSectionAmbientPhase(sectionRef, 0.24);
+  const phase = propPhase ?? localPhase;
+
   return (
     <section
+      ref={sectionRef}
       id="showcase"
       className="border-b border-[#E7E1DD] bg-white py-16 sm:py-20 lg:py-24"
     >

@@ -119,9 +119,9 @@ export function AuthModal({ lang }: AuthModalProps) {
         }
       }}
     >
-      <div className="relative w-full max-w-md overflow-hidden rounded-2xl border border-[#E7E1DD] bg-[#FFFFFF] shadow-2xl">
+      <div className="relative flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[#E7E1DD] bg-[#FFFFFF] shadow-2xl">
         {/* Top Editorial Header */}
-        <div className="border-b border-[#E7E1DD] bg-[#F8F7F6] px-6 pb-4 pt-5">
+        <div className="shrink-0 border-b border-[#E7E1DD] bg-[#F8F7F6] px-6 pb-4 pt-5">
           <div className="flex items-start justify-between gap-3">
             <div>
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#BB4D4D]">
@@ -179,7 +179,7 @@ export function AuthModal({ lang }: AuthModalProps) {
         </div>
 
         {/* Modal Body */}
-        <div className="max-h-[78vh] overflow-y-auto px-6 py-5">
+        <div className="flex-1 overflow-y-auto px-6 py-5">
           {/* Captured Referral Badge */}
           {capturedRef && (
             <div className="mb-4 flex items-center justify-between rounded-xl border border-[#BB4D4D]/25 bg-[#F9ECEC]/70 px-3.5 py-2.5">

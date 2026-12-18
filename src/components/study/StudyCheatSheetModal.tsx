@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { FileText, Gift, Printer, X } from 'lucide-react';
+import { FileText, Gift, Printer, Share2, X } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useAuth } from '../../context/AuthContext';
 import { TISSUES } from '../../data/tissues';
+import { shareNativeExportFile } from '../../services/nativeFiles';
 import type { Lang } from '../../types/anatomy';
+import { isAndroidNative } from '../../utils/platform';
 
 interface StudyCheatSheetModalProps {
   open: boolean;
@@ -122,8 +124,46 @@ export function StudyCheatSheetModal({
   if (!open) return null;
 
   const isZh = lang === 'zh';
+  const androidNative = isAndroidNative();
+
+  const handleShareCheatSheet = async () => {
+    const lines = [
+      '【AnatoFlow 肌动流 · 《运动解剖学》A4 期末速记手册】',
+      '',
+      '一、六大四肢关节与脊柱核心链',
+      ...SEVEN_JOINTS.map((j) => `- ${j.joint}（${j.type}）：${j.keyPoint}`),
+      '',
+      '二、16 组核心肌群起止点与神经支配',
+      ...TISSUES.map(
+        (t) =>
+          `- ${t.name.zh} (${t.name.en})｜起：${t.origin.map((o) => o.zh).join('；')}｜止：${t.insertion.map((i) => i.zh).join('；')}｜神经：${t.innervation.zh}`,
+      ),
+      '',
+      '三、动作分析答题模板',
+      ...MOVEMENT_TEMPLATES.map((m) => `- ${m.name}：${m.concentric} ${m.eccentric}`),
+      '',
+      `在线交互动图：${targetUrl}`,
+    ].join('\n');
+
+    const bytes = new TextEncoder().encode(lines);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 1) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    const base64Data = btoa(binary);
+    await shareNativeExportFile({
+      filename: 'anatoflow-sports-anatomy-cheatsheet.txt',
+      mimeType: 'text/plain',
+      base64Data,
+      title: isZh ? '分享 AnatoFlow 期末速记手册' : 'Share AnatoFlow Study Sheet',
+    });
+  };
 
   const handlePrintPdf = () => {
+    if (androidNative) {
+      void handleShareCheatSheet();
+      return;
+    }
     document.body.classList.add('anatoflow-printing-sheet');
     const cleanup = () => {
       document.body.classList.remove('anatoflow-printing-sheet');
@@ -151,8 +191,12 @@ export function StudyCheatSheetModal({
             <FileText className="h-4 w-4 text-[#BB4D4D]" />
             <span className="text-sm font-extrabold text-[#211D1B]">
               {isZh
-                ? '《运动解剖学》A4 期末速记手册（可直接打印 / 另存为 PDF）'
-                : 'Printable A4 Sports Anatomy Study Sheet (PDF)'}
+                ? androidNative
+                  ? '《运动解剖学》A4 期末速记手册（16 组起止点总表）'
+                  : '《运动解剖学》A4 期末速记手册（可直接打印 / 另存为 PDF）'
+                : androidNative
+                  ? 'Sports Anatomy Quick-Reference Sheet (16 Modules)'
+                  : 'Printable A4 Sports Anatomy Study Sheet (PDF)'}
             </span>
           </div>
 
@@ -162,8 +206,17 @@ export function StudyCheatSheetModal({
               onClick={handlePrintPdf}
               className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#A33D3D]"
             >
-              <Printer className="h-3.5 w-3.5" />
-              <span>{isZh ? '免费打印 / 导出 A4 PDF' : 'Print / Save A4 PDF'}</span>
+              {androidNative ? (
+                <>
+                  <Share2 className="h-3.5 w-3.5" />
+                  <span>{isZh ? '分享速记手册' : 'Share Study Sheet'}</span>
+                </>
+              ) : (
+                <>
+                  <Printer className="h-3.5 w-3.5" />
+                  <span>{isZh ? '免费打印 / 导出 A4 PDF' : 'Print / Save A4 PDF'}</span>
+                </>
+              )}
             </button>
             <button
               type="button"
@@ -207,7 +260,9 @@ export function StudyCheatSheetModal({
             <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-[#BB4D4D] pb-4">
               <div>
                 <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#BB4D4D]">
-                  ANATOFLOW 肌动流 · 运动解剖学与康复实践速记卡（A4 打印版）
+                  {androidNative
+                    ? 'ANATOFLOW 肌动流 · 运动解剖学与康复实践速记卡'
+                    : 'ANATOFLOW 肌动流 · 运动解剖学与康复实践速记卡（A4 打印版）'}
                 </p>
                 <h1 className="mt-1 text-xl font-extrabold text-[#211D1B] sm:text-2xl">
                   六大四肢关节 + 脊柱核心 · 16 组必考肌群起止点 · 动作分析模板
@@ -316,7 +371,9 @@ export function StudyCheatSheetModal({
                 AnatoFlow 肌动流（{targetUrl}）· 仅作《运动解剖学》教学复习与体能评估参考，不作为医疗诊断或临床治疗承诺。
               </span>
               <span className="font-mono">
-                校园优惠码 BSU2026 · 客服：afdian.com/a/anatoflow
+                {androidNative
+                  ? '官方支持：support@anatoflow.com'
+                  : '校园优惠码 BSU2026 · 客服：afdian.com/a/anatoflow'}
               </span>
             </footer>
           </article>
