@@ -70,7 +70,7 @@ export function MethodologyBand({ lang }: MethodologyBandProps) {
   return (
     <section
       id="methodology"
-      className="border-b border-[#38312C] bg-[#1F1B18] py-16 text-[#F8F7F6] sm:py-20 lg:py-24"
+      className="border-b border-[#38312C] bg-[#1F1B18] py-12 text-[#F8F7F6] sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
@@ -97,11 +97,11 @@ export function MethodologyBand({ lang }: MethodologyBandProps) {
         </div>
 
         {/* 4 Methodology Pillars */}
-        <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
           {PILLARS.map((pillar) => (
             <div
               key={pillar.code}
-              className="rounded-2xl border border-[#38312C] bg-[#28231F] p-5"
+              className="rounded-2xl border border-[#38312C] bg-[#28231F] p-5 transition-colors hover:border-[#4D443D]"
             >
               <span className="font-mono text-xs font-semibold text-[#C99A49]">
                 {pillar.code}
@@ -117,13 +117,13 @@ export function MethodologyBand({ lang }: MethodologyBandProps) {
         </div>
 
         {/* Quantitative Proof Strip */}
-        <div className="mt-12 grid grid-cols-2 gap-6 border-t border-[#38312C] pt-10 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-6 border-t border-[#38312C] pt-8 sm:mt-12 sm:pt-10 lg:grid-cols-4">
           {METRICS.map((m) => (
             <div key={m.value}>
               <div className="font-mono text-3xl font-bold tabular-nums tracking-tight text-[#F8F7F6] sm:text-4xl">
                 {m.value}
               </div>
-              <div className="mt-1 text-xs font-medium text-[#A9A09A] sm:text-sm">
+              <div className="mt-1 text-xs font-medium text-[#C9C1BB] sm:text-sm">
                 {lang === 'zh' ? m.labelZh : m.labelEn}
               </div>
             </div>

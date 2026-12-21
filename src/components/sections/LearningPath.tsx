@@ -117,7 +117,7 @@ export function LearningPath({ lang, phase: propPhase, onOpenStudio }: LearningP
     <section
       ref={sectionRef}
       id="learning-path"
-      className="scroll-mt-16 border-b border-[#E7E1DD] bg-white py-16 sm:py-20 lg:py-24"
+      className="scroll-mt-16 border-b border-[#E7E1DD] bg-white py-12 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -148,8 +148,9 @@ export function LearningPath({ lang, phase: propPhase, onOpenStudio }: LearningP
                 <button
                   key={rigId}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => setSelectedRig(rigId)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  className={`inline-flex min-h-[36px] items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
                     active
                       ? 'bg-white text-[#211D1B] shadow-sm'
                       : 'text-[#5E5853] hover:text-[#211D1B]'
@@ -162,7 +163,7 @@ export function LearningPath({ lang, phase: propPhase, onOpenStudio }: LearningP
           </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 items-start gap-6 sm:mt-10 sm:gap-8 lg:grid-cols-12">
           {/* 4 Interactive Step Cards */}
           <div className="space-y-3 lg:col-span-5">
             {STEPS.map((step, idx) => {
@@ -235,7 +236,7 @@ export function LearningPath({ lang, phase: propPhase, onOpenStudio }: LearningP
                 </span>
                 <h3 className="text-base font-bold text-[#211D1B] sm:text-lg">
                   {rigSpec?.name[lang] ?? selectedRig}{' '}
-                  <span className="font-serif text-sm font-normal italic text-[#8E8781]">
+                  <span className="font-serif text-sm font-normal italic text-[#6E6761]">
                     {rigSpec?.latinName ?? ''}
                   </span>
                 </h3>
@@ -244,7 +245,7 @@ export function LearningPath({ lang, phase: propPhase, onOpenStudio }: LearningP
               <button
                 type="button"
                 onClick={() => onOpenStudio(selectedRig)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#211D1B] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#BB4D4D]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#211D1B] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#BB4D4D]"
               >
                 <span>
                   {lang === 'zh' ? '在工作室中实操' : 'Practice in Studio'}

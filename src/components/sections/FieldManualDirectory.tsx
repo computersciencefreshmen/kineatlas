@@ -178,7 +178,7 @@ export const FieldManualDirectory: React.FC<FieldManualDirectoryProps> = ({
 
             <div className="flex flex-1 items-center gap-2 lg:max-w-xl">
               <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8781]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6761]" />
                 <input
                   type="search"
                   value={searchQuery}
@@ -186,14 +186,14 @@ export const FieldManualDirectory: React.FC<FieldManualDirectoryProps> = ({
                   onKeyDown={handleSearchKeyDown}
                   placeholder={copy.searchPlaceholder}
                   aria-label={copy.title}
-                  className="h-10 w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] pl-9 pr-9 text-xs text-[#211D1B] placeholder:text-[#8E8781] transition-colors focus:border-[#BB4D4D] focus:bg-white focus:outline-none sm:text-[13px]"
+                  className="h-10 w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] pl-9 pr-9 text-xs text-[#211D1B] placeholder:text-[#6E6761] transition-colors focus:border-[#BB4D4D] focus:bg-white focus:outline-none sm:text-[13px]"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => onSearchQueryChange('')}
                     aria-label={lang === 'zh' ? '清除关键词' : 'Clear query'}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-[#8E8781] hover:bg-[#E7E1DD]/50 hover:text-[#211D1B]"
+                    className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-[#6E6761] hover:bg-[#E7E1DD]/50 hover:text-[#211D1B]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -215,8 +215,8 @@ export const FieldManualDirectory: React.FC<FieldManualDirectoryProps> = ({
 
           {/* Quick Clinical Scenario Chips */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#8E8781]">
-              <Sparkles className="h-3 w-3 text-[#C99A49]" />
+            <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[#6E6761]">
+              <Sparkles className="h-3 w-3 text-[#9A7127]" />
               <span>{copy.quickTagLabel}:</span>
             </span>
             {copy.quickChips.map((chip) => {
@@ -228,7 +228,7 @@ export const FieldManualDirectory: React.FC<FieldManualDirectoryProps> = ({
                   key={chip.query}
                   type="button"
                   onClick={() => handleChipClick(chip.query)}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  className={`inline-flex min-h-[36px] items-center rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
                     active
                       ? 'border-[#BB4D4D] bg-[#F9ECEC] text-[#BB4D4D]'
                       : 'border-[#E7E1DD] bg-[#F8F7F6] text-[#5E5853] hover:border-[#BB4D4D]/40 hover:bg-white hover:text-[#211D1B]'
@@ -257,7 +257,7 @@ export const FieldManualDirectory: React.FC<FieldManualDirectoryProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() => onRegionFilterChange(regionId)}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                    className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                       active
                         ? 'border-[#211D1B] bg-[#211D1B] text-white shadow-sm'
                         : 'border-[#E7E1DD] bg-[#F8F7F6] text-[#5E5853] hover:border-[#211D1B]/30 hover:bg-white hover:text-[#211D1B]'
@@ -267,7 +267,7 @@ export const FieldManualDirectory: React.FC<FieldManualDirectoryProps> = ({
                     {regionId !== 'all' && (
                       <span
                         className={`font-mono text-[10px] ${
-                          active ? 'text-white/80' : 'text-[#8E8781]'
+                          active ? 'text-white/85' : 'text-[#6E6761]'
                         }`}
                       >
                         {count}
@@ -278,7 +278,7 @@ export const FieldManualDirectory: React.FC<FieldManualDirectoryProps> = ({
               })}
             </div>
 
-            <span className="shrink-0 font-mono text-[11px] font-medium text-[#8E8781] tabular-nums">
+            <span className="shrink-0 font-mono text-[11px] font-medium text-[#6E6761] tabular-nums">
               {filteredTissues.length} {copy.matchesCount}
             </span>
           </div>
@@ -315,7 +315,7 @@ export const FieldManualDirectory: React.FC<FieldManualDirectoryProps> = ({
                       }`}
                     >
                       <div className="flex items-center justify-between gap-1.5">
-                        <span className="font-mono text-[10px] font-semibold text-[#8E8781]">
+                        <span className="font-mono text-[10px] font-semibold text-[#6E6761]">
                           {chapterCode}
                         </span>
                         <div className="flex items-center gap-1">
@@ -344,7 +344,7 @@ export const FieldManualDirectory: React.FC<FieldManualDirectoryProps> = ({
                             {tissue.tagline[lang]}
                           </p>
                         </div>
-                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#8E8781] transition-transform group-hover:translate-x-0.5 group-hover:text-[#BB4D4D]" />
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#6E6761] transition-transform group-hover:translate-x-0.5 group-hover:text-[#BB4D4D]" />
                       </div>
                     </button>
                   );

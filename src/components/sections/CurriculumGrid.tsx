@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { ArrowUpRight, Clock, Film, Layers } from 'lucide-react';
 import { CHAPTERS } from '../../data/chapters';
 import { TISSUE_MAP } from '../../data/tissues';
@@ -9,16 +10,47 @@ interface CurriculumGridProps {
   onOpenStudio: (id?: TissueId) => void;
 }
 
+type ChapterFilter = 'all' | 'live' | 'upcoming';
+
 export function CurriculumGrid({ lang, nativeMode = false, onOpenStudio }: CurriculumGridProps) {
+  const [filter, setFilter] = useState<ChapterFilter>('all');
+
+  const liveCount = useMemo(() => CHAPTERS.filter((c) => !c.comingSoon).length, []);
+  const upcomingCount = useMemo(() => CHAPTERS.filter((c) => Boolean(c.comingSoon)).length, []);
+
+  const visibleChapters = useMemo(() => {
+    if (filter === 'live') return CHAPTERS.filter((c) => !c.comingSoon);
+    if (filter === 'upcoming') return CHAPTERS.filter((c) => Boolean(c.comingSoon));
+    return CHAPTERS;
+  }, [filter]);
+
+  const filterTabs: Array<{ id: ChapterFilter; labelEn: string; labelZh: string }> = [
+    {
+      id: 'all',
+      labelEn: `All ${CHAPTERS.length}`,
+      labelZh: `全部 ${CHAPTERS.length} 章`,
+    },
+    {
+      id: 'live',
+      labelEn: `${liveCount} Live`,
+      labelZh: `${liveCount} 章已上线`,
+    },
+    {
+      id: 'upcoming',
+      labelEn: `${upcomingCount} Upcoming`,
+      labelZh: `${upcomingCount} 章开发中`,
+    },
+  ];
+
   return (
     <section
       id="chapters"
       className={`scroll-mt-16 border-b border-[#E7E1DD] bg-[#F8F7F6] ${
-        nativeMode ? 'py-5 sm:py-10' : 'py-16 sm:py-20 lg:py-24'
+        nativeMode ? 'py-5 sm:py-10' : 'py-12 sm:py-20 lg:py-24'
       }`}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div className="max-w-3xl">
             <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BB4D4D]">
               {lang === 'zh' ? '完整图谱大纲 · 15 章规划（16 组实时模型已上线）' : 'CURRICULUM INDEX · 15 CHAPTERS (16 LIVE RIGS)'}
@@ -34,10 +66,35 @@ export function CurriculumGrid({ lang, nativeMode = false, onOpenStudio }: Curri
                 : '16 interactive rigs are live across shoulder, upper/lower limbs, trunk core, diaphragm, myocardium, and sarcomere. Four cranial/distal chapters are marked as upcoming so links never mislead you.'}
             </p>
           </div>
+
+          <div
+            className="inline-flex w-fit shrink-0 flex-wrap items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white p-1 shadow-sm"
+            role="group"
+            aria-label={lang === 'zh' ? '章节状态筛选' : 'Filter chapters by release status'}
+          >
+            {filterTabs.map((tab) => {
+              const active = filter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilter(tab.id)}
+                  className={`inline-flex min-h-[36px] items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                    active
+                      ? 'bg-[#211D1B] text-white shadow-sm'
+                      : 'text-[#5E5853] hover:bg-[#F8F7F6] hover:text-[#211D1B]'
+                  }`}
+                >
+                  {lang === 'zh' ? tab.labelZh : tab.labelEn}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {CHAPTERS.map((chapter) => {
+        <div className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 md:grid-cols-2 lg:grid-cols-3">
+          {visibleChapters.map((chapter) => {
             const featuredSpec = TISSUE_MAP[chapter.featuredTissueId];
 
             if (chapter.comingSoon) {
@@ -45,36 +102,36 @@ export function CurriculumGrid({ lang, nativeMode = false, onOpenStudio }: Curri
                 <div
                   key={chapter.id}
                   aria-disabled="true"
-                  className="flex flex-col justify-between rounded-2xl border border-dashed border-[#D8D0CA] bg-white/65 p-5 text-left opacity-85"
+                  className="flex flex-col justify-between rounded-2xl border border-dashed border-[#D2CBC6] bg-[#FAF8F5] p-5 text-left"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-lg bg-[#8E8781] px-2 font-mono text-xs font-bold tabular-nums text-white">
+                        <span className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-lg bg-[#5E5853] px-2 font-mono text-xs font-bold tabular-nums text-white">
                           {chapter.code}
                         </span>
-                        <span className="rounded-full bg-[#F8F7F6] px-2.5 py-0.5 text-[11px] font-medium text-[#5E5853]">
+                        <span className="rounded-full border border-[#E7E1DD] bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#5E5853]">
                           {chapter.region[lang]}
                         </span>
                       </div>
 
-                      <Clock className="h-4 w-4 text-[#8E8781]" />
+                      <Clock className="h-4 w-4 text-[#6E6761]" />
                     </div>
 
-                    <h3 className="mt-3.5 text-base font-bold text-[#5E5853]">
+                    <h3 className="mt-3.5 text-base font-bold text-[#211D1B]">
                       {chapter.title[lang]}
                     </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-[#8E8781]">
+                    <p className="mt-1 text-xs leading-relaxed text-[#5E5853]">
                       {chapter.subtitle[lang]}
                     </p>
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E1DD] pt-3">
-                    <span className="font-mono text-[11px] text-[#8E8781]">
+                    <span className="font-mono text-[11px] font-medium text-[#6E6761]">
                       {lang === 'zh' ? '专项模型开发中' : 'Dedicated rig in development'}
                     </span>
 
-                    <span className="rounded-full border border-[#D8D0CA] bg-[#F8F7F6] px-2.5 py-0.5 text-[11px] font-semibold text-[#5E5853]">
+                    <span className="rounded-full border border-[#D2CBC6] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#5E5853]">
                       {lang === 'zh' ? '即将上线' : 'Coming Soon'}
                     </span>
                   </div>
@@ -87,7 +144,7 @@ export function CurriculumGrid({ lang, nativeMode = false, onOpenStudio }: Curri
                 key={chapter.id}
                 type="button"
                 onClick={() => onOpenStudio(chapter.featuredTissueId)}
-                className="group flex flex-col justify-between rounded-2xl border border-[#E7E1DD] bg-white p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#BB4D4D]/50 hover:shadow-[0_12px_28px_rgba(33,29,27,0.08)]"
+                className="group flex flex-col justify-between rounded-2xl border border-[#E7E1DD] bg-white p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-[#BB4D4D]/55 hover:shadow-[0_12px_28px_rgba(33,29,27,0.08)] focus-visible:border-[#BB4D4D]"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -100,10 +157,10 @@ export function CurriculumGrid({ lang, nativeMode = false, onOpenStudio }: Curri
                       </span>
                     </div>
 
-                    <ArrowUpRight className="h-4 w-4 text-[#8E8781] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#BB4D4D]" />
+                    <ArrowUpRight className="h-4 w-4 text-[#6E6761] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#BB4D4D]" />
                   </div>
 
-                  <h3 className="mt-3.5 text-base font-bold text-[#211D1B] group-hover:text-[#BB4D4D]">
+                  <h3 className="mt-3.5 text-base font-bold text-[#211D1B] transition-colors group-hover:text-[#BB4D4D]">
                     {chapter.title[lang]}
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-[#5E5853]">
@@ -112,7 +169,7 @@ export function CurriculumGrid({ lang, nativeMode = false, onOpenStudio }: Curri
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E1DD] pt-3">
-                  <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums text-[#8E8781]">
+                  <div className="flex items-center gap-3 font-mono text-[11px] font-medium tabular-nums text-[#6E6761]">
                     <span className="inline-flex items-center gap-1">
                       <Film className="h-3 w-3" />
                       {chapter.videoCount}{' '}

@@ -67,7 +67,7 @@ export function FooterAndStickyBar({
                   ? '面向艺用解剖、运动康复与医学教育的实时人体组织生物力学图谱。纯矢量渲染、60fps 相位推演、双语对照。'
                   : 'Real-time living human anatomy and tissue biomechanics atlas built for figure artists, rehab clinicians, and medical learners.'}
               </p>
-              <p className="mt-4 font-mono text-[11px] text-[#8E8781]">
+              <p className="mt-4 font-mono text-[11px] text-[#6E6761]">
                 EN / 中文 · 60 FPS SVG Kinematics
               </p>
               <p className="mt-2 text-xs text-[#5E5853]">
@@ -86,7 +86,7 @@ export function FooterAndStickyBar({
               <h4 className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#211D1B]">
                 {lang === 'zh' ? '16 组组织与力学系统' : 'All 16 Tissue Systems'}
               </h4>
-              <ul className="mt-3 grid grid-cols-1 gap-x-3 gap-y-1.5 text-xs sm:grid-cols-2 lg:grid-cols-1">
+              <ul className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 text-xs sm:grid-cols-2 lg:grid-cols-1">
                 {TISSUES.map((tissue) => {
                   const href = buildRoutePath(tissue.id, lang, true);
                   return (
@@ -99,7 +99,7 @@ export function FooterAndStickyBar({
                             onOpenStudio(tissue.id);
                           }
                         }}
-                        className="block truncate text-left text-[#5E5853] transition-colors hover:text-[#BB4D4D]"
+                        className="block truncate py-0.5 text-left text-[#5E5853] transition-colors hover:text-[#BB4D4D] hover:underline focus-visible:text-[#BB4D4D]"
                       >
                         {tissue.name[lang]}
                       </a>
@@ -116,39 +116,39 @@ export function FooterAndStickyBar({
               </h4>
               <ul className="mt-3 space-y-2 text-xs">
                 <li>
-                  <a href="#studio" className="hover:text-[#BB4D4D]">
+                  <a href="#studio" className="inline-block py-0.5 transition-colors hover:text-[#BB4D4D] hover:underline">
                     {lang === 'zh' ? '交互式动态工作室' : 'Interactive Tissue Studio'}
                   </a>
                 </li>
                 <li>
-                  <a href="#crossroads" className="hover:text-[#BB4D4D]">
+                  <a href="#crossroads" className="inline-block py-0.5 transition-colors hover:text-[#BB4D4D] hover:underline">
                     {lang === 'zh' ? '起止点与力学分栏' : 'Origin-to-Insertion Split'}
                   </a>
                 </li>
                 <li>
-                  <a href="#mechanics-motion" className="hover:text-[#BB4D4D]">
+                  <a href="#mechanics-motion" className="inline-block py-0.5 transition-colors hover:text-[#BB4D4D] hover:underline">
                     {lang === 'zh' ? 'A → B 力学对照' : 'Mechanics → Motion Pairs'}
                   </a>
                 </li>
                 <li>
-                  <a href="#learning-path" className="hover:text-[#BB4D4D]">
+                  <a href="#learning-path" className="inline-block py-0.5 transition-colors hover:text-[#BB4D4D] hover:underline">
                     {lang === 'zh' ? '四步渐进解剖法' : '4-Step Dissection Path'}
                   </a>
                 </li>
                 <li>
-                  <a href="#chapters" className="hover:text-[#BB4D4D]">
+                  <a href="#chapters" className="inline-block py-0.5 transition-colors hover:text-[#BB4D4D] hover:underline">
                     {lang === 'zh' ? '15 章教学大纲' : '15-Chapter Curriculum'}
                   </a>
                 </li>
                 <li>
-                  <a href="#plans" className="hover:text-[#BB4D4D]">
+                  <a href="#plans" className="inline-block py-0.5 transition-colors hover:text-[#BB4D4D] hover:underline">
                     {lang === 'zh' ? '开放计划与授权' : 'Open Access & Plans'}
                   </a>
                 </li>
                 <li>
                   <a
                     href="/zh/guides/sports-anatomy-exam-cheatsheet"
-                    className="hover:text-[#BB4D4D]"
+                    className="inline-block py-0.5 transition-colors hover:text-[#BB4D4D] hover:underline"
                   >
                     {lang === 'zh' ? '动作分析考点专题' : 'Exam Biomechanics Guides (ZH)'}
                   </a>
@@ -159,7 +159,7 @@ export function FooterAndStickyBar({
                       href="https://afdian.com/a/anatoflow"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-medium text-[#BB4D4D] hover:underline"
+                      className="inline-block py-0.5 font-medium text-[#BB4D4D] hover:underline"
                     >
                       {lang === 'zh'
                         ? '爱发电官方主页 (afdian.com/a/anatoflow)'
@@ -211,7 +211,7 @@ export function FooterAndStickyBar({
                 <li key={guide.slug}>
                   <a
                     href={`/zh/guides/${guide.slug}`}
-                    className="block truncate text-[#5E5853] transition-colors hover:text-[#BB4D4D]"
+                    className="block truncate py-0.5 text-[#5E5853] transition-colors hover:text-[#BB4D4D] hover:underline focus-visible:text-[#BB4D4D]"
                     title={guide.h1}
                   >
                     {guide.title.split('（')[0]}
@@ -221,7 +221,7 @@ export function FooterAndStickyBar({
             </ul>
           </div>
 
-          <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-[#E7E1DD] pt-6 text-[11px] text-[#8E8781] sm:flex-row sm:items-center">
+          <div className="mt-8 flex flex-col items-start justify-between gap-3 border-t border-[#E7E1DD] pt-6 text-[11px] text-[#6E6761] sm:flex-row sm:items-center">
             <p>
               © {new Date().getFullYear()} AnatoFlow ·{' '}
               {lang === 'zh'
@@ -229,18 +229,18 @@ export function FooterAndStickyBar({
                 : 'Living Human Anatomy & Tissue Biomechanics Atlas'}
             </p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-              <a href="/privacy" className="transition-colors hover:text-[#BB4D4D]">
+              <a href="/privacy" className="transition-colors hover:text-[#BB4D4D] hover:underline">
                 {lang === 'zh' ? '隐私政策 Privacy' : 'Privacy Policy'}
               </a>
-              <a href="/terms" className="transition-colors hover:text-[#BB4D4D]">
+              <a href="/terms" className="transition-colors hover:text-[#BB4D4D] hover:underline">
                 {lang === 'zh' ? '服务条款 Terms' : 'Terms of Service'}
               </a>
-              <a href="/refund" className="transition-colors hover:text-[#BB4D4D]">
+              <a href="/refund" className="transition-colors hover:text-[#BB4D4D] hover:underline">
                 {lang === 'zh' ? '7天退款政策 Refund' : 'Refund Policy'}
               </a>
               <a
                 href="mailto:support@anatoflow.com"
-                className="font-mono text-[#5E5853] transition-colors hover:text-[#BB4D4D]"
+                className="font-mono text-[#5E5853] transition-colors hover:text-[#BB4D4D] hover:underline"
               >
                 support@anatoflow.com
               </a>
@@ -282,7 +282,7 @@ export function FooterAndStickyBar({
               type="button"
               onClick={() => setStickyDismissed(true)}
               aria-label={lang === 'zh' ? '收起悬浮条' : 'Dismiss'}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#8E8781] transition-colors hover:bg-[#F8F7F6] hover:text-[#211D1B]"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#6E6761] transition-colors hover:bg-[#F8F7F6] hover:text-[#211D1B]"
             >
               <X className="h-3.5 w-3.5" />
             </button>

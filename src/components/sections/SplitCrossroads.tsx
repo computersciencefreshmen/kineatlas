@@ -37,12 +37,12 @@ export function SplitCrossroads({ lang, phase: propPhase, onOpenStudio }: SplitC
     <section ref={sectionRef} id="crossroads" className="border-b border-[#E7E1DD]">
       <div className="grid grid-cols-1 lg:grid-cols-2">
         {/* Left Pane — Warm Cream: Origin-to-Insertion Atlas */}
-        <div className="flex flex-col justify-between border-b border-[#E7E1DD] bg-[#F7F2EF] px-6 py-12 sm:px-10 lg:border-b-0 lg:border-r lg:px-14 lg:py-16">
+        <div className="flex flex-col justify-between border-b border-[#E7E1DD] bg-[#F7F2EF] px-5 py-10 sm:px-10 sm:py-12 lg:border-b-0 lg:border-r lg:px-12 lg:py-14 xl:px-14 xl:py-16">
           <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BB4D4D]">
+            <span className="inline-flex items-center rounded-full border border-[#BB4D4D]/20 bg-white/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BB4D4D]">
               {lang === 'zh' ? '肌肉、起点与止点' : 'Muscles, Origins & Insertions'}
             </span>
-            <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#211D1B] sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#211D1B] sm:text-3xl">
               {lang === 'zh' ? '起止点与力线图谱' : 'Origin-to-Insertion Atlas'}
             </h2>
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#5E5853] sm:text-[15px]">
@@ -52,7 +52,7 @@ export function SplitCrossroads({ lang, phase: propPhase, onOpenStudio }: SplitC
             </p>
           </div>
 
-          <div className="my-8 overflow-hidden rounded-2xl border border-[#E7E1DD] bg-white p-3 shadow-sm">
+          <div className="my-6 overflow-hidden rounded-2xl border border-[#E7E1DD] bg-white p-3 shadow-sm sm:my-8">
             <TissueStageRenderer
               tissueId="pectoralis-major"
               phase={phase}
@@ -67,7 +67,7 @@ export function SplitCrossroads({ lang, phase: propPhase, onOpenStudio }: SplitC
             <button
               type="button"
               onClick={() => onOpenStudio('pectoralis-major')}
-              className="inline-flex items-center gap-2 rounded-full border border-[#211D1B]/25 bg-white px-5 py-2.5 text-xs font-semibold text-[#211D1B] transition-all hover:border-[#BB4D4D] hover:text-[#BB4D4D]"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#211D1B]/25 bg-white px-5 py-2.5 text-xs font-semibold text-[#211D1B] transition-all hover:border-[#BB4D4D] hover:text-[#BB4D4D]"
             >
               <span>{lang === 'zh' ? '查看胸大肌图谱' : 'Inspect Pectoralis'}</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -76,22 +76,23 @@ export function SplitCrossroads({ lang, phase: propPhase, onOpenStudio }: SplitC
         </div>
 
         {/* Right Pane — Cool Slate: Joint Kinematics & Recoil */}
-        <div className="relative flex flex-col justify-between bg-[#EFF2F3] px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
-          {/* Floating White Badge */}
-          <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-[#E7E1DD] bg-white px-3.5 py-1.5 shadow-sm lg:absolute lg:right-10 lg:top-10 lg:mb-0">
-            <span className="h-2 w-2 rounded-full bg-[#2E66B8]" />
-            <span className="text-[11px] font-semibold text-[#211D1B]">
-              {lang === 'zh'
-                ? '同一套组织力学，贯通全身每个关节'
-                : 'Same tissue mechanics, across every joint'}
-            </span>
-          </div>
-
+        <div className="flex flex-col justify-between bg-[#EFF2F3] px-5 py-10 sm:px-10 sm:py-12 lg:px-12 lg:py-14 xl:px-14 xl:py-16">
           <div>
-            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2E66B8]">
-              {lang === 'zh' ? '关节运动学与回弹' : 'Joint Kinematics & Recoil'}
-            </span>
-            <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-[#211D1B] sm:text-3xl">
+            {/* Eyebrow + Context Badge row — flows cleanly without overlapping headings at any viewport */}
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <span className="inline-flex items-center rounded-full border border-[#2E66B8]/20 bg-white/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#2E66B8]">
+                {lang === 'zh' ? '关节运动学与回弹' : 'Joint Kinematics & Recoil'}
+              </span>
+              <div className="inline-flex w-fit items-center gap-2 rounded-full border border-[#E7E1DD] bg-white px-3 py-1 shadow-sm">
+                <span className="h-2 w-2 rounded-full bg-[#2E66B8]" />
+                <span className="text-[11px] font-semibold text-[#5E5853]">
+                  {lang === 'zh'
+                    ? '同一套组织力学，贯通全身每个关节'
+                    : 'Same tissue mechanics, across every joint'}
+                </span>
+              </div>
+            </div>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#211D1B] sm:text-3xl">
               {lang === 'zh' ? '运动中的生物力学' : 'Biomechanics in Motion'}
             </h2>
             <p className="mt-3 max-w-lg text-sm leading-relaxed text-[#5E5853] sm:text-[15px]">
@@ -101,7 +102,7 @@ export function SplitCrossroads({ lang, phase: propPhase, onOpenStudio }: SplitC
             </p>
           </div>
 
-          <div className="my-8 overflow-hidden rounded-2xl border border-[#E7E1DD] bg-white p-3 shadow-sm">
+          <div className="my-6 overflow-hidden rounded-2xl border border-[#E7E1DD] bg-white p-3 shadow-sm sm:my-8">
             <TissueStageRenderer
               tissueId="forearm-pronation"
               phase={phase}
@@ -116,7 +117,7 @@ export function SplitCrossroads({ lang, phase: propPhase, onOpenStudio }: SplitC
             <button
               type="button"
               onClick={() => onOpenStudio('forearm-pronation')}
-              className="inline-flex items-center gap-2 rounded-full border border-[#211D1B]/25 bg-white px-5 py-2.5 text-xs font-semibold text-[#211D1B] transition-all hover:border-[#2E66B8] hover:text-[#2E66B8]"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[#211D1B]/25 bg-white px-5 py-2.5 text-xs font-semibold text-[#211D1B] transition-all hover:border-[#2E66B8] hover:text-[#2E66B8]"
             >
               <span>{lang === 'zh' ? '查看前臂旋前力学' : 'Inspect Pronation'}</span>
               <ArrowRight className="h-3.5 w-3.5" />

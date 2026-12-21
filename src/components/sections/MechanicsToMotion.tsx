@@ -133,7 +133,7 @@ export function MechanicsToMotion({
     <section
       ref={sectionRef}
       id="mechanics-motion"
-      className="blueprint-grid-subtle scroll-mt-16 border-b border-[#E7E1DD] bg-[#F8F7F6] py-16 sm:py-20 lg:py-24"
+      className="blueprint-grid-subtle scroll-mt-16 border-b border-[#E7E1DD] bg-[#F8F7F6] py-12 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
@@ -152,14 +152,14 @@ export function MechanicsToMotion({
           </p>
         </div>
 
-        <div className="mt-10 space-y-10">
+        <div className="mt-8 space-y-8 sm:mt-10 sm:space-y-10">
           {PAIRS.map((pair) => (
             <div key={pair.pairLabelEn}>
-              <p className="mb-3 font-mono text-[11px] font-semibold tracking-[0.12em] text-[#8E8781]">
+              <p className="mb-3 font-mono text-[11px] font-semibold tracking-[0.12em] text-[#6E6761]">
                 {lang === 'zh' ? pair.pairLabelZh : pair.pairLabelEn}
               </p>
 
-              <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-[1fr_auto_1fr]">
+              <div className="grid grid-cols-1 items-stretch gap-3.5 sm:gap-4 lg:grid-cols-[1fr_auto_1fr]">
                 {[pair.left, pair.right].map((card, sideIdx) => {
                   const isRight = sideIdx === 1;
                   const bgClass =
@@ -168,7 +168,7 @@ export function MechanicsToMotion({
                   return (
                     <div
                       key={`${pair.pairLabelEn}-${sideIdx}`}
-                      className={`flex flex-col justify-between rounded-2xl border border-[#E7E1DD] ${bgClass} p-5 transition-all hover:border-[#BB4D4D]/40 ${
+                      className={`flex flex-col justify-between rounded-2xl border border-[#E7E1DD] ${bgClass} p-4 sm:p-5 transition-all hover:border-[#BB4D4D]/40 hover:shadow-[0_10px_24px_rgba(33,29,27,0.05)] ${
                         isRight ? 'order-3' : 'order-1'
                       }`}
                     >
@@ -186,7 +186,7 @@ export function MechanicsToMotion({
                           <button
                             type="button"
                             onClick={() => onOpenStudio(card.id)}
-                            className="text-xs font-semibold text-[#5E5853] underline decoration-[#D2CBC6] underline-offset-4 transition-colors hover:text-[#BB4D4D] hover:decoration-[#BB4D4D]"
+                            className="inline-flex min-h-[36px] items-center text-xs font-semibold text-[#5E5853] underline decoration-[#D2CBC6] underline-offset-4 transition-colors hover:text-[#BB4D4D] hover:decoration-[#BB4D4D]"
                           >
                             {lang === 'zh' ? '精查模型 →' : 'Inspect →'}
                           </button>

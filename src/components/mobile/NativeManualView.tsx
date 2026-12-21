@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -75,6 +75,21 @@ export function NativeManualView({
   const activeTissue =
     TISSUE_MAP[selectedTissueId] ?? filteredTissues[0] ?? TISSUES[0];
   const hasActiveFilter = searchQuery.trim() !== '' || regionFilter !== 'all';
+  const isSelectedInFiltered = filteredTissues.some(
+    (item) => item.id === activeTissue.id,
+  );
+  const tissueButtonRefs = useRef<Partial<Record<TissueId, HTMLButtonElement | null>>>({});
+
+  useEffect(() => {
+    const activeBtn = tissueButtonRefs.current[selectedTissueId];
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+      activeBtn.scrollIntoView({
+        block: 'nearest',
+        inline: 'center',
+        behavior: 'smooth',
+      });
+    }
+  }, [selectedTissueId, filteredTissues.length]);
 
   const handleResetFilters = () => {
     onSearchQueryChange('');
@@ -116,21 +131,21 @@ export function NativeManualView({
           {/* Search Bar */}
           <div className="mt-3 flex items-center gap-2">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8781]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6761]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => handleSearchInputChange(e.target.value)}
                 placeholder={copy.searchPlaceholder}
                 aria-label={copy.searchPlaceholder}
-                className="h-9 w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] pl-9 pr-9 text-xs text-[#211D1B] placeholder:text-[#8E8781] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
+                className="min-h-[38px] w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] pl-9 pr-10 text-xs text-[#211D1B] placeholder:text-[#6E6761] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => onSearchQueryChange('')}
                   aria-label={lang === 'zh' ? '清除关键词' : 'Clear query'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-[#8E8781] hover:text-[#211D1B]"
+                  className="absolute right-1 top-1/2 inline-flex min-h-[36px] min-w-[36px] -translate-y-1/2 items-center justify-center rounded-full text-[#6E6761] hover:text-[#211D1B]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -141,7 +156,7 @@ export function NativeManualView({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex h-9 shrink-0 items-center gap-1 rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] px-2.5 text-xs font-semibold text-[#5E5853]"
+                className="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] px-3 text-xs font-semibold text-[#5E5853] hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 <span>{lang === 'zh' ? '重置' : 'Reset'}</span>
@@ -151,7 +166,7 @@ export function NativeManualView({
 
           {/* Quick Scenario Chips */}
           <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#8E8781]">
+            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold text-[#6E6761]">
               <Sparkles className="h-3 w-3 text-[#C99A49]" />
             </span>
             {copy.quickChips.map((chip) => {
@@ -162,10 +177,10 @@ export function NativeManualView({
                   key={chip.query}
                   type="button"
                   onClick={() => handleChipClick(chip.query)}
-                  className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition-colors ${
+                  className={`inline-flex min-h-[38px] shrink-0 items-center rounded-full border px-3 py-1 text-[11px] font-medium transition-colors ${
                     active
                       ? 'border-[#BB4D4D] bg-[#F9ECEC] text-[#BB4D4D]'
-                      : 'border-[#E7E1DD] bg-[#F8F7F6] text-[#5E5853]'
+                      : 'border-[#E7E1DD] bg-[#F8F7F6] text-[#5E5853] hover:border-[#BB4D4D]/40 hover:bg-white'
                   }`}
                 >
                   {chip.label}
@@ -184,14 +199,14 @@ export function NativeManualView({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onRegionFilterChange(regionId)}
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
                     active
                       ? 'border-[#211D1B] bg-[#211D1B] text-white'
-                      : 'border-[#E7E1DD] bg-white text-[#5E5853]'
+                      : 'border-[#E7E1DD] bg-white text-[#5E5853] hover:border-[#211D1B]/35 hover:text-[#211D1B]'
                   }`}
                 >
                   <span>{regionLabels[regionId]}</span>
-                  <span className={`font-mono text-[10px] ${active ? 'text-white/75' : 'text-[#8E8781]'}`}>
+                  <span className={`font-mono text-[10px] ${active ? 'text-white/75' : 'text-[#6E6761]'}`}>
                     {regionCounts[regionId]}
                   </span>
                 </button>
@@ -199,6 +214,27 @@ export function NativeManualView({
             })}
           </div>
         </div>
+
+        {/* Filter Exclusion Notice */}
+        {hasActiveFilter && filteredTissues.length > 0 && !isSelectedInFiltered && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#C99A49]/40 bg-[#FAF8F5] px-3.5 py-2 text-xs text-[#5E5853]"
+          >
+            <span>
+              {lang === 'zh'
+                ? '当前显示筛选结果，所选模块不在当前列表中。'
+                : 'Showing filtered results — active module is outside this filter.'}
+            </span>
+            <button
+              type="button"
+              onClick={() => onSelectTissue(filteredTissues[0].id)}
+              className="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full border border-[#BB4D4D]/35 bg-white px-3 text-[11px] font-bold text-[#BB4D4D] transition-colors hover:bg-[#F9ECEC]"
+            >
+              <span>{lang === 'zh' ? '切换至首个匹配项' : 'Switch to first match'}</span>
+            </button>
+          </div>
+        )}
 
         {/* Horizontal Module Selector */}
         {filteredTissues.length > 0 ? (
@@ -214,6 +250,9 @@ export function NativeManualView({
               return (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    tissueButtonRefs.current[item.id] = el;
+                  }}
                   type="button"
                   role="option"
                   aria-selected={isSelected}
@@ -225,7 +264,7 @@ export function NativeManualView({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] font-semibold text-[#8E8781]">
+                    <span className="font-mono text-[10px] font-semibold text-[#6E6761]">
                       CH {String(item.chapterId).padStart(2, '0')}
                     </span>
                     {locked ? (
@@ -245,7 +284,7 @@ export function NativeManualView({
                     </span>
                     <ArrowRight
                       className={`h-3.5 w-3.5 shrink-0 ${
-                        isSelected ? 'text-[#BB4D4D]' : 'text-[#8E8781]'
+                        isSelected ? 'text-[#BB4D4D]' : 'text-[#6E6761]'
                       }`}
                     />
                   </div>
@@ -282,7 +321,7 @@ export function NativeManualView({
           <button
             type="button"
             onClick={() => onOpenInStudio(activeTissue.id)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
           >
             <Play className="h-3.5 w-3.5 fill-current" />
             <span>

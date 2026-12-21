@@ -145,27 +145,27 @@ export function MobileBottomNav({
               type="button"
               onClick={() => handleTap(tab.id, tab.action)}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex min-h-[56px] flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold transition-colors ${
+              className={`relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#BB4D4D]/60 ${
                 active
                   ? 'text-[#BB4D4D]'
-                  : 'text-[#5E5853] hover:text-[#211D1B]'
+                  : 'text-[#6E6761] hover:text-[#211D1B]'
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`absolute top-0 h-[2.5px] w-7 rounded-b-full transition-opacity ${
-                  active ? 'bg-[#BB4D4D] opacity-100' : 'opacity-0'
+                className={`absolute top-0 h-[3px] w-8 rounded-b-full transition-all duration-200 ${
+                  active ? 'scale-x-100 bg-[#BB4D4D] opacity-100' : 'scale-x-50 bg-transparent opacity-0'
                 }`}
               />
               <span
-                className={`relative flex h-7 w-11 items-center justify-center rounded-full transition-colors ${
-                  active ? 'bg-[#F9ECEC]' : ''
+                className={`relative flex h-7 w-12 items-center justify-center rounded-full transition-colors ${
+                  active ? 'bg-[#F9ECEC] ring-1 ring-[#BB4D4D]/20' : ''
                 }`}
               >
                 <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.4 : 2} />
                 {tab.badgeDot && (
                   <span
-                    className={`absolute right-2 top-0.5 h-2 w-2 rounded-full ring-2 ring-white ${
+                    className={`absolute right-2.5 top-0.5 h-2 w-2 rounded-full ring-2 ring-white ${
                       tab.badgeDot === 'pro' ? 'bg-[#2E8B57]' : 'bg-[#C99A49]'
                     }`}
                   />

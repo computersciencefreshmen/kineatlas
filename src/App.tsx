@@ -405,7 +405,7 @@ function AppShell() {
                 type="button"
                 onClick={clearSessionKickedMessage}
                 aria-label={lang === 'zh' ? '关闭提示' : 'Dismiss'}
-                className="px-1.5 text-xs font-bold text-[#8E8781] hover:text-[#211D1B]"
+                className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full px-1.5 text-xs font-bold text-[#6E6761] hover:text-[#211D1B]"
               >
                 ×
               </button>

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import type { Lang } from '../../types/anatomy';
+import { isAndroidNative } from '../../utils/platform';
 
 interface AuthModalProps {
   lang: Lang;
@@ -64,6 +65,7 @@ export function AuthModal({ lang }: AuthModalProps) {
   if (!authModalOpen) return null;
 
   const isZh = lang === 'zh';
+  const androidNative = isAndroidNative();
 
   const handleSwitchTab = (nextTab: 'login' | 'register') => {
     setTab(nextTab);
@@ -109,7 +111,7 @@ export function AuthModal({ lang }: AuthModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#211D1B]/45 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#211D1B]/45 p-3 backdrop-blur-sm sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="kine-auth-title"
@@ -119,17 +121,17 @@ export function AuthModal({ lang }: AuthModalProps) {
         }
       }}
     >
-      <div className="relative flex max-h-full w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[#E7E1DD] bg-[#FFFFFF] shadow-2xl">
+      <div className="relative flex max-h-[92vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[#E7E1DD] bg-[#FFFFFF] shadow-2xl">
         {/* Top Editorial Header */}
-        <div className="shrink-0 border-b border-[#E7E1DD] bg-[#F8F7F6] px-6 pb-4 pt-5">
+        <div className="shrink-0 border-b border-[#E7E1DD] bg-[#F8F7F6] px-4 pb-4 pt-4 sm:px-6 sm:pt-5">
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="min-w-0 flex-1">
               <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#BB4D4D]">
                 {isZh ? 'ANATOFLOW 账户通行证' : 'ANATOFLOW ACCOUNT'}
               </span>
               <h2
                 id="kine-auth-title"
-                className="mt-1 text-xl font-extrabold tracking-tight text-[#211D1B]"
+                className="mt-1 text-lg font-extrabold tracking-tight text-[#211D1B] sm:text-xl"
               >
                 {tab === 'login'
                   ? isZh
@@ -145,7 +147,7 @@ export function AuthModal({ lang }: AuthModalProps) {
               type="button"
               onClick={closeAuthModal}
               aria-label={isZh ? '关闭窗口' : 'Close dialog'}
-              className="rounded-lg border border-[#E7E1DD] bg-white p-1.5 text-[#8E8781] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#211D1B]"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E7E1DD] bg-white text-[#6E6761] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#211D1B]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -156,7 +158,7 @@ export function AuthModal({ lang }: AuthModalProps) {
             <button
               type="button"
               onClick={() => handleSwitchTab('login')}
-              className={`rounded-lg py-1.5 text-xs font-semibold transition-all ${
+              className={`min-h-[40px] rounded-lg py-1.5 text-xs font-semibold transition-all ${
                 tab === 'login'
                   ? 'bg-[#211D1B] text-white shadow-sm'
                   : 'text-[#5E5853] hover:text-[#211D1B]'
@@ -167,7 +169,7 @@ export function AuthModal({ lang }: AuthModalProps) {
             <button
               type="button"
               onClick={() => handleSwitchTab('register')}
-              className={`rounded-lg py-1.5 text-xs font-semibold transition-all ${
+              className={`min-h-[40px] rounded-lg py-1.5 text-xs font-semibold transition-all ${
                 tab === 'register'
                   ? 'bg-[#BB4D4D] text-white shadow-sm'
                   : 'text-[#5E5853] hover:text-[#211D1B]'
@@ -179,7 +181,7 @@ export function AuthModal({ lang }: AuthModalProps) {
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
           {/* Captured Referral Badge */}
           {capturedRef && (
             <div className="mb-4 flex items-center justify-between rounded-xl border border-[#BB4D4D]/25 bg-[#F9ECEC]/70 px-3.5 py-2.5">
@@ -191,7 +193,7 @@ export function AuthModal({ lang }: AuthModalProps) {
                     : `Referral channel: ${capturedRef}`}
                 </span>
               </div>
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#8E8781]">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#6E6761]">
                 30D ACTIVE
               </span>
             </div>
@@ -202,10 +204,14 @@ export function AuthModal({ lang }: AuthModalProps) {
             <div className="mb-4 rounded-xl border border-[#2E8B57]/30 bg-[#EAF6EF] px-3.5 py-2.5 text-xs text-[#1E6B4B]">
               <div className="font-bold">
                 {isZh
-                  ? '🎁 新用户免费注册即送 3 天全站 Pro 体验 + A4 期末速记 PDF'
-                  : '🎁 Free Signup Gift: Instant 3-Day Pro Trial + Printable A4 Sheet'}
+                  ? androidNative
+                    ? '🎁 新用户免费注册即送 3 天全站 Pro 体验 + 解剖速记手册'
+                    : '🎁 新用户免费注册即送 3 天全站 Pro 体验 + A4 期末速记 PDF'
+                  : androidNative
+                    ? '🎁 Free Signup Gift: Instant 3-Day Pro Trial + Study Sheet'
+                    : '🎁 Free Signup Gift: Instant 3-Day Pro Trial + Printable A4 Sheet'}
               </div>
-              <p className="mt-0.5 text-[11px] text-[#2E7D5B]">
+              <p className="mt-0.5 text-[11px] text-[#1E6B4B]">
                 {isZh
                   ? '无需绑卡，注册立即解锁全部 16 组实时动图，到期自动回到免费版。'
                   : 'No card required. All 16 interactive rigs unlock immediately upon signup.'}
@@ -217,7 +223,7 @@ export function AuthModal({ lang }: AuthModalProps) {
           {error && (
             <div
               role="alert"
-              className="mb-4 flex items-start gap-2 rounded-xl border border-[#BB4D4D]/35 bg-[#F9ECEC] px-3.5 py-2.5 text-xs leading-relaxed text-[#A33D3D]"
+              className="mb-4 flex items-start gap-2 rounded-xl border border-[#BB4D4D]/35 bg-[#F9ECEC] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-[#8F2F2F]"
             >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
@@ -234,7 +240,7 @@ export function AuthModal({ lang }: AuthModalProps) {
                   {isZh ? '姓名 / 学习昵称' : 'Display Name'}
                 </label>
                 <div className="relative">
-                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8781]" />
+                  <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6761]" />
                   <input
                     id="kine-auth-nickname"
                     type="text"
@@ -242,9 +248,13 @@ export function AuthModal({ lang }: AuthModalProps) {
                     value={nickname}
                     onChange={(e) => setNickname(e.target.value)}
                     placeholder={
-                      isZh ? '例：李明 · 北体大运动康复' : 'e.g. Alex Chen'
+                      isZh
+                        ? androidNative
+                          ? '例：李明 · 运动康复'
+                          : '例：李明 · 北体大运动康复'
+                        : 'e.g. Alex Chen'
                     }
-                    className="w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] py-2.5 pl-9 pr-3 text-sm text-[#211D1B] placeholder-[#8E8781] outline-none transition-colors focus:border-[#BB4D4D] focus:bg-white"
+                    className="min-h-[44px] w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] py-2.5 pl-9 pr-3 text-sm text-[#211D1B] placeholder-[#6E6761] outline-none transition-colors focus:border-[#BB4D4D] focus:bg-white"
                   />
                 </div>
               </div>
@@ -258,7 +268,7 @@ export function AuthModal({ lang }: AuthModalProps) {
                 {isZh ? '电子邮箱' : 'Email Address'}
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8781]" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6761]" />
                 <input
                   id="kine-auth-email"
                   type="email"
@@ -266,8 +276,12 @@ export function AuthModal({ lang }: AuthModalProps) {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@bsu.edu.cn"
-                  className="w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] py-2.5 pl-9 pr-3 text-sm text-[#211D1B] placeholder-[#8E8781] outline-none transition-colors focus:border-[#BB4D4D] focus:bg-white"
+                  placeholder={
+                    androidNative || !isZh
+                      ? 'name@example.com'
+                      : 'name@bsu.edu.cn'
+                  }
+                  className="min-h-[44px] w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] py-2.5 pl-9 pr-3 text-sm text-[#211D1B] placeholder-[#6E6761] outline-none transition-colors focus:border-[#BB4D4D] focus:bg-white"
                 />
               </div>
             </div>
@@ -280,7 +294,7 @@ export function AuthModal({ lang }: AuthModalProps) {
                 {isZh ? '登录密码' : 'Password'}
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8781]" />
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6761]" />
                 <input
                   id="kine-auth-password"
                   type={showPassword ? 'text' : 'password'}
@@ -292,7 +306,7 @@ export function AuthModal({ lang }: AuthModalProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={isZh ? '至少 6 位字符' : 'At least 6 characters'}
-                  className="w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] py-2.5 pl-9 pr-10 text-sm text-[#211D1B] placeholder-[#8E8781] outline-none transition-colors focus:border-[#BB4D4D] focus:bg-white"
+                  className="min-h-[44px] w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] py-2.5 pl-9 pr-11 text-sm text-[#211D1B] placeholder-[#6E6761] outline-none transition-colors focus:border-[#BB4D4D] focus:bg-white"
                 />
                 <button
                   type="button"
@@ -306,7 +320,7 @@ export function AuthModal({ lang }: AuthModalProps) {
                         ? '显示密码'
                         : 'Show password'
                   }
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#8E8781] hover:text-[#211D1B]"
+                  className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-[#6E6761] hover:text-[#211D1B]"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -323,7 +337,7 @@ export function AuthModal({ lang }: AuthModalProps) {
                 <button
                   type="button"
                   onClick={() => setShowInviteField((prev) => !prev)}
-                  className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-semibold text-[#5E5853] hover:text-[#211D1B]"
+                  className="flex min-h-[42px] w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-semibold text-[#5E5853] hover:text-[#211D1B]"
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <ShieldCheck className="h-3.5 w-3.5 text-[#BB4D4D]" />
@@ -334,27 +348,27 @@ export function AuthModal({ lang }: AuthModalProps) {
                     </span>
                   </span>
                   {showInviteField ? (
-                    <ChevronUp className="h-3.5 w-3.5 text-[#8E8781]" />
+                    <ChevronUp className="h-3.5 w-3.5 text-[#6E6761]" />
                   ) : (
-                    <ChevronDown className="h-3.5 w-3.5 text-[#8E8781]" />
+                    <ChevronDown className="h-3.5 w-3.5 text-[#6E6761]" />
                   )}
                 </button>
 
                 {showInviteField && (
                   <div className="border-t border-[#E7E1DD] px-3.5 pb-3 pt-2.5">
                     <div className="relative">
-                      <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8E8781]" />
+                      <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E6761]" />
                       <input
                         type="text"
                         value={adminInviteCode}
                         onChange={(e) => setAdminInviteCode(e.target.value)}
                         placeholder="ANATO-PARTNER-XXXX"
-                        className="w-full rounded-lg border border-[#E7E1DD] bg-white py-2 pl-8 pr-3 font-mono text-xs uppercase text-[#211D1B] placeholder-[#8E8781] outline-none focus:border-[#BB4D4D]"
+                        className="min-h-[42px] w-full rounded-lg border border-[#E7E1DD] bg-white py-2 pl-8 pr-3 font-mono text-xs uppercase text-[#211D1B] placeholder-[#6E6761] outline-none focus:border-[#BB4D4D]"
                       />
                     </div>
-                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#8E8781]">
+                    <p className="mt-1.5 text-[11px] leading-relaxed text-[#6E6761]">
                       {isZh
-                        ? '高校导师或校园大使请输入专属激活码，普通学习者留空即可。'
+                        ? '导师或合作伙伴请输入专属激活码，普通学习者留空即可。'
                         : 'Enter your assigned partner/admin invite code; regular students can leave this blank.'}
                     </p>
                   </div>
@@ -365,7 +379,7 @@ export function AuthModal({ lang }: AuthModalProps) {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#BB4D4D] py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#A33D3D] disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#BB4D4D] py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#A33D3D] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Sparkles className="h-4 w-4" />
               <span>
@@ -384,11 +398,11 @@ export function AuthModal({ lang }: AuthModalProps) {
             </button>
           </form>
 
-          {/* Demo Mode Quick-Fill Helper (Dev-only, stripped in production) */}
-          {import.meta.env.DEV && storageMode === 'demo' && (
+          {/* Demo Mode Quick-Fill Helper (Dev-only Web, stripped in production) */}
+          {import.meta.env.DEV && storageMode === 'demo' && !androidNative && (
             <div className="mt-5 rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-3.5">
               <div className="flex items-center justify-between">
-                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8E8781]">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6E6761]">
                   {isZh ? '本地演示快捷填充 · DEMO' : 'DEMO MODE QUICK FILL'}
                 </span>
                 <span className="rounded-full border border-[#E7E1DD] bg-white px-2 py-0.5 font-mono text-[10px] text-[#5E5853]">
@@ -406,7 +420,7 @@ export function AuthModal({ lang }: AuthModalProps) {
                   <span className="text-xs font-bold text-[#211D1B]">
                     {isZh ? '范俊华 Admin 演示账号' : 'Fan Junhua (Admin)'}
                   </span>
-                  <span className="mt-0.5 font-mono text-[10px] text-[#8E8781]">
+                  <span className="mt-0.5 font-mono text-[10px] text-[#6E6761]">
                     fanjunhua@bsu.edu.cn
                   </span>
                 </button>
@@ -418,7 +432,7 @@ export function AuthModal({ lang }: AuthModalProps) {
                   <span className="text-xs font-bold text-[#211D1B]">
                     {isZh ? '普通学生账号' : 'Student Account (Free)'}
                   </span>
-                  <span className="mt-0.5 font-mono text-[10px] text-[#8E8781]">
+                  <span className="mt-0.5 font-mono text-[10px] text-[#6E6761]">
                     linyue@bsu.edu.cn
                   </span>
                 </button>

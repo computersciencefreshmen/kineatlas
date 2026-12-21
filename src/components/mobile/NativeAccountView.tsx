@@ -198,7 +198,7 @@ export function NativeAccountView({
               <button
                 type="button"
                 onClick={() => openAuthModal('register')}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+                className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-2.5 text-xs font-bold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
               >
                 <UserPlus className="h-4 w-4" />
                 <span>{isZh ? '免费注册领 3 天 Pro' : 'Create Free Account (+3d Pro)'}</span>
@@ -206,7 +206,7 @@ export function NativeAccountView({
               <button
                 type="button"
                 onClick={() => openAuthModal('login')}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-5 py-2.5 text-xs font-bold text-[#211D1B] transition-colors hover:border-[#211D1B]/35 hover:bg-white"
+                className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-2 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-5 py-2.5 text-xs font-bold text-[#211D1B] transition-colors hover:border-[#211D1B]/35 hover:bg-white"
               >
                 <LogIn className="h-4 w-4" />
                 <span>{isZh ? '已有账号登录' : 'Sign In'}</span>
@@ -224,7 +224,7 @@ export function NativeAccountView({
                 <h2 className="mt-2 truncate text-lg font-extrabold text-[#211D1B]">
                   {user.nickname}
                 </h2>
-                <p className="truncate font-mono text-xs text-[#8E8781]">{user.email}</p>
+                <p className="truncate font-mono text-xs text-[#6E6761]">{user.email}</p>
               </div>
 
               <span
@@ -257,7 +257,7 @@ export function NativeAccountView({
                 <button
                   type="button"
                   onClick={openAdminModal}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#211D1B] px-4 py-2 text-xs font-bold text-white"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#211D1B] px-4 py-2 text-xs font-bold text-white"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 text-[#C99A49]" />
                   <span>{isZh ? 'Admin 后台' : 'Admin Dashboard'}</span>
@@ -269,7 +269,7 @@ export function NativeAccountView({
                 onClick={() => {
                   void logout();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-4 py-2 text-xs font-semibold text-[#5E5853] hover:text-[#211D1B]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-4 py-2 text-xs font-semibold text-[#5E5853] hover:text-[#211D1B]"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>{isZh ? '退出登录' : 'Sign Out'}</span>
@@ -282,10 +282,28 @@ export function NativeAccountView({
         <div className="rounded-2xl border border-[#E7E1DD] bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#BB4D4D]">
-                GOOGLE PLAY BILLING
-              </span>
-              <h3 className="mt-0.5 text-base font-extrabold text-[#211D1B]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#BB4D4D]">
+                  GOOGLE PLAY BILLING
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#F8F7F6] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#6E6761] ring-1 ring-[#E7E1DD]">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      restoring ? 'animate-pulse bg-[#C99A49]' : 'bg-[#2E8B57]'
+                    }`}
+                  />
+                  <span>
+                    {restoring
+                      ? isZh
+                        ? '正在同步 Play 商店'
+                        : 'Syncing with Play'
+                      : isZh
+                        ? 'Play 结算就绪'
+                        : 'Play Ready'}
+                  </span>
+                </span>
+              </div>
+              <h3 className="mt-1 text-base font-extrabold text-[#211D1B]">
                 {isPro
                   ? isZh
                     ? '管理 Pro 授权与恢复购买'
@@ -308,7 +326,7 @@ export function NativeAccountView({
             <button
               type="button"
               onClick={() => openUpgradeModal('pro')}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#A33D3D]"
+              className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-[#A33D3D]"
             >
               <Sparkles className="h-3.5 w-3.5" />
               <span>
@@ -326,12 +344,35 @@ export function NativeAccountView({
               type="button"
               disabled={restoring}
               onClick={() => void handleRestorePlay()}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-4 py-2.5 text-xs font-bold text-[#211D1B] hover:border-[#211D1B]/30 disabled:opacity-50"
+              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-4 py-2.5 text-xs font-bold text-[#211D1B] hover:border-[#211D1B]/30 disabled:opacity-60"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${restoring ? 'animate-spin' : ''}`} />
-              <span>{isZh ? '恢复购买' : 'Restore Purchases'}</span>
+              <span>
+                {restoring
+                  ? isZh
+                    ? '正在恢复购买...'
+                    : 'Restoring...'
+                  : isZh
+                    ? '恢复购买'
+                    : 'Restore Purchases'}
+              </span>
             </button>
           </div>
+
+          {restoring && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="mt-3 flex items-center gap-2 rounded-xl border border-[#E7E1DD] bg-[#FAF8F5] px-3 py-2 text-xs font-medium text-[#5E5853]"
+            >
+              <RefreshCw className="h-3.5 w-3.5 shrink-0 animate-spin text-[#BB4D4D]" />
+              <span>
+                {isZh
+                  ? '正在查询 Google Play 购买记录并验证授权...'
+                  : 'Checking Google Play purchase history and verifying license...'}
+              </span>
+            </div>
+          )}
 
           {restoreFeedback && (
             <div
@@ -361,28 +402,28 @@ export function NativeAccountView({
           <div className="mt-3 divide-y divide-[#E7E1DD]">
             <div className="flex items-center justify-between gap-3 py-2.5">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#211D1B]">
-                <Globe className="h-4 w-4 text-[#8E8781]" />
+                <Globe className="h-4 w-4 text-[#6E6761]" />
                 <span>{isZh ? '界面与解剖术语语言' : 'App & Nomenclature Language'}</span>
               </div>
               <button
                 type="button"
                 onClick={onToggleLang}
-                className="rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1 text-xs font-bold text-[#211D1B]"
+                className="inline-flex min-h-[40px] shrink-0 items-center rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-3.5 text-xs font-bold text-[#211D1B] transition-colors hover:border-[#211D1B]/30"
               >
-                <span className={lang === 'en' ? 'text-[#BB4D4D]' : 'text-[#8E8781]'}>EN</span>
+                <span className={lang === 'en' ? 'text-[#BB4D4D]' : 'text-[#6E6761]'}>EN</span>
                 <span className="mx-1 text-[#D2CBC6]">/</span>
-                <span className={lang === 'zh' ? 'text-[#BB4D4D]' : 'text-[#8E8781]'}>中文</span>
+                <span className={lang === 'zh' ? 'text-[#BB4D4D]' : 'text-[#6E6761]'}>中文</span>
               </button>
             </div>
 
             <div className="flex items-center justify-between gap-3 py-2.5">
               <div className="text-xs font-semibold text-[#211D1B]">
-                {isZh ? 'A4 运动解剖速记手册（16 组起止点总表）' : 'A4 Quick-Reference Anatomy Sheet'}
+                {isZh ? '运动解剖速记手册（16 组起止点总表）' : 'Quick-Reference Anatomy Sheet'}
               </div>
               <button
                 type="button"
                 onClick={onOpenCheatSheet}
-                className="rounded-full border border-[#BB4D4D]/30 bg-[#F9ECEC] px-3 py-1 text-xs font-bold text-[#BB4D4D]"
+                className="inline-flex min-h-[40px] shrink-0 items-center rounded-full border border-[#BB4D4D]/30 bg-[#F9ECEC] px-4 text-xs font-bold text-[#BB4D4D] transition-colors hover:bg-[#F3DFDF]"
               >
                 {isZh ? '打开查看' : 'Open'}
               </button>
@@ -396,10 +437,10 @@ export function NativeAccountView({
             <h3 className="text-sm font-extrabold text-[#211D1B]">
               {isZh ? '条款、隐私与客服支持' : 'Legal & Support'}
             </h3>
-            <span className="font-mono text-[10px] text-[#8E8781]">v1.0.0 · Android</span>
+            <span className="font-mono text-[10px] text-[#6E6761]">v1.0.0 · Android</span>
           </div>
 
-          <div className="mt-3 flex flex-wrap gap-3">
+          <div className="mt-3 flex flex-wrap gap-2.5">
             {[
               {
                 url: 'https://anatoflow.com/privacy',
@@ -418,17 +459,17 @@ export function NativeAccountView({
                 key={item.url}
                 type="button"
                 onClick={() => void openExternalUrl(item.url)}
-                className="inline-flex items-center gap-1 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1.5 text-xs font-semibold text-[#211D1B] hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-3.5 py-1.5 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
               >
                 <span>{item.label}</span>
-                <ExternalLink className="h-3 w-3 text-[#8E8781]" />
+                <ExternalLink className="h-3 w-3 text-[#6E6761]" />
               </button>
             ))}
 
             <button
               type="button"
               onClick={() => void openExternalUrl('mailto:support@anatoflow.com')}
-              className="inline-flex items-center gap-1 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1.5 font-mono text-xs font-bold text-[#BB4D4D]"
+              className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-3.5 py-1.5 font-mono text-xs font-bold text-[#BB4D4D] transition-colors hover:border-[#BB4D4D]/40"
             >
               support@anatoflow.com
             </button>
@@ -451,7 +492,7 @@ export function NativeAccountView({
                   setShowDeletePanel((v) => !v);
                   setDeleteError(null);
                 }}
-                className="text-xs font-semibold text-[#BB4D4D] hover:underline"
+                className="inline-flex min-h-[40px] items-center rounded-full px-3 text-xs font-semibold text-[#BB4D4D] hover:bg-[#F9ECEC]"
               >
                 {showDeletePanel
                   ? isZh
@@ -493,7 +534,7 @@ export function NativeAccountView({
                 <button
                   type="submit"
                   disabled={deleting}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#A33D3D] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#8B2F2F] disabled:opacity-50"
+                  className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full bg-[#A33D3D] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#8B2F2F] disabled:opacity-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>

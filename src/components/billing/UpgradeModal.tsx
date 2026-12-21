@@ -871,7 +871,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#1F1B18]/65 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-[#1F1B18]/65 p-2.5 backdrop-blur-sm sm:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeUpgradeModal();
       }}
@@ -880,8 +880,8 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
       aria-label={lang === 'zh' ? '升级 AnatoFlow 专业版' : 'Upgrade AnatoFlow'}
     >
       <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#E7E1DD] bg-[#F8F7F6] shadow-2xl">
-        {/* Top Editorial Header */}
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E7E1DD] bg-white px-5 py-4 sm:px-7">
+        {/* Sticky Top Editorial Header */}
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E7E1DD] bg-white px-4 py-3.5 sm:px-7 sm:py-4">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F9ECEC] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#BB4D4D]">
@@ -901,7 +901,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </span>
               )}
             </div>
-            <h2 className="mt-1.5 text-lg font-extrabold tracking-tight text-[#211D1B] sm:text-xl">
+            <h2 className="mt-1.5 text-base font-extrabold tracking-tight text-[#211D1B] sm:text-xl">
               {lang === 'zh'
                 ? '一次性买断完整动态解剖工作室'
                 : 'Unlock the Full Living Biomechanics Studio'}
@@ -913,7 +913,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             <span className="hidden rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1 font-mono text-[11px] font-semibold text-[#5E5853] sm:inline-flex">
               {currency === 'CNY' ? 'RMB ¥' : 'USD $'}
             </span>
@@ -921,7 +921,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
             <button
               type="button"
               onClick={closeUpgradeModal}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] transition-colors hover:border-[#211D1B]/30 hover:text-[#211D1B]"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] transition-colors hover:border-[#211D1B]/30 hover:text-[#211D1B]"
               aria-label={lang === 'zh' ? '关闭弹窗' : 'Close'}
             >
               <X className="h-4 w-4" />
@@ -930,7 +930,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
         </div>
 
         {/* Scrollable Body */}
-        <div className="overflow-y-auto px-5 py-5 sm:px-7">
+        <div className="flex-1 overflow-y-auto px-4 py-4 sm:px-7 sm:py-5">
           {/* Plan Cards */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Pro Plan */}
@@ -956,7 +956,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                     <Award className="h-3 w-3" />
                     {lang === 'zh' ? '最受欢迎 · 个人买断' : 'MOST POPULAR · LIFETIME'}
                   </span>
-                  {appliedDiscount && !isSprint14Selected && (
+                  {!androidNative && appliedDiscount && !isSprint14Selected && (
                     <span className="rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
                       已抵扣 ¥{appliedDiscount.discountRmb}
                     </span>
@@ -983,12 +983,12 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                         ? `¥${pricingSummary.pro.finalRmb}`
                         : `$${pricingSummary.pro.finalUsd}`}
                   </span>
-                  {!isSprint14Selected && pricingSummary.pro.hasDiscount && currency === 'CNY' && (
-                    <span className="font-mono text-sm text-[#8E8781] line-through tabular-nums">
+                  {!androidNative && !isSprint14Selected && pricingSummary.pro.hasDiscount && currency === 'CNY' && (
+                    <span className="font-mono text-sm text-[#6E6761] line-through tabular-nums">
                       ¥{pricingSummary.pro.rmb}
                     </span>
                   )}
-                  <span className="font-mono text-sm text-[#8E8781] line-through tabular-nums">
+                  <span className="font-mono text-sm text-[#6E6761] line-through tabular-nums">
                     {isSprint14Selected
                       ? currency === 'CNY'
                         ? `¥${EXAM_SPRINT_PRICING.rmbOriginal}`
@@ -1009,15 +1009,15 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </ul>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E1DD]/80 pt-3 text-[11px] font-semibold">
-                <div className="inline-flex rounded-full border border-[#E7E1DD] bg-[#F8F7F6] p-0.5">
+              <div className="mt-4 flex flex-col gap-2 border-t border-[#E7E1DD]/80 pt-3 text-[11px] font-semibold sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                <div className="grid w-full grid-cols-2 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] p-0.5 sm:inline-flex sm:w-auto">
                   <button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleSelectDuration('sprint14');
                     }}
-                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
+                    className={`min-h-[36px] rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
                       selectedPlan === 'pro' && durationMode === 'sprint14'
                         ? 'bg-[#BB4D4D] text-white'
                         : 'text-[#5E5853] hover:text-[#211D1B]'
@@ -1026,7 +1026,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                     {currency === 'CNY'
                       ? `期末 14 天冲刺 ¥${EXAM_SPRINT_PRICING.rmb}`
                       : lang === 'zh'
-                        ? `期末 14 天冲刺 $${EXAM_SPRINT_PRICING.usd}`
+                        ? `14 天冲刺 $${EXAM_SPRINT_PRICING.usd}`
                         : `14-Day Sprint $${EXAM_SPRINT_PRICING.usd}`}
                   </button>
                   <button
@@ -1035,7 +1035,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                       e.stopPropagation();
                       handleSelectDuration('lifetime');
                     }}
-                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
+                    className={`min-h-[36px] rounded-full px-2.5 py-1 text-[10px] font-bold transition ${
                       selectedPlan === 'pro' && durationMode === 'lifetime'
                         ? 'bg-[#211D1B] text-white'
                         : 'text-[#5E5853] hover:text-[#211D1B]'
@@ -1048,7 +1048,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                         : `Lifetime $${pricingSummary.pro.finalUsd}`}
                   </button>
                 </div>
-                <span className="font-mono text-[#8E8781]">
+                <span className="font-mono text-[#6E6761]">
                   {isSprint14Selected
                     ? lang === 'zh'
                       ? '14 天到期不续费'
@@ -1083,7 +1083,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                     <Crown className="h-3 w-3" />
                     {lang === 'zh' ? '讲师 · 商用授权' : 'COMMERCIAL · EDUCATORS'}
                   </span>
-                  {appliedDiscount && !isSprint14Selected && (
+                  {!androidNative && appliedDiscount && !isSprint14Selected && (
                     <span className="rounded-full bg-[#EAF6EF] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
                       已抵扣 ¥{appliedDiscount.discountRmb}
                     </span>
@@ -1100,12 +1100,12 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                       ? `¥${pricingSummary.creator.finalRmb}`
                       : `$${pricingSummary.creator.finalUsd}`}
                   </span>
-                  {pricingSummary.creator.hasDiscount && currency === 'CNY' && (
-                    <span className="font-mono text-sm text-[#8E8781] line-through tabular-nums">
+                  {!androidNative && pricingSummary.creator.hasDiscount && currency === 'CNY' && (
+                    <span className="font-mono text-sm text-[#6E6761] line-through tabular-nums">
                       ¥{pricingSummary.creator.rmb}
                     </span>
                   )}
-                  <span className="font-mono text-sm text-[#8E8781] line-through tabular-nums">
+                  <span className="font-mono text-sm text-[#6E6761] line-through tabular-nums">
                     {currency === 'CNY'
                       ? `¥${pricingSummary.creator.rmbOriginal}`
                       : `$${pricingSummary.creator.usdOriginal}`}
@@ -1122,12 +1122,12 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                 </ul>
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-[#E7E1DD]/80 pt-3 text-[11px] font-semibold">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E1DD]/80 pt-3 text-[11px] font-semibold">
                 <span
                   className={
                     selectedPlan === 'creator'
                       ? 'text-[#211D1B]'
-                      : 'text-[#8E8781]'
+                      : 'text-[#6E6761]'
                   }
                 >
                   {selectedPlan === 'creator'
@@ -1138,7 +1138,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                       ? '点击选择 Creator 商用版'
                       : 'Click to select Creator'}
                 </span>
-                <span className="font-mono text-[#8E8781]">
+                <span className="font-mono text-[#6E6761]">
                   {lang === 'zh' ? '含教学/视频商用许可' : 'Commercial rights'}
                 </span>
               </div>
@@ -1189,7 +1189,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                   value={discountInput}
                   onChange={(e) => setDiscountInput(e.target.value.toUpperCase())}
                   placeholder="BSU2026"
-                  className="w-36 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1.5 font-mono text-xs font-semibold uppercase text-[#211D1B] placeholder:text-[#8E8781] focus:border-[#BB4D4D] focus:bg-white focus:outline-none sm:w-40"
+                  className="w-36 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1.5 font-mono text-xs font-semibold uppercase text-[#211D1B] placeholder:text-[#6E6761] focus:border-[#BB4D4D] focus:bg-white focus:outline-none sm:w-40"
                 />
                 <button
                   type="button"
@@ -1363,7 +1363,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
             </div>
             )}
 
-            <div className="p-5">
+            <div className="p-4 sm:p-5">
               {/* Native Android Google Play Billing Tab */}
               {androidNative && activeTab === 'google_play' && (
                 <div className="mx-auto max-w-xl rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-5">
@@ -1553,7 +1553,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                           <span className="font-mono text-2xl font-extrabold tabular-nums text-[#BB4D4D]">
                             {displayPrice}
                           </span>
-                          <span className="font-mono text-xs text-[#8E8781] line-through">
+                          <span className="font-mono text-xs text-[#6E6761] line-through">
                             {displayOriginal}
                           </span>
                         </div>
@@ -1600,7 +1600,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                             <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#BB4D4D]" />
                             <span>正在等待爱发电付款回调（订单 {afdianCheckout.order.outTradeNo}）</span>
                           </span>
-                          <span className="font-mono text-[10px] text-[#8E8781]">每 3 秒自动检测</span>
+                          <span className="font-mono text-[10px] text-[#6E6761]">每 3 秒自动检测</span>
                         </div>
 
                         <div className="flex flex-wrap gap-2">
@@ -1647,7 +1647,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                           </span>
                           <ExternalLink className="h-4 w-4" />
                         </button>
-                        <p className="text-center text-[11px] text-[#8E8781]">
+                        <p className="text-center text-[11px] text-[#6E6761]">
                           下单页已自动填入您的注册邮箱，支付完成后本页面将在 3–10 秒内自动开通；也可联系「人工扫码」备选。
                         </p>
                       </div>
@@ -1662,7 +1662,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                   {/* Left: Login-gated Dual-QR WeChat & Alipay Cashier */}
                   <div className="rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-4 md:col-span-5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[10px] font-semibold text-[#8E8781]">
+                      <span className="font-mono text-[10px] font-semibold text-[#6E6761]">
                         人工核验开通（约 5–15 分钟）
                       </span>
                       <span className="rounded-full bg-[#EAF6EF] px-2 py-0.5 font-mono text-[10px] font-bold text-[#2E8B57]">
@@ -1729,7 +1729,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
 
                           <div className="mt-2.5 flex items-center justify-between gap-1.5 rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] px-2.5 py-1.5 text-left">
                             <div className="min-w-0">
-                              <span className="block font-mono text-[9px] uppercase text-[#8E8781]">
+                              <span className="block font-mono text-[9px] uppercase text-[#6E6761]">
                                 转账备注填此注册邮箱
                               </span>
                               <span className="block truncate font-mono text-[11px] font-semibold text-[#211D1B]">
@@ -1808,7 +1808,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                           <span className="font-mono text-2xl font-extrabold tabular-nums text-[#BB4D4D]">
                             {displayPrice}
                           </span>
-                          <span className="font-mono text-xs text-[#8E8781] line-through">
+                          <span className="font-mono text-xs text-[#6E6761] line-through">
                             {displayOriginal}
                           </span>
                         </div>
@@ -1875,7 +1875,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                             value={payerNote}
                             onChange={(e) => setPayerNote(e.target.value)}
                             placeholder="例如：微信昵称张三 / 付款单号后4位 8832"
-                            className="mt-1.5 w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] px-3.5 py-2.5 text-xs text-[#211D1B] placeholder:text-[#8E8781] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
+                            className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] px-3.5 py-2.5 text-xs text-[#211D1B] placeholder:text-[#6E6761] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
                           />
                         </div>
 
@@ -1980,16 +1980,20 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                             setRedeemInput(e.target.value.toUpperCase())
                           }
                           placeholder={
-                            isZh
-                              ? '输入激活码，例如 BSU-TRY7-2026'
-                              : 'Enter activation code, e.g. ANATO-PRO-XXXX'
+                            androidNative
+                              ? isZh
+                                ? '输入激活码，例如 ANATO-PRO-XXXX'
+                                : 'Enter activation code, e.g. ANATO-PRO-XXXX'
+                              : isZh
+                                ? '输入激活码，例如 BSU-TRY7-2026'
+                                : 'Enter activation code, e.g. ANATO-PRO-XXXX'
                           }
-                          className="flex-1 rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] px-4 py-2.5 font-mono text-xs font-semibold uppercase text-[#211D1B] placeholder:text-[#8E8781] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
+                          className="min-h-[44px] flex-1 rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] px-4 py-2.5 font-mono text-xs font-semibold uppercase text-[#211D1B] placeholder:text-[#6E6761] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
                         />
                         <button
                           type="submit"
                           disabled={redeeming}
-                          className="rounded-xl bg-[#211D1B] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#3A3431] disabled:opacity-50"
+                          className="min-h-[44px] rounded-xl bg-[#211D1B] px-5 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#3A3431] disabled:opacity-50"
                         >
                           {redeeming
                             ? isZh
@@ -2170,7 +2174,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                           <span className="font-mono text-2xl font-extrabold tabular-nums text-[#BB4D4D]">
                             {displayPrice}
                           </span>
-                          <span className="font-mono text-xs text-[#8E8781] line-through">
+                          <span className="font-mono text-xs text-[#6E6761] line-through">
                             {displayOriginal}
                           </span>
                         </div>
@@ -2220,7 +2224,7 @@ export function UpgradeModal({ lang }: UpgradeModalProps) {
                               {creemCheckout.order.outTradeNo})
                             </span>
                           </span>
-                          <span className="font-mono text-[10px] text-[#8E8781]">
+                          <span className="font-mono text-[10px] text-[#6E6761]">
                             Checking every 3s
                           </span>
                         </div>

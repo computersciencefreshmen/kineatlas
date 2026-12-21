@@ -230,7 +230,7 @@ function buildHomepageRootHtml({ lang, tissues, chapters, freeTissueIds, faqs, e
         : 'Pro';
       const ch = String(t.chapterId).padStart(2, '0');
       return `          <article class="rounded-xl border border-[#E7E1DD] bg-white p-4">
-            <div class="flex items-center justify-between gap-2 text-xs text-[#8E8781]">
+            <div class="flex items-center justify-between gap-2 text-xs text-[#6E6761]">
               <span>Ch.${ch} · ${escapeHtml(getCategoryLabel(t.category, lang))}</span>
               <span>${escapeHtml(tier)}</span>
             </div>
@@ -279,15 +279,15 @@ function buildHomepageRootHtml({ lang, tissues, chapters, freeTissueIds, faqs, e
 
   return `<div class="min-h-screen bg-white text-[#211D1B]">
       <header class="border-b border-[#E7E1DD] bg-[#F8F7F6]">
-        <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-          <a href="${isZh ? '/zh' : '/'}" class="text-lg font-extrabold tracking-tight text-[#211D1B]">
-            Anato<span class="text-[#BB4D4D]">Flow</span>${isZh ? ' · 肌动流' : ''}
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:py-4">
+          <a href="${isZh ? '/zh' : '/'}" class="inline-flex min-h-[36px] items-center text-lg font-extrabold tracking-tight text-[#211D1B]">
+            <span>Anato<span class="text-[#BB4D4D]">Flow</span>${isZh ? ' · 肌动流' : ''}</span>
           </a>
-          <nav aria-label="Primary" class="flex items-center gap-4 text-sm font-semibold">
-            <a href="#studio" class="text-[#5E5853] hover:text-[#BB4D4D]">${isZh ? '动态工作室' : 'Interactive Studio'}</a>
-            <a href="#chapters" class="text-[#5E5853] hover:text-[#BB4D4D]">${isZh ? '15 章大纲' : '15 Chapters'}</a>
-            <a href="#faq" class="text-[#5E5853] hover:text-[#BB4D4D]">FAQ</a>
-            <a href="${altHref}" class="rounded-full border border-[#E7E1DD] bg-white px-3 py-1 text-xs text-[#211D1B]">${altLabel}</a>
+          <nav aria-label="Primary" class="flex flex-wrap items-center gap-2 text-sm font-semibold sm:gap-4">
+            <a href="#studio" class="inline-flex min-h-[36px] items-center text-[#5E5853] hover:text-[#BB4D4D]">${isZh ? '动态工作室' : 'Interactive Studio'}</a>
+            <a href="#chapters" class="inline-flex min-h-[36px] items-center text-[#5E5853] hover:text-[#BB4D4D]">${isZh ? '15 章大纲' : '15 Chapters'}</a>
+            <a href="#faq" class="inline-flex min-h-[36px] items-center text-[#5E5853] hover:text-[#BB4D4D]">FAQ</a>
+            <a href="${altHref}" class="inline-flex min-h-[36px] items-center rounded-full border border-[#E7E1DD] bg-white px-3 text-xs text-[#211D1B]">${altLabel}</a>
           </nav>
         </div>
       </header>
@@ -407,19 +407,19 @@ function buildTissueRootHtml({ tissue, lang, chapters, tissues, freeTissueIds, f
 
   return `<div class="min-h-screen bg-white text-[#211D1B]">
       <header class="border-b border-[#E7E1DD] bg-[#F8F7F6]">
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2.5 px-4 py-3 sm:gap-3 sm:py-4">
           <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs font-medium text-[#5E5853]">
-            <a href="${homeHref}" class="font-bold text-[#211D1B] hover:text-[#BB4D4D]">AnatoFlow${isZh ? ' 肌动流' : ''}</a>
+            <a href="${homeHref}" class="inline-flex min-h-[36px] items-center font-bold text-[#211D1B] hover:text-[#BB4D4D]">AnatoFlow${isZh ? ' 肌动流' : ''}</a>
             <span>/</span>
             <span>${isZh ? `第 ${chCode} 章` : `Chapter ${chCode}`}${chapter ? `: ${escapeHtml(chapter.title[lang])}` : ''}</span>
             <span>/</span>
             <span class="font-semibold text-[#BB4D4D]">${escapeHtml(tissue.name[lang])}</span>
           </nav>
-          <div class="flex items-center gap-2 text-xs font-semibold">
-            <a href="${altLangHref}" class="rounded-full border border-[#E7E1DD] bg-white px-3 py-1 text-[#211D1B]">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+            <a href="${altLangHref}" class="inline-flex min-h-[36px] items-center rounded-full border border-[#E7E1DD] bg-white px-3 text-[#211D1B]">
               ${isZh ? 'English' : '中文版'}
             </a>
-            <a href="#studio" class="rounded-full bg-[#BB4D4D] px-3.5 py-1 text-white">
+            <a href="#studio" class="inline-flex min-h-[36px] items-center rounded-full bg-[#BB4D4D] px-3.5 text-white">
               ${isZh ? '进入 60 FPS 动态工作室' : 'Open Interactive Studio'}
             </a>
           </div>
@@ -560,7 +560,7 @@ function buildExamGuideRootHtml({ guide, tissueMap, allGuides }) {
       if (!spec) return '';
       return `            <a href="/zh/anatomy/${encodeURIComponent(tid)}?ref=seo-guide" class="rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-3.5 transition hover:border-[#BB4D4D]">
               <div class="text-sm font-bold text-[#211D1B]">${escapeHtml(spec.name.zh)} →</div>
-              <div class="font-serif text-xs italic text-[#8E8781]">${escapeHtml(spec.latinName)}</div>
+              <div class="font-serif text-xs italic text-[#6E6761]">${escapeHtml(spec.latinName)}</div>
               <p class="mt-1 text-xs text-[#5E5853]">${escapeHtml(spec.tagline.zh)}</p>
             </a>`;
     })
@@ -580,22 +580,22 @@ function buildExamGuideRootHtml({ guide, tissueMap, allGuides }) {
     .filter((g) => g.slug !== guide.slug)
     .map(
       (g) =>
-        `<a href="/zh/guides/${encodeURIComponent(g.slug)}" class="rounded-lg border border-[#E7E1DD] bg-white px-3 py-1.5 text-xs font-medium text-[#211D1B] hover:border-[#BB4D4D]">${escapeHtml(g.h1.split('（')[0])}</a>`,
+        `<a href="/zh/guides/${encodeURIComponent(g.slug)}" class="inline-flex min-h-[36px] items-center rounded-lg border border-[#E7E1DD] bg-white px-3 py-1.5 text-xs font-medium text-[#211D1B] hover:border-[#BB4D4D]">${escapeHtml(g.h1.split('（')[0])}</a>`,
     )
     .join('\n          ');
 
   return `<div class="min-h-screen bg-[#FAF8F5] text-[#211D1B]">
-      <header class="border-b border-[#E7E1DD] bg-white/95 px-6 py-4">
-        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-          <a href="/zh?ref=seo-guide" class="text-base font-extrabold tracking-tight text-[#211D1B]">Anato<span class="text-[#BB4D4D]">Flow</span> 肌动流 · 运动解剖专题</a>
-          <nav class="flex flex-wrap items-center gap-3 text-xs font-semibold">
-            <a href="/zh?ref=seo-guide" class="text-[#5E5853] hover:text-[#BB4D4D]">中文首页图谱</a>
-            <a href="/zh?ref=seo-guide#exam-quiz" class="rounded-full border border-[#E7E1DD] px-3 py-1 text-[#211D1B] hover:border-[#BB4D4D]">50 题期末自测</a>
-            <a href="/zh/anatomy/biceps-brachii?ref=seo-guide" class="rounded-full bg-[#BB4D4D] px-3.5 py-1.5 text-white hover:bg-[#A33D3D]">打开 60fps 动态工作室 →</a>
+      <header class="border-b border-[#E7E1DD] bg-white/95 px-4 py-2.5 sm:px-6 sm:py-4">
+        <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 sm:gap-3">
+          <a href="/zh?ref=seo-guide" class="inline-flex min-h-[36px] items-center text-sm font-extrabold tracking-tight text-[#211D1B] sm:text-base"><span>Anato<span class="text-[#BB4D4D]">Flow</span> 肌动流 · 运动解剖专题</span></a>
+          <nav class="flex flex-wrap items-center gap-1.5 text-xs font-semibold sm:gap-3">
+            <a href="/zh?ref=seo-guide" class="inline-flex min-h-[36px] items-center rounded-full px-2.5 text-[#5E5853] hover:text-[#BB4D4D]">中文首页图谱</a>
+            <a href="/zh?ref=seo-guide#exam-quiz" class="inline-flex min-h-[36px] items-center rounded-full border border-[#E7E1DD] bg-white px-3 text-[#211D1B] hover:border-[#BB4D4D]">50 题期末自测</a>
+            <a href="/zh/anatomy/biceps-brachii?ref=seo-guide" class="inline-flex min-h-[36px] items-center rounded-full bg-[#BB4D4D] px-3 text-white hover:bg-[#A33D3D]">打开 60fps 动态工作室 →</a>
           </nav>
         </div>
       </header>
-      <main class="mx-auto max-w-5xl space-y-6 px-6 py-10">
+      <main class="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
         <section class="rounded-2xl border border-[#E7E1DD] bg-white p-6 shadow-sm sm:p-8">
           <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#BB4D4D]">${escapeHtml(guide.badge)}</span>
           <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-[#211D1B] sm:text-3xl">${escapeHtml(guide.h1)}</h1>
@@ -604,8 +604,8 @@ function buildExamGuideRootHtml({ guide, tissueMap, allGuides }) {
             标准答题踩分公式：${escapeHtml(guide.examFormula)}
           </div>
           <div class="mt-5 flex flex-wrap gap-3">
-            <a href="/zh?ref=seo-guide#exam-quiz" class="rounded-full bg-[#BB4D4D] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#A33D3D]">免费做 50 题期末自测 &amp; 领 A4 速记 PDF →</a>
-            <a href="/zh?ref=bsu-wall" class="rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-5 py-2.5 text-xs font-bold text-[#211D1B] hover:border-[#211D1B]">注册秒送 3 天全站 16 组 Pro（校园价 ¥69）</a>
+            <a href="/zh?ref=seo-guide#exam-quiz" class="inline-flex min-h-[40px] items-center rounded-full bg-[#BB4D4D] px-5 py-2 text-xs font-bold text-white hover:bg-[#A33D3D]">免费做 50 题期末自测 &amp; 领 A4 速记 PDF →</a>
+            <a href="/zh?ref=bsu-wall" class="inline-flex min-h-[40px] items-center rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-5 py-2 text-xs font-bold text-[#211D1B] hover:border-[#211D1B]">注册秒送 3 天全站 16 组 Pro（校园价 ¥69）</a>
           </div>
         </section>
 
@@ -824,39 +824,39 @@ function buildLegalPageRootHtml(page) {
     const active = item.slug === page.slug;
     return `<a href="/${item.slug}" class="${
       active
-        ? 'rounded-full bg-[#211D1B] px-3 py-1 text-white'
-        : 'rounded-full border border-[#E7E1DD] bg-white px-3 py-1 text-[#5E5853] hover:border-[#BB4D4D] hover:text-[#BB4D4D]'
+        ? 'inline-flex min-h-[36px] items-center rounded-full bg-[#211D1B] px-3 text-white'
+        : 'inline-flex min-h-[36px] items-center rounded-full border border-[#E7E1DD] bg-white px-3 text-[#5E5853] hover:border-[#BB4D4D] hover:text-[#BB4D4D]'
     }">${escapeHtml(item.h1.split(' / ')[0])}</a>`;
   }).join('\n            ');
 
   return `<div class="min-h-screen bg-[#FAF8F5] text-[#211D1B]">
-      <header class="border-b border-[#E7E1DD] bg-white/95 px-6 py-4">
-        <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
-          <a href="/" class="text-base font-extrabold tracking-tight text-[#211D1B]">Anato<span class="text-[#BB4D4D]">Flow</span> · Legal &amp; Compliance</a>
-          <nav class="flex flex-wrap items-center gap-2 text-xs font-semibold">
-            <a href="/" class="text-[#5E5853] hover:text-[#BB4D4D]">English Atlas</a>
-            <a href="/zh" class="text-[#5E5853] hover:text-[#BB4D4D]">中文首页</a>
+      <header class="border-b border-[#E7E1DD] bg-white/95 px-4 py-2.5 sm:px-6 sm:py-4">
+        <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 sm:gap-3">
+          <a href="/" class="inline-flex min-h-[36px] items-center text-sm font-extrabold tracking-tight text-[#211D1B] sm:text-base"><span>Anato<span class="text-[#BB4D4D]">Flow</span> · Legal &amp; Compliance</span></a>
+          <nav class="flex flex-wrap items-center gap-1.5 text-xs font-semibold sm:gap-2">
+            <a href="/" class="inline-flex min-h-[36px] items-center rounded-full px-2.5 text-[#5E5853] hover:text-[#BB4D4D]">English Atlas</a>
+            <a href="/zh" class="inline-flex min-h-[36px] items-center rounded-full px-2.5 text-[#5E5853] hover:text-[#BB4D4D]">中文首页</a>
             ${legalNavLinks}
           </nav>
         </div>
       </header>
-      <main class="mx-auto max-w-4xl space-y-6 px-6 py-10">
+      <main class="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
         <section class="rounded-2xl border border-[#E7E1DD] bg-white p-6 shadow-sm sm:p-8">
           <span class="font-mono text-xs font-bold uppercase tracking-wider text-[#BB4D4D]">${escapeHtml(page.badge)}</span>
           <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-[#211D1B] sm:text-3xl">${escapeHtml(page.h1)}</h1>
-          <p class="mt-2 font-mono text-xs text-[#8E8781]">Last updated: ${escapeHtml(page.updatedDate)} · Contact: <a href="mailto:support@anatoflow.com" class="font-semibold text-[#BB4D4D] hover:underline">support@anatoflow.com</a></p>
+          <p class="mt-2 font-mono text-xs text-[#6E6761]">Last updated: ${escapeHtml(page.updatedDate)} · Contact: <a href="mailto:support@anatoflow.com" class="font-semibold text-[#BB4D4D] hover:underline">support@anatoflow.com</a></p>
           <p class="mt-4 text-sm leading-relaxed text-[#5E5853] sm:text-base">${escapeHtml(page.intro)}</p>
         </section>
 ${sectionsHtml}
       </main>
-      <footer class="border-t border-[#E7E1DD] bg-white px-6 py-6 text-xs text-[#5E5853]">
+      <footer class="border-t border-[#E7E1DD] bg-white px-4 py-6 text-xs text-[#5E5853] sm:px-6">
         <div class="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-4">
           <span>© ${new Date().getFullYear()} AnatoFlow · Support: <a href="mailto:support@anatoflow.com" class="font-semibold text-[#BB4D4D] hover:underline">support@anatoflow.com</a></span>
-          <div class="flex flex-wrap items-center gap-4">
-            <a href="/privacy" class="hover:text-[#BB4D4D]">Privacy Policy</a>
-            <a href="/terms" class="hover:text-[#BB4D4D]">Terms of Service</a>
-            <a href="/refund" class="hover:text-[#BB4D4D]">Refund Policy</a>
-            <a href="/delete-account" class="hover:text-[#BB4D4D]">Account Deletion</a>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <a href="/privacy" class="inline-flex min-h-[36px] items-center hover:text-[#BB4D4D]">Privacy Policy</a>
+            <a href="/terms" class="inline-flex min-h-[36px] items-center hover:text-[#BB4D4D]">Terms of Service</a>
+            <a href="/refund" class="inline-flex min-h-[36px] items-center hover:text-[#BB4D4D]">Refund Policy</a>
+            <a href="/delete-account" class="inline-flex min-h-[36px] items-center hover:text-[#BB4D4D]">Account Deletion</a>
           </div>
         </div>
       </footer>

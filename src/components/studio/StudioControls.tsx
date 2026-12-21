@@ -119,7 +119,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
   return (
     <div className="rounded-xl border border-[#E7E1DD] bg-[#F8F7F6] p-3.5 sm:p-4 space-y-3.5">
       {/* Row 1: Transport, 60-frame scrubber, and Speed */}
-      <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:flex-nowrap sm:gap-3">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
@@ -133,7 +133,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
                   ? '播放动画'
                   : 'Play motion'
             }
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
               isPlaying
                 ? 'bg-[#211D1B] text-white hover:bg-[#37312E]'
                 : 'bg-[#BB4D4D] text-white hover:bg-[#A33D3D]'
@@ -158,7 +158,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
               onStepFrame(-1);
             }}
             title={lang === 'zh' ? '上一帧 (-1)' : 'Step back 1 frame (-1)'}
-            className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-[#E7E1DD] bg-white px-2 text-xs font-mono font-medium text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F7F2EF]"
+            className="inline-flex min-h-[38px] items-center gap-0.5 rounded-lg border border-[#E7E1DD] bg-white px-2.5 text-xs font-mono font-medium text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F7F2EF]"
           >
             <ChevronLeft className="h-3.5 w-3.5 text-[#5E5853]" />
             <span>-1</span>
@@ -171,7 +171,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
               onStepFrame(1);
             }}
             title={lang === 'zh' ? '下一帧 (+1)' : 'Step forward 1 frame (+1)'}
-            className="inline-flex h-8 items-center gap-0.5 rounded-lg border border-[#E7E1DD] bg-white px-2 text-xs font-mono font-medium text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F7F2EF]"
+            className="inline-flex min-h-[38px] items-center gap-0.5 rounded-lg border border-[#E7E1DD] bg-white px-2.5 text-xs font-mono font-medium text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F7F2EF]"
           >
             <span>+1</span>
             <ChevronRight className="h-3.5 w-3.5 text-[#5E5853]" />
@@ -179,7 +179,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
         </div>
 
         {/* Scrubber */}
-        <div className="flex min-w-[180px] flex-1 items-center gap-2.5 rounded-lg border border-[#E7E1DD] bg-white px-3 py-1.5">
+        <div className="order-last flex min-h-[38px] w-full basis-full items-center gap-2.5 rounded-lg border border-[#E7E1DD] bg-white px-3 py-1.5 sm:order-none sm:w-auto sm:min-w-[160px] sm:flex-1 sm:basis-auto">
           <input
             type="range"
             min={0}
@@ -197,7 +197,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
 
         {/* Speed selector */}
         <div
-          className="flex items-center rounded-lg border border-[#E7E1DD] bg-white p-0.5"
+          className="flex shrink-0 items-center rounded-lg border border-[#E7E1DD] bg-white p-0.5"
           role="group"
           aria-label={lang === 'zh' ? '播放速度' : 'Playback speed'}
         >
@@ -208,7 +208,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
                 key={opt}
                 type="button"
                 onClick={() => onSpeedChange(opt)}
-                className={`rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-colors tabular-nums ${
+                className={`inline-flex min-h-[38px] items-center justify-center rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-colors tabular-nums ${
                   active
                     ? 'bg-[#211D1B] text-white'
                     : 'text-[#5E5853] hover:bg-[#F7F2EF] hover:text-[#211D1B]'
@@ -223,12 +223,12 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
 
       {/* Row 2: Contraction Mode + Export */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E7E1DD]/80 pt-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8E8781]">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6761]">
             {lang === 'zh' ? '力学模式' : 'Mode'}
           </span>
 
-          <div className="flex items-center rounded-lg border border-[#E7E1DD] bg-white p-0.5">
+          <div className="flex max-w-full flex-wrap items-center rounded-lg border border-[#E7E1DD] bg-white p-0.5">
             {MODE_OPTIONS.map((item) => {
               const isModeLocked =
                 !isPro &&
@@ -252,17 +252,17 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
                     void triggerHaptic('selection');
                     onModeChange(item.id);
                   }}
-                  className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                  className={`inline-flex min-h-[38px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                     !supportsContractionModes
-                      ? 'cursor-not-allowed text-[#8E8781]/60'
+                      ? 'cursor-not-allowed text-[#6E6761]/70'
                       : isModeLocked
-                        ? 'text-[#8E8781] hover:bg-[#F7F2EF] hover:text-[#211D1B]'
+                        ? 'text-[#6E6761] hover:bg-[#F7F2EF] hover:text-[#211D1B]'
                         : active
                           ? 'bg-[#BB4D4D] text-white shadow-sm'
                           : 'text-[#5E5853] hover:bg-[#F7F2EF] hover:text-[#211D1B]'
                   }`}
                 >
-                  {isModeLocked && <Lock className="h-3 w-3 text-[#8E8781]" />}
+                  {isModeLocked && <Lock className="h-3 w-3 text-[#6E6761]" />}
                   <span>{lang === 'zh' ? item.zh : item.en}</span>
                 </button>
               );
@@ -270,8 +270,8 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
           </div>
 
           {!supportsContractionModes && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#F7F2EF] px-2 py-1 text-[11px] text-[#5E5853]">
-              <Lock className="h-3 w-3 text-[#8E8781]" />
+            <span className="inline-flex min-h-[38px] items-center gap-1 rounded-md bg-[#F7F2EF] px-2.5 py-1 text-[11px] text-[#5E5853]">
+              <Lock className="h-3 w-3 text-[#6E6761]" />
               {lang === 'zh'
                 ? '该组织采用固有生理节律周期'
                 : 'Intrinsic cycle (non-voluntary / structural)'}
@@ -291,7 +291,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
                     : 'Upgrade to Pro for watermark-free PNG / SVG export',
                 )
               }
-              className="inline-flex items-center gap-1 rounded-md border border-[#BB4D4D]/25 bg-[#F9ECEC] px-2 py-1 text-[10px] font-semibold text-[#BB4D4D] transition-colors hover:bg-[#F5DFDF]"
+              className="inline-flex min-h-[38px] items-center gap-1 rounded-md border border-[#BB4D4D]/25 bg-[#F9ECEC] px-2.5 py-1 text-[10px] font-semibold text-[#BB4D4D] transition-colors hover:bg-[#F5DFDF]"
             >
               <Lock className="h-2.5 w-2.5" />
               <span>{lang === 'zh' ? 'Pro 无水印' : 'Pro Clean'}</span>
@@ -300,7 +300,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
           <button
             type="button"
             onClick={onExportPng}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E1DD] bg-white px-2.5 py-1.5 text-xs font-medium text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F7F2EF]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E7E1DD] bg-white px-3 py-1.5 text-xs font-medium text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F7F2EF]"
           >
             <Download className="h-3.5 w-3.5 text-[#5E5853]" />
             <span className="font-mono text-[11px]">PNG</span>
@@ -308,7 +308,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
           <button
             type="button"
             onClick={onExportSvg}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E1DD] bg-white px-2.5 py-1.5 text-xs font-medium text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F7F2EF]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E7E1DD] bg-white px-3 py-1.5 text-xs font-medium text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F7F2EF]"
           >
             <Download className="h-3.5 w-3.5 text-[#5E5853]" />
             <span className="font-mono text-[11px]">SVG</span>
@@ -319,7 +319,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
       {/* Row 3: 6 Layer Toggles + Reset */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E7E1DD]/80 pt-3">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-[#8E8781]">
+          <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-[#6E6761]">
             {lang === 'zh' ? '图层' : 'Layers'}
           </span>
           {LAYER_CHIPS.map((chip) => {
@@ -342,12 +342,12 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
                   void triggerHaptic('selection');
                   onToggleLayer(chip.key);
                 }}
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all ${
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all ${
                   isLayerLocked
-                    ? 'border-[#E7E1DD] bg-[#F8F7F6] text-[#8E8781] hover:border-[#BB4D4D]/35 hover:text-[#211D1B]'
+                    ? 'border-[#E7E1DD] bg-[#F8F7F6] text-[#6E6761] hover:border-[#BB4D4D]/35 hover:text-[#211D1B]'
                     : active
                       ? 'border-[#211D1B]/25 bg-white text-[#211D1B] shadow-sm'
-                      : 'border-[#E7E1DD] bg-transparent text-[#8E8781] hover:bg-white/60 hover:text-[#5E5853]'
+                      : 'border-[#E7E1DD] bg-transparent text-[#6E6761] hover:bg-white/60 hover:text-[#5E5853]'
                 }`}
               >
                 <span className="inline-flex items-center -space-x-1">
@@ -363,7 +363,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
                   ))}
                 </span>
                 <span>{lang === 'zh' ? chip.zh : chip.en}</span>
-                {isLayerLocked && <Lock className="h-3 w-3 text-[#8E8781]" />}
+                {isLayerLocked && <Lock className="h-3 w-3 text-[#6E6761]" />}
               </button>
             );
           })}
@@ -372,7 +372,7 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
         <button
           type="button"
           onClick={onResetLayers}
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-medium text-[#5E5853] transition-colors hover:bg-white hover:text-[#211D1B]"
+          className="inline-flex min-h-[38px] items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium text-[#5E5853] transition-colors hover:bg-white hover:text-[#211D1B]"
         >
           <RotateCcw className="h-3 w-3" />
           <span>{lang === 'zh' ? '重置图层' : 'Reset'}</span>

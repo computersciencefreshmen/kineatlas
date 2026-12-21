@@ -124,7 +124,7 @@ export function AccountModal({ lang }: AccountModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-[72] flex items-center justify-center bg-[#1F1B18]/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[72] flex items-center justify-center bg-[#1F1B18]/60 p-2.5 backdrop-blur-sm sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeAccountModal();
       }}
@@ -132,30 +132,30 @@ export function AccountModal({ lang }: AccountModalProps) {
       aria-modal="true"
       aria-label={isZh ? '账号与权益管理' : 'Account & License'}
     >
-      <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E7E1DD] bg-[#FAF8F5] shadow-2xl">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 border-b border-[#E7E1DD] bg-white px-5 py-4 sm:px-6">
-          <div>
+      <div className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[#E7E1DD] bg-[#FAF8F5] shadow-2xl">
+        {/* Sticky Header */}
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#E7E1DD] bg-white px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="min-w-0 flex-1">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F9ECEC] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#BB4D4D]">
-              <UserCheck className="h-3 w-3" />
+              <UserCheck className="h-3 w-3 shrink-0" />
               {isZh ? '我的账号 · ANATOFLOW' : 'MY ACCOUNT · ANATOFLOW'}
             </span>
-            <h2 className="mt-1.5 text-lg font-extrabold text-[#211D1B]">
+            <h2 className="mt-1.5 truncate text-lg font-extrabold text-[#211D1B]">
               {user.nickname}
             </h2>
-            <p className="font-mono text-xs text-[#8E8781]">{user.email}</p>
+            <p className="truncate font-mono text-xs text-[#6E6761]">{user.email}</p>
           </div>
           <button
             type="button"
             onClick={closeAccountModal}
             aria-label={isZh ? '关闭弹窗' : 'Close'}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] hover:text-[#211D1B]"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] transition-colors hover:text-[#211D1B]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="space-y-4 p-5 sm:p-6">
+        <div className="flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
           {/* Entitlement Card */}
           <div className="rounded-xl border border-[#E7E1DD] bg-white p-4">
             <div className="flex items-center justify-between gap-2">
@@ -174,7 +174,7 @@ export function AccountModal({ lang }: AccountModalProps) {
                     closeAccountModal();
                     openAdminModal();
                   }}
-                  className="rounded-full bg-[#211D1B] px-2.5 py-1 text-[10px] font-bold text-white"
+                  className="min-h-[32px] rounded-full bg-[#211D1B] px-3 py-1 text-[10px] font-bold text-white"
                 >
                   Admin
                 </button>
@@ -192,7 +192,7 @@ export function AccountModal({ lang }: AccountModalProps) {
                   closeAccountModal();
                   openUpgradeModal('pro');
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#A33D3D]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#A33D3D]"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>
@@ -213,7 +213,7 @@ export function AccountModal({ lang }: AccountModalProps) {
                 onClick={() => {
                   void logout();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-4 py-2 text-xs font-semibold text-[#5E5853] hover:border-[#211D1B]/30 hover:text-[#211D1B]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-4 py-2 text-xs font-semibold text-[#5E5853] hover:border-[#211D1B]/30 hover:text-[#211D1B]"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>{isZh ? '退出登录' : 'Sign Out'}</span>
@@ -225,18 +225,18 @@ export function AccountModal({ lang }: AccountModalProps) {
           {!androidNative && (
             <div className="rounded-xl border border-[#E7E1DD] bg-white p-4">
               <div className="flex items-center justify-between gap-2">
-                <div>
+                <div className="min-w-0">
                   <div className="text-xs font-bold text-[#211D1B]">
                     {isZh ? '专属推荐码（双方各得 +3 天 Pro）' : 'Your Referral Code'}
                   </div>
-                  <div className="mt-0.5 font-mono text-sm font-extrabold text-[#BB4D4D]">
+                  <div className="mt-0.5 truncate font-mono text-sm font-extrabold text-[#BB4D4D]">
                     {user.referralCode}
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleCopyReferral}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#E7E1DD] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#211D1B] hover:border-[#BB4D4D]/40"
+                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1 rounded-full border border-[#E7E1DD] bg-[#FAF8F5] px-3.5 py-1.5 text-xs font-semibold text-[#211D1B] hover:border-[#BB4D4D]/40"
                 >
                   {copiedRef ? (
                     <>
@@ -259,7 +259,7 @@ export function AccountModal({ lang }: AccountModalProps) {
             <div className="font-bold text-[#211D1B]">
               {isZh ? '条款、隐私与客服支持' : 'Legal & Support'}
             </div>
-            <div className="mt-2.5 flex flex-wrap gap-3">
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2">
               {[
                 {
                   path: 'https://anatoflow.com/privacy',
@@ -285,7 +285,7 @@ export function AccountModal({ lang }: AccountModalProps) {
                       void openExternalUrl(link.path);
                     }
                   }}
-                  className="inline-flex items-center gap-1 font-medium text-[#211D1B] hover:text-[#BB4D4D]"
+                  className="inline-flex min-h-[32px] items-center gap-1 font-medium text-[#211D1B] hover:text-[#BB4D4D]"
                 >
                   <span>{link.label}</span>
                   <ExternalLink className="h-3 w-3" />
@@ -299,7 +299,7 @@ export function AccountModal({ lang }: AccountModalProps) {
                     void openExternalUrl('mailto:support@anatoflow.com');
                   }
                 }}
-                className="font-mono font-semibold text-[#BB4D4D] hover:underline"
+                className="inline-flex min-h-[32px] items-center font-mono font-semibold text-[#BB4D4D] hover:underline"
               >
                 support@anatoflow.com
               </a>
@@ -321,7 +321,7 @@ export function AccountModal({ lang }: AccountModalProps) {
                   setShowDeletePanel((v) => !v);
                   setDeleteError(null);
                 }}
-                className="text-xs font-semibold text-[#BB4D4D] hover:underline"
+                className="min-h-[36px] px-1 text-xs font-semibold text-[#BB4D4D] hover:underline"
               >
                 {showDeletePanel
                   ? isZh
@@ -350,7 +350,7 @@ export function AccountModal({ lang }: AccountModalProps) {
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder={isZh ? '输入登录密码确认删除' : 'Enter password to confirm'}
                   required
-                  className="w-full rounded-xl border border-[#E7E1DD] bg-[#FAF8F5] px-3.5 py-2 text-xs text-[#211D1B] focus:border-[#BB4D4D] focus:outline-none"
+                  className="min-h-[42px] w-full rounded-xl border border-[#E7E1DD] bg-[#FAF8F5] px-3.5 py-2 text-xs text-[#211D1B] placeholder-[#6E6761] focus:border-[#BB4D4D] focus:outline-none"
                 />
 
                 {deleteError && (
@@ -360,7 +360,7 @@ export function AccountModal({ lang }: AccountModalProps) {
                 <button
                   type="submit"
                   disabled={deleting}
-                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-[#A33D3D] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#8B2F2F] disabled:opacity-50"
+                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-full bg-[#A33D3D] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#8B2F2F] disabled:opacity-50"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>

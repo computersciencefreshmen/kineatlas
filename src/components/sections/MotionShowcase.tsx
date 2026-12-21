@@ -73,7 +73,7 @@ export function MotionShowcase({ lang, phase: propPhase, onOpenStudio }: MotionS
     <section
       ref={sectionRef}
       id="showcase"
-      className="border-b border-[#E7E1DD] bg-white py-16 sm:py-20 lg:py-24"
+      className="border-b border-[#E7E1DD] bg-white py-12 sm:py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl">
@@ -104,7 +104,7 @@ export function MotionShowcase({ lang, phase: propPhase, onOpenStudio }: MotionS
           </p>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-6 sm:mt-10 md:grid-cols-3">
           {SHOWCASE_ITEMS.map((item) => {
             const spec = TISSUE_MAP[item.id];
             const metricVal = spec ? spec.telemetry.metricValue(phase, 'concentric') : '—';
@@ -115,9 +115,9 @@ export function MotionShowcase({ lang, phase: propPhase, onOpenStudio }: MotionS
                 key={item.id}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-[#E7E1DD] bg-[#F8F7F6] transition-all duration-200 hover:border-[#BB4D4D]/45 hover:shadow-[0_14px_34px_rgba(33,29,27,0.08)]"
               >
-                <div className="flex items-center justify-between border-b border-[#E7E1DD] bg-white px-4 py-3">
+                <div className="flex items-center justify-between gap-2 border-b border-[#E7E1DD] bg-white px-4 py-3">
                   <div className="min-w-0">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8E8781]">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6E6761]">
                       {spec?.tissueTypeLabel[lang] ?? item.id}
                     </span>
                     <h3 className="truncate text-base font-bold text-[#211D1B]">
@@ -145,7 +145,7 @@ export function MotionShowcase({ lang, phase: propPhase, onOpenStudio }: MotionS
 
                 <div className="flex flex-1 flex-col justify-between p-4">
                   <div>
-                    <p className="font-serif text-xs italic text-[#8E8781]">
+                    <p className="font-serif text-xs italic text-[#6E6761]">
                       {spec?.latinName ?? ''} · {metricLbl}
                     </p>
                     <p className="mt-2 text-xs leading-relaxed text-[#5E5853] sm:text-[13px]">
@@ -156,7 +156,7 @@ export function MotionShowcase({ lang, phase: propPhase, onOpenStudio }: MotionS
                   <button
                     type="button"
                     onClick={() => onOpenStudio(item.id)}
-                    className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E7E1DD] bg-white px-3.5 py-2 text-xs font-semibold text-[#211D1B] transition-colors group-hover:border-[#BB4D4D] group-hover:bg-[#BB4D4D] group-hover:text-white"
+                    className="mt-4 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-[#E7E1DD] bg-white px-3.5 py-2 text-xs font-semibold text-[#211D1B] transition-colors group-hover:border-[#BB4D4D] group-hover:bg-[#BB4D4D] group-hover:text-white"
                   >
                     <span>
                       {lang === 'zh' ? '在工作室中精查' : 'Open in Studio'}

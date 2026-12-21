@@ -2,6 +2,8 @@ import { useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   ClipboardCheck,
   FileText,
   Gift,
@@ -31,6 +33,7 @@ export function ExamQuizSection({
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [finished, setFinished] = useState(false);
+  const [showAllNav, setShowAllNav] = useState(false);
 
   const isZh = lang === 'zh';
   const androidNative = isAndroidNative();
@@ -98,13 +101,13 @@ export function ExamQuizSection({
           <button
             type="button"
             onClick={onOpenCheatSheet}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-bold text-[#211D1B] shadow-sm transition hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-bold text-[#211D1B] shadow-sm transition hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
           >
             <FileText className="h-3.5 w-3.5 text-[#2E8B57]" />
             <span>
               {isZh
                 ? androidNative
-                  ? '查看 / 分享 A4 速记手册'
+                  ? '查看 / 分享速记手册'
                   : '查看 / 打印 A4 速记 PDF'
                 : androidNative
                   ? 'Open Study Reference'
@@ -117,7 +120,7 @@ export function ExamQuizSection({
           {!finished ? (
             <>
               {/* Progress Bar */}
-              <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center justify-between gap-3 sm:gap-4">
                 <span className="font-mono text-xs font-bold text-[#BB4D4D]">
                   {isZh
                     ? `第 ${currentIdx + 1} / ${QUIZ_QUESTIONS.length} 题`
@@ -131,9 +134,99 @@ export function ExamQuizSection({
                     }}
                   />
                 </div>
-                <span className="font-mono text-[11px] text-[#8E8781]">
+                <span className="font-mono text-[11px] font-medium text-[#6E6761] tabular-nums">
                   {isZh ? `已对 ${correctCount}/${answeredCount}` : `${correctCount}/${answeredCount} right`}
                 </span>
+              </div>
+
+              {/* Compact 1-50 Question Jump Navigator */}
+              <div className="mt-3.5 rounded-2xl border border-[#E7E1DD] bg-[#FAF8F5] px-3 py-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-3 text-[11px] font-medium text-[#6E6761]">
+                    <span className="font-mono font-semibold text-[#5E5853]">
+                      {isZh
+                        ? `题号跳转（1–${QUIZ_QUESTIONS.length}）`
+                        : `Quick Jump (1–${QUIZ_QUESTIONS.length})`}
+                    </span>
+                    <span className="hidden items-center gap-1 sm:inline-flex">
+                      <span className="inline-block h-2 w-2 rounded-full bg-[#2E8B57]" />
+                      {isZh ? '正确' : 'Correct'}
+                    </span>
+                    <span className="hidden items-center gap-1 sm:inline-flex">
+                      <span className="inline-block h-2 w-2 rounded-full bg-[#BB4D4D]" />
+                      {isZh ? '错误' : 'Missed'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAllNav((v) => !v)}
+                    aria-expanded={showAllNav}
+                    className="inline-flex min-h-[28px] shrink-0 items-center gap-1 rounded-full border border-[#E7E1DD] bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#5E5853] transition hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
+                  >
+                    <span>
+                      {showAllNav
+                        ? isZh
+                          ? '收起面板'
+                          : 'Compact strip'
+                        : isZh
+                          ? '展开全 50 题'
+                          : 'Expand all 50'}
+                    </span>
+                    {showAllNav ? (
+                      <ChevronUp className="h-3.5 w-3.5" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                </div>
+
+                <div
+                  className={`mt-2 gap-1.5 ${
+                    showAllNav
+                      ? 'grid grid-cols-5 sm:grid-cols-10 md:grid-cols-[repeat(17,minmax(0,1fr))]'
+                      : 'no-scrollbar flex items-center overflow-x-auto pb-0.5'
+                  }`}
+                  role="navigation"
+                  aria-label={isZh ? '题目跳转导航' : 'Question jump navigator'}
+                >
+                  {QUIZ_QUESTIONS.map((q, idx) => {
+                    const ans = answers[q.id];
+                    const isAnswered = ans !== undefined;
+                    const isRight = isAnswered && ans === q.correctIndex;
+                    const isCurrent = idx === currentIdx;
+
+                    let pillStyle =
+                      'border-[#E7E1DD] bg-white text-[#5E5853] hover:border-[#BB4D4D]/45 hover:text-[#211D1B]';
+                    if (isAnswered) {
+                      pillStyle = isRight
+                        ? 'border-[#2E8B57]/40 bg-[#EAF6EF] text-[#1E6B4B]'
+                        : 'border-[#BB4D4D]/40 bg-[#F9ECEC] text-[#A33D3D]';
+                    }
+                    if (isCurrent) {
+                      pillStyle =
+                        'border-[#211D1B] bg-[#211D1B] text-white shadow-sm ring-2 ring-[#BB4D4D]/30';
+                    }
+
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() => setCurrentIdx(idx)}
+                        aria-current={isCurrent ? 'step' : undefined}
+                        aria-label={
+                          isZh
+                            ? `跳转到第 ${q.id} 题`
+                            : `Jump to question ${q.id}`
+                        }
+                        className={`inline-flex h-7 items-center justify-center rounded-lg border font-mono text-[11px] font-bold tabular-nums transition ${
+                          showAllNav ? 'w-full min-w-0' : 'min-w-[28px] shrink-0'
+                        } ${pillStyle}`}
+                      >
+                        {q.id}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <h3 className="mt-5 text-base font-extrabold leading-snug text-[#211D1B] sm:text-lg">
@@ -142,18 +235,24 @@ export function ExamQuizSection({
 
               <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {currentQ.options[lang].map((optText, idx) => {
+                  const optionLetter = ['A', 'B', 'C', 'D'][idx] ?? String(idx + 1);
                   const isChosen = chosenIndex === idx;
                   const isCorrect = currentQ.correctIndex === idx;
                   let styleClass =
                     'border-[#E7E1DD] bg-[#FAF8F5] text-[#211D1B] hover:border-[#BB4D4D]/45 hover:bg-white';
+                  let badgeClass =
+                    'border-[#E7E1DD] bg-white text-[#5E5853]';
 
                   if (hasAnsweredCurrent) {
                     if (isCorrect) {
                       styleClass = 'border-[#2E8B57] bg-[#EAF6EF] text-[#1E6B4B]';
+                      badgeClass = 'border-[#2E8B57] bg-[#2E8B57] text-white';
                     } else if (isChosen) {
                       styleClass = 'border-[#BB4D4D] bg-[#F9ECEC] text-[#A33D3D]';
+                      badgeClass = 'border-[#BB4D4D] bg-[#BB4D4D] text-white';
                     } else {
-                      styleClass = 'border-[#E7E1DD] bg-white text-[#8E8781] opacity-75';
+                      styleClass = 'border-[#E7E1DD] bg-white text-[#6E6761]';
+                      badgeClass = 'border-[#E7E1DD] bg-[#F8F7F6] text-[#6E6761]';
                     }
                   }
 
@@ -162,9 +261,16 @@ export function ExamQuizSection({
                       key={optText}
                       type="button"
                       onClick={() => handleSelectOption(idx)}
-                      className={`flex items-center justify-between gap-2 rounded-xl border px-4 py-3 text-left text-xs font-semibold transition sm:text-sm ${styleClass}`}
+                      className={`flex min-h-[44px] items-center justify-between gap-2.5 rounded-xl border px-3.5 py-3 text-left text-xs font-semibold transition sm:text-sm ${styleClass}`}
                     >
-                      <span>{optText}</span>
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <span
+                          className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono text-[11px] font-bold transition ${badgeClass}`}
+                        >
+                          {optionLetter}
+                        </span>
+                        <span className="leading-snug">{optText}</span>
+                      </span>
                       {hasAnsweredCurrent && isCorrect && (
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2E8B57]" />
                       )}
@@ -217,7 +323,7 @@ export function ExamQuizSection({
                   type="button"
                   disabled={currentIdx === 0}
                   onClick={() => setCurrentIdx((p) => Math.max(0, p - 1))}
-                  className="rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#5E5853] transition hover:text-[#211D1B] disabled:opacity-40"
+                  className="min-h-[40px] rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#5E5853] transition hover:text-[#211D1B] disabled:opacity-40"
                 >
                   {isZh ? '上一题' : 'Previous'}
                 </button>
@@ -227,7 +333,7 @@ export function ExamQuizSection({
                     <button
                       type="button"
                       onClick={() => setFinished(true)}
-                      className="rounded-full border border-[#BB4D4D]/35 bg-[#F9ECEC]/60 px-4 py-2 text-xs font-bold text-[#BB4D4D] transition hover:bg-[#BB4D4D] hover:text-white"
+                      className="min-h-[40px] rounded-full border border-[#BB4D4D]/35 bg-[#F9ECEC]/60 px-4 py-2 text-xs font-bold text-[#BB4D4D] transition hover:bg-[#BB4D4D] hover:text-white"
                     >
                       {isZh ? '交卷看成绩与错题本' : 'Finish & Review Score'}
                     </button>
@@ -236,7 +342,7 @@ export function ExamQuizSection({
                   <button
                     type="button"
                     onClick={handleNext}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#211D1B] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#BB4D4D]"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#211D1B] px-5 py-2 text-xs font-bold text-white transition hover:bg-[#BB4D4D]"
                   >
                     <span>
                       {currentIdx === QUIZ_QUESTIONS.length - 1
@@ -263,14 +369,14 @@ export function ExamQuizSection({
                   <div className="font-mono text-xs font-bold uppercase tracking-wider text-[#BB4D4D]">
                     {isZh ? '自测成绩单' : 'QUIZ SCORE SUMMARY'}
                   </div>
-                  <div className="mt-1 flex items-baseline gap-2">
+                  <div className="mt-1 flex flex-wrap items-baseline gap-2">
                     <span className="font-mono text-4xl font-extrabold text-[#211D1B]">
                       {scorePercent}
                     </span>
-                    <span className="text-sm text-[#8E8781]">
+                    <span className="text-sm font-medium text-[#6E6761]">
                       {isZh ? '/ 100 分' : '/ 100'}
                     </span>
-                    <span className="ml-2 font-mono text-xs font-semibold text-[#5E5853]">
+                    <span className="font-mono text-xs font-semibold text-[#5E5853] sm:ml-2">
                       {isZh
                         ? `（答对 ${correctCount} / ${QUIZ_QUESTIONS.length} 题 · 已作答 ${answeredCount} 题）`
                         : `(${correctCount} / ${QUIZ_QUESTIONS.length} correct · ${answeredCount} answered)`}
@@ -283,7 +389,7 @@ export function ExamQuizSection({
                     <button
                       type="button"
                       onClick={() => setFinished(false)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#211D1B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#BB4D4D]"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#211D1B] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#BB4D4D]"
                     >
                       <span>{isZh ? '继续作答' : 'Resume Quiz'}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -292,7 +398,7 @@ export function ExamQuizSection({
                   <button
                     type="button"
                     onClick={handleRestart}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#5E5853] hover:text-[#211D1B]"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-semibold text-[#5E5853] hover:text-[#211D1B]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     <span>{isZh ? '再测一次' : 'Retake Quiz'}</span>
@@ -319,7 +425,7 @@ export function ExamQuizSection({
                       <button
                         type="button"
                         onClick={() => onOpenStudio(wq.tissueId)}
-                        className="shrink-0 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#BB4D4D] ring-1 ring-[#BB4D4D]/30 hover:bg-[#BB4D4D] hover:text-white"
+                        className="inline-flex min-h-[34px] shrink-0 items-center rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#BB4D4D] ring-1 ring-[#BB4D4D]/30 hover:bg-[#BB4D4D] hover:text-white"
                       >
                         {TISSUE_MAP[wq.tissueId]?.name[lang]} →
                       </button>
@@ -329,14 +435,22 @@ export function ExamQuizSection({
               ) : isPerfectFullRun ? (
                 <div className="rounded-2xl border border-[#2E8B57]/30 bg-[#EAF6EF] px-4 py-3 text-xs font-semibold text-[#1E6B4B]">
                   {isZh
-                    ? '全部答对！你已经掌握这 50 道运动解剖高频必考考点，可直接免费导出 A4 速记 PDF 考前再过一遍。'
-                    : 'Perfect score across all 50 questions! Export the free printable A4 Cheat Sheet below for final review.'}
+                    ? androidNative
+                      ? '全部答对！你已经掌握这 50 道运动解剖高频必考考点，可直接免费打开或分享《运动解剖速记参考手册》考前再过一遍。'
+                      : '全部答对！你已经掌握这 50 道运动解剖高频必考考点，可直接免费导出 A4 速记 PDF 考前再过一遍。'
+                    : androidNative
+                      ? 'Perfect score across all 50 questions! Open the free Study Reference below for final review.'
+                      : 'Perfect score across all 50 questions! Export the free printable A4 Cheat Sheet below for final review.'}
                 </div>
               ) : (
                 <div className="rounded-2xl border border-[#C99A49]/40 bg-[#FAF8F5] px-4 py-3 text-xs font-semibold text-[#5E5853]">
                   {isZh
-                    ? `已完成 ${answeredCount} / ${QUIZ_QUESTIONS.length} 题，当前全部答对（答对 ${correctCount} 题）；可继续作答完整 50 题或查看错题/导出 A4 速记 PDF。`
-                    : `Answered ${answeredCount} of ${QUIZ_QUESTIONS.length} (${correctCount} correct). Resume to complete all 50 questions or export the A4 Cheat Sheet.`}
+                    ? androidNative
+                      ? `已完成 ${answeredCount} / ${QUIZ_QUESTIONS.length} 题，当前全部答对（答对 ${correctCount} 题）；可继续作答完整 50 题或查看错题/打开速记参考手册。`
+                      : `已完成 ${answeredCount} / ${QUIZ_QUESTIONS.length} 题，当前全部答对（答对 ${correctCount} 题）；可继续作答完整 50 题或查看错题/导出 A4 速记 PDF。`
+                    : androidNative
+                      ? `Answered ${answeredCount} of ${QUIZ_QUESTIONS.length} (${correctCount} correct). Resume to complete all 50 questions or open the Study Reference.`
+                      : `Answered ${answeredCount} of ${QUIZ_QUESTIONS.length} (${correctCount} correct). Resume to complete all 50 questions or export the A4 Cheat Sheet.`}
                 </div>
               )}
 
@@ -351,16 +465,24 @@ export function ExamQuizSection({
                       <div className="text-sm font-extrabold text-[#211D1B]">
                         {user
                           ? isZh
-                            ? '您已登录！可直接免费打印 A4《运动解剖期末速记 PDF》或拖全站 16 组动图'
-                            : 'Signed in! Export your free A4 Cheat Sheet or scrub all 16 live rigs'
+                            ? androidNative
+                              ? '您已登录！可直接免费查看/分享《运动解剖速记参考》或拖全站 16 组动图'
+                              : '您已登录！可直接免费打印 A4《运动解剖期末速记 PDF》或拖全站 16 组动图'
+                            : androidNative
+                              ? 'Signed in! Open your free Study Reference or scrub all 16 live rigs'
+                              : 'Signed in! Export your free A4 Cheat Sheet or scrub all 16 live rigs'
                           : isZh
                             ? '免费注册（10 秒）→ 秒送 3 天全站 16 组 Pro 动态模型 + 错题复盘'
                             : 'Free 10s Sign Up → Instant 3-Day Pro Trial Across All 16 Rigs'}
                       </div>
                       <p className="mt-0.5 text-xs text-[#5E5853]">
                         {isZh
-                          ? '无需绑卡，注册后 13 组 Pro 关节与肌群动图全部可拖；A4 期末速记 PDF 免注册即可直接打印保存。'
-                          : 'No card required — unlock all 13 Pro rigs for 3 days. Printable A4 study PDF is free to print directly.'}
+                          ? androidNative
+                            ? '无需绑卡，注册后 13 组 Pro 关节与肌群动图全部可拖；速记参考手册免注册即可直接查看与分享。'
+                            : '无需绑卡，注册后 13 组 Pro 关节与肌群动图全部可拖；A4 期末速记 PDF 免注册即可直接打印保存。'
+                          : androidNative
+                            ? 'No card required — unlock all 13 Pro rigs for 3 days. Study Reference guide is free to open and share directly.'
+                            : 'No card required — unlock all 13 Pro rigs for 3 days. Printable A4 study PDF is free to print directly.'}
                       </p>
                     </div>
                   </div>
@@ -369,7 +491,7 @@ export function ExamQuizSection({
                     <button
                       type="button"
                       onClick={onOpenCheatSheet}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-bold text-[#211D1B] transition hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
+                      className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-xs font-bold text-[#211D1B] transition hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
                     >
                       <FileText className="h-3.5 w-3.5 text-[#2E8B57]" />
                       <span>
@@ -386,7 +508,7 @@ export function ExamQuizSection({
                       <button
                         type="button"
                         onClick={() => openAuthModal('register')}
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#A33D3D]"
+                        className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#A33D3D]"
                       >
                         <Gift className="h-3.5 w-3.5" />
                         <span>{isZh ? '免费注册领 3 天全站 Pro' : 'Claim Free 3-Day Pro'}</span>

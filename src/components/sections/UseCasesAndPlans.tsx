@@ -107,10 +107,24 @@ export function UseCasesAndPlans({
       ? `¥${PLAN_PRICING.creator.rmbOriginal}`
       : `$${PLAN_PRICING.creator.usdOriginal}`;
 
+  const proDiscountPct =
+    currency === 'CNY'
+      ? Math.round(
+          (1 -
+            (isBsuCampusRef ? Math.max(0, PLAN_PRICING.pro.rmb - 30) : PLAN_PRICING.pro.rmb) /
+              PLAN_PRICING.pro.rmbOriginal) *
+            100,
+        )
+      : Math.round((1 - PLAN_PRICING.pro.usd / PLAN_PRICING.pro.usdOriginal) * 100);
+  const creatorDiscountPct =
+    currency === 'CNY'
+      ? Math.round((1 - PLAN_PRICING.creator.rmb / PLAN_PRICING.creator.rmbOriginal) * 100)
+      : Math.round((1 - PLAN_PRICING.creator.usd / PLAN_PRICING.creator.usdOriginal) * 100);
+
   return (
     <section id="use-cases" className="border-b border-[#E7E1DD] bg-white">
       {/* Audience Use Cases */}
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div className="max-w-3xl">
           <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#BB4D4D]">
             {lang === 'zh' ? '跨专业应用场景' : 'BUILT FOR THREE DISCIPLINES'}
@@ -122,19 +136,19 @@ export function UseCasesAndPlans({
           </h2>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:gap-6 md:grid-cols-3">
           {AUDIENCES.map((aud) => {
             const Icon = aud.icon;
             return (
               <div
                 key={aud.titleEn}
-                className="flex flex-col justify-between rounded-2xl border border-[#E7E1DD] bg-[#F8F7F6] p-6 transition-colors hover:border-[#BB4D4D]/40"
+                className="flex flex-col justify-between rounded-2xl border border-[#E7E1DD] bg-[#F8F7F6] p-6 transition-all hover:border-[#BB4D4D]/40 hover:shadow-[0_10px_24px_rgba(33,29,27,0.05)]"
               >
                 <div>
                   <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#E7E1DD] bg-white text-[#BB4D4D] shadow-sm">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <p className="mt-4 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8E8781]">
+                  <p className="mt-4 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#6E6761]">
                     {lang === 'zh' ? aud.roleZh : aud.roleEn}
                   </p>
                   <h3 className="mt-1.5 text-lg font-bold text-[#211D1B]">
@@ -148,7 +162,7 @@ export function UseCasesAndPlans({
                 <button
                   type="button"
                   onClick={() => onOpenStudio(aud.tissueId)}
-                  className="mt-6 inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-[#BB4D4D] transition-colors hover:text-[#A33D3D]"
+                  className="mt-5 inline-flex min-h-[38px] w-fit items-center gap-1.5 text-xs font-semibold text-[#BB4D4D] transition-colors hover:text-[#A33D3D]"
                 >
                   <span>{lang === 'zh' ? aud.ctaZh : aud.ctaEn}</span>
                 </button>
@@ -161,7 +175,7 @@ export function UseCasesAndPlans({
       {/* Plans Band */}
       <div
         id="plans"
-        className="scroll-mt-16 border-t border-[#E7E1DD] bg-[#F7F2EF] py-16 sm:py-20 lg:py-24"
+        className="scroll-mt-16 border-t border-[#E7E1DD] bg-[#F7F2EF] py-12 sm:py-20 lg:py-24"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center">
@@ -175,14 +189,18 @@ export function UseCasesAndPlans({
             </h2>
             <p className="mt-3 text-sm text-[#5E5853] sm:text-base">
               {lang === 'zh'
-                ? '无月费订阅绑架，支持兑换码试用、校园立减与高校 5 人团购方案。'
-                : 'No recurring subscription lock-in. Redeem trial codes or group academic licenses.'}
+                ? androidNative
+                  ? '无月费订阅绑架，支持兑换码试用与一次性买断永久解锁。'
+                  : '无月费订阅绑架，支持兑换码试用、校园立减与高校 5 人团购方案。'
+                : androidNative
+                  ? 'No recurring subscription lock-in. Redeem trial codes or unlock lifetime access.'
+                  : 'No recurring subscription lock-in. Redeem trial codes or group academic licenses.'}
             </p>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:mt-10 md:grid-cols-3">
             {/* Plan 1: Free 免费体验版 */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#E7E1DD] bg-white p-6">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#E7E1DD] bg-white p-6 shadow-sm">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F8F7F6] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#5E5853]">
@@ -197,11 +215,11 @@ export function UseCasesAndPlans({
                 <h3 className="mt-4 text-xl font-extrabold text-[#211D1B]">
                   {lang === 'zh' ? 'Free 免费体验版' : 'Free Starter'}
                 </h3>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="font-mono text-3xl font-extrabold text-[#211D1B]">
+                <div className="mt-2 flex flex-wrap items-baseline gap-2">
+                  <span className="font-mono text-3xl font-extrabold text-[#211D1B] tabular-nums">
                     {currency === 'CNY' ? '¥0' : '$0'}
                   </span>
-                  <span className="text-xs text-[#8E8781]">
+                  <span className="text-xs font-medium text-[#6E6761]">
                     {lang === 'zh' ? '永久免费 · 无需注册' : 'forever · no login needed'}
                   </span>
                 </div>
@@ -235,16 +253,16 @@ export function UseCasesAndPlans({
                   e.preventDefault();
                   onOpenStudio();
                 }}
-                className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-5 py-3 text-sm font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-white"
+                className="mt-7 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-5 py-3 text-sm font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-white"
               >
                 <span>{lang === 'zh' ? '免费开始体验 →' : 'Start Free in Studio →'}</span>
               </a>
             </div>
 
             {/* Plan 2: Pro 永久买断版 (Highlighted Recommended) */}
-            <div className="relative flex flex-col justify-between rounded-2xl border-2 border-[#BB4D4D] bg-white p-6 shadow-[0_16px_38px_rgba(187,77,77,0.12)]">
+            <div className="relative flex flex-col justify-between rounded-2xl border-2 border-[#BB4D4D] bg-white p-6 shadow-[0_16px_38px_rgba(187,77,77,0.14)]">
               <div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F9ECEC] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#BB4D4D]">
                     <Crown className="h-3 w-3" />
                     {lang === 'zh' ? '推荐 · 永久买断' : 'RECOMMENDED · LIFETIME'}
@@ -264,19 +282,24 @@ export function UseCasesAndPlans({
                 <h3 className="mt-4 text-xl font-extrabold text-[#211D1B]">
                   {lang === 'zh' ? 'Pro 永久买断版' : 'Pro Lifetime'}
                 </h3>
-                <div className="mt-2 flex flex-wrap items-baseline gap-2">
-                  <span className="font-mono text-3xl font-extrabold text-[#211D1B]">
+                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                  <span className="font-mono text-3xl font-extrabold leading-none text-[#211D1B] tabular-nums">
                     {proPrice}
                   </span>
                   {isBsuCampusRef && (
-                    <span className="font-mono text-sm text-[#8E8781] line-through">
+                    <span className="font-mono text-sm text-[#6E6761] line-through tabular-nums">
                       ¥{PLAN_PRICING.pro.rmb}
                     </span>
                   )}
-                  <span className="font-mono text-sm text-[#8E8781] line-through">
+                  <span className="font-mono text-sm text-[#6E6761] line-through tabular-nums">
                     {proOriginal}
                   </span>
-                  <span className="text-xs text-[#8E8781]">
+                  {proDiscountPct > 0 && (
+                    <span className="inline-flex items-center rounded-full bg-[#F9ECEC] px-2 py-0.5 font-mono text-[10px] font-bold text-[#BB4D4D]">
+                      {lang === 'zh' ? `立省 ${proDiscountPct}%` : `-${proDiscountPct}%`}
+                    </span>
+                  )}
+                  <span className="text-xs font-medium text-[#6E6761]">
                     {lang === 'zh' ? '一次买断 · 永久有效' : 'one-time payment'}
                   </span>
                 </div>
@@ -318,7 +341,7 @@ export function UseCasesAndPlans({
               </div>
 
               {isPro ? (
-                <div className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#2E8B57]/30 bg-[#EEF7F2] px-5 py-3 text-sm font-semibold text-[#2E8B57]">
+                <div className="mt-7 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#2E8B57]/30 bg-[#EEF7F2] px-5 py-3 text-sm font-semibold text-[#2E8B57]">
                   <Check className="h-4 w-4" />
                   <span>{lang === 'zh' ? '已开通 Pro' : 'Pro Active'}</span>
                 </div>
@@ -326,7 +349,7 @@ export function UseCasesAndPlans({
                 <button
                   type="button"
                   onClick={() => onOpenUpgrade?.('pro')}
-                  className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+                  className="mt-7 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
                 >
                   <span>{lang === 'zh' ? '立即开通 Pro' : 'Unlock Pro Lifetime'}</span>
                   <ArrowRight className="h-4 w-4" />
@@ -335,25 +358,42 @@ export function UseCasesAndPlans({
             </div>
 
             {/* Plan 3: Creator 创作者 / 高校团购 */}
-            <div className="flex flex-col justify-between rounded-2xl border border-[#E7E1DD] bg-white p-6">
+            <div className="flex flex-col justify-between rounded-2xl border border-[#E7E1DD] bg-white p-6 shadow-sm">
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EFF2F3] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2E66B8]">
                     <Building2 className="h-3 w-3" />
-                    {lang === 'zh' ? '创作者与高校团购' : 'CREATOR & CAMPUS PACK'}
+                    {lang === 'zh'
+                      ? androidNative
+                        ? '创作者与多端授权'
+                        : '创作者与高校团购'
+                      : androidNative
+                        ? 'CREATOR EDITION'
+                        : 'CREATOR & CAMPUS PACK'}
                   </span>
                 </div>
 
                 <h3 className="mt-4 text-xl font-extrabold text-[#211D1B]">
-                  {lang === 'zh' ? 'Creator 创作者 / 高校团购' : 'Creator & Campus Pack'}
+                  {lang === 'zh'
+                    ? androidNative
+                      ? 'Creator 创作者永久版'
+                      : 'Creator 创作者 / 高校团购'
+                    : androidNative
+                      ? 'Creator Lifetime'
+                      : 'Creator & Campus Pack'}
                 </h3>
-                <div className="mt-2 flex flex-wrap items-baseline gap-2">
-                  <span className="font-mono text-3xl font-extrabold text-[#211D1B]">
+                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                  <span className="font-mono text-3xl font-extrabold leading-none text-[#211D1B] tabular-nums">
                     {creatorPrice}
                   </span>
-                  <span className="font-mono text-sm text-[#8E8781] line-through">
+                  <span className="font-mono text-sm text-[#6E6761] line-through tabular-nums">
                     {creatorOriginal}
                   </span>
+                  {creatorDiscountPct > 0 && (
+                    <span className="inline-flex items-center rounded-full bg-[#EFF2F3] px-2 py-0.5 font-mono text-[10px] font-bold text-[#2E66B8]">
+                      {lang === 'zh' ? `立省 ${creatorDiscountPct}%` : `-${creatorDiscountPct}%`}
+                    </span>
+                  )}
                 </div>
 
                 <div className="mt-3 inline-flex w-full items-center gap-1.5 rounded-xl border border-[#2E66B8]/25 bg-[#EFF2F3] px-3 py-2 text-[11px] font-semibold text-[#2E66B8]">
@@ -381,8 +421,12 @@ export function UseCasesAndPlans({
                       ? '新肌群与关节病例动效优先点单制作'
                       : 'Priority custom muscle & joint pathology rig requests',
                     lang === 'zh'
-                      ? '支持 5 人高校团购席位开通与批量兑换码'
-                      : '5-seat campus group activation & batch code support',
+                      ? androidNative
+                        ? '支持兑换码快速激活与跨设备同步学习进度'
+                        : '支持 5 人高校团购席位开通与批量兑换码'
+                      : androidNative
+                        ? 'Redeem access codes & sync across Web + Android'
+                        : '5-seat campus group activation & batch code support',
                   ].map((feat) => (
                     <li key={feat} className="flex items-start gap-2">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#2E66B8]" />
@@ -395,12 +439,16 @@ export function UseCasesAndPlans({
               <button
                 type="button"
                 onClick={() => onOpenUpgrade?.('creator')}
-                className="mt-7 inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#211D1B] bg-[#211D1B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#37312E]"
+                className="mt-7 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[#211D1B] bg-[#211D1B] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#37312E]"
               >
                 <span>
                   {lang === 'zh'
-                    ? '开通创作者版 / 校园团购 →'
-                    : 'Get Creator / Campus Pack →'}
+                    ? androidNative
+                      ? '开通创作者永久版 →'
+                      : '开通创作者版 / 校园团购 →'
+                    : androidNative
+                      ? 'Get Creator Lifetime →'
+                      : 'Get Creator / Campus Pack →'}
                 </span>
               </button>
             </div>

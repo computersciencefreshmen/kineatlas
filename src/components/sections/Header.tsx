@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BookOpen, Crown, Globe, LogOut, Menu, ShieldCheck, Sparkles, X } from 'lucide-react';
 import type { Lang, TissueId } from '../../types/anatomy';
 import type { UserProfile } from '../../types/auth';
@@ -42,10 +42,24 @@ export function Header({
   onLogout,
 }: HeaderProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.hash || '#studio' : '#studio'
+  );
   const androidNative = isAndroidNative();
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash) {
+        setActiveHref(window.location.hash);
+      }
+    };
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
 
   const handleLaunch = () => {
     setMobileOpen(false);
+    setActiveHref('#studio');
     onOpenStudio();
   };
 
@@ -58,17 +72,17 @@ export function Header({
 
   return (
     <header className="pt-safe sticky top-0 z-50 border-b border-[#E7E1DD] bg-[#F8F7F6]/95 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-1.5 px-3 sm:gap-3 sm:px-6 lg:px-8">
         {/* AnatoFlow Geometric Anatomical Mark + Wordmark */}
         <a
           href="#top"
-          className="group flex items-center gap-2.5 focus:outline-none"
+          className="group flex shrink-0 items-center gap-1.5 focus:outline-none sm:gap-2.5"
           aria-label="AnatoFlow Home"
         >
-          <span className="relative flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E1DD] bg-white shadow-sm transition-transform duration-200 group-hover:scale-105">
+          <span className="relative flex h-7 w-7 items-center justify-center rounded-lg border border-[#E7E1DD] bg-white shadow-sm transition-transform duration-200 group-hover:scale-105 sm:h-8 sm:w-8">
             <svg
               viewBox="0 0 32 32"
-              className="h-6 w-6"
+              className="h-5 w-5 sm:h-6 sm:w-6"
               fill="none"
               aria-hidden="true"
             >
@@ -105,58 +119,67 @@ export function Header({
               <circle cx="15.5" cy="16" r="1.8" fill="#FFFFFF" stroke="#211D1B" strokeWidth="1.3" />
             </svg>
           </span>
-          <div className="flex items-baseline gap-2">
-            <span className="text-[17px] font-extrabold tracking-tight text-[#211D1B]">
+          <div className="flex items-baseline gap-1.5 2xl:gap-2">
+            <span className="text-[15.5px] font-extrabold tracking-tight text-[#211D1B] sm:text-[17px]">
               Anato<span className="text-[#BB4D4D]">Flow</span>
             </span>
-            <span className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-[#8E8781] sm:inline">
+            <span className="hidden whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.11em] text-[#6E6761] xl:inline 2xl:tracking-[0.14em]">
               {lang === 'zh' ? '肌动流' : 'Living Anatomy'}
             </span>
           </div>
         </a>
 
-        {/* Desktop Smooth Anchor Navigation */}
-        <nav className="hidden items-center gap-5 xl:gap-6 lg:flex" aria-label="Primary">
+        {/* Desktop Smooth Anchor Navigation (1280px+ to keep 1024px overflow at 0px) */}
+        <nav className="hidden items-center gap-3.5 xl:flex 2xl:gap-6" aria-label="Primary">
           <button
             type="button"
             onClick={() => onOpenFieldManual?.()}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BB4D4D]/30 bg-[#F9ECEC] px-3 py-1 text-[12px] font-bold text-[#BB4D4D] transition-colors hover:bg-[#BB4D4D] hover:text-white"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#BB4D4D]/30 bg-[#F9ECEC] px-2.5 py-1 text-[11.5px] font-bold text-[#BB4D4D] transition-colors hover:bg-[#BB4D4D] hover:text-white focus-visible:ring-2 focus-visible:ring-[#BB4D4D]/40 2xl:px-3 2xl:text-[12px]"
           >
             <BookOpen className="h-3.5 w-3.5" />
             <span>{lang === 'zh' ? '实践手册' : 'Field Manual'}</span>
           </button>
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="whitespace-nowrap text-[13px] font-medium text-[#5E5853] transition-colors hover:text-[#211D1B]"
-            >
-              {lang === 'zh' ? item.zh : item.en}
-            </a>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeHref === item.href;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => setActiveHref(item.href)}
+                aria-current={isActive ? 'location' : undefined}
+                className={`relative whitespace-nowrap py-1 text-[12px] font-medium transition-colors hover:text-[#211D1B] 2xl:text-[13px] ${
+                  isActive
+                    ? 'font-semibold text-[#211D1B] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-[#BB4D4D]'
+                    : 'text-[#5E5853] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:scale-x-0 after:rounded-full after:bg-[#BB4D4D]/60 after:transition-transform hover:after:scale-x-100'
+                }`}
+              >
+                {lang === 'zh' ? item.zh : item.en}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5 2xl:gap-2">
           <button
             type="button"
             onClick={() => onOpenFieldManual?.()}
-            className="inline-flex items-center gap-1 rounded-full border border-[#BB4D4D]/30 bg-[#F9ECEC] px-2.5 py-1 text-[11px] font-bold text-[#BB4D4D] lg:hidden"
+            className="inline-flex min-h-[36px] items-center gap-1 whitespace-nowrap rounded-full border border-[#BB4D4D]/30 bg-[#F9ECEC] px-2 py-1 text-[11px] font-bold text-[#BB4D4D] transition-colors hover:bg-[#BB4D4D] hover:text-white sm:px-2.5 xl:hidden"
           >
-            <BookOpen className="h-3 w-3" />
+            <BookOpen className="h-3 w-3 shrink-0" />
             <span>{lang === 'zh' ? '手册' : 'Manual'}</span>
           </button>
 
           <button
             type="button"
             onClick={onToggleLang}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white px-2.5 py-1 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
+            className="inline-flex min-h-[36px] items-center gap-0.5 whitespace-nowrap rounded-full border border-[#E7E1DD] bg-white px-2 py-1 text-[11px] font-semibold text-[#211D1B] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D] sm:gap-1.5 sm:px-2.5 sm:text-xs xl:px-2 xl:text-[11.5px] 2xl:px-2.5 2xl:text-xs"
             aria-label={lang === 'zh' ? 'Switch to English' : '切换至中文'}
           >
-            <Globe className="h-3.5 w-3.5 text-[#8E8781]" />
-            <span className={lang === 'en' ? 'text-[#BB4D4D]' : 'text-[#8E8781]'}>EN</span>
+            <Globe className="hidden h-3.5 w-3.5 text-[#6E6761] min-[360px]:inline-block" />
+            <span className={lang === 'en' ? 'text-[#BB4D4D]' : 'text-[#6E6761]'}>EN</span>
             <span className="text-[#D2CBC6]">/</span>
-            <span className={lang === 'zh' ? 'text-[#BB4D4D]' : 'text-[#8E8781]'}>中文</span>
+            <span className={lang === 'zh' ? 'text-[#BB4D4D]' : 'text-[#6E6761]'}>中文</span>
           </button>
 
           {!user ? (
@@ -164,7 +187,7 @@ export function Header({
               <button
                 type="button"
                 onClick={() => onOpenAuth?.('login')}
-                className="hidden items-center rounded-full border border-[#E7E1DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/35 hover:bg-[#F7F2EF] sm:inline-flex"
+                className="hidden min-h-[34px] items-center whitespace-nowrap rounded-full border border-[#E7E1DD] bg-white px-3 py-1.5 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/35 hover:bg-[#F7F2EF] sm:inline-flex"
               >
                 {lang === 'zh' ? '登录 / 注册' : 'Sign in'}
               </button>
@@ -172,7 +195,7 @@ export function Header({
               <button
                 type="button"
                 onClick={handleLaunch}
-                className="hidden items-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#A33D3D] active:scale-[0.98] sm:inline-flex"
+                className="hidden min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full bg-[#BB4D4D] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#A33D3D] active:scale-[0.98] sm:inline-flex 2xl:px-4"
               >
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>{lang === 'zh' ? '启动工作室' : 'Launch Studio'}</span>
@@ -183,10 +206,10 @@ export function Header({
               <button
                 type="button"
                 onClick={() => onOpenAccount?.()}
-                className="hidden items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-white py-1 pl-2.5 pr-1.5 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#BB4D4D]/45 sm:inline-flex"
+                className="hidden min-h-[34px] items-center gap-1.5 whitespace-nowrap rounded-full border border-[#E7E1DD] bg-white py-1 pl-2 pr-1 text-[11.5px] font-semibold text-[#211D1B] transition-colors hover:border-[#BB4D4D]/45 sm:inline-flex 2xl:pl-2.5 2xl:pr-1.5 2xl:text-xs"
                 title={lang === 'zh' ? '账号与隐私设置' : 'Account & Settings'}
               >
-                <span className="max-w-[96px] truncate">{user.nickname}</span>
+                <span className="max-w-[72px] truncate 2xl:max-w-[96px]">{user.nickname}</span>
                 <span
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] font-bold tracking-wider ${tierBadgeClass}`}
                 >
@@ -198,7 +221,7 @@ export function Header({
                 <button
                   type="button"
                   onClick={() => onOpenAdmin?.()}
-                  className="hidden items-center gap-1 rounded-full bg-[#211D1B] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#37312E] sm:inline-flex"
+                  className="hidden min-h-[34px] items-center gap-1 whitespace-nowrap rounded-full bg-[#211D1B] px-2.5 py-1.5 text-[11.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#37312E] md:inline-flex 2xl:px-3 2xl:text-xs"
                 >
                   <ShieldCheck className="h-3.5 w-3.5 text-[#C99A49]" />
                   <span>{lang === 'zh' ? 'Admin 后台' : 'Admin'}</span>
@@ -209,7 +232,7 @@ export function Header({
                 <button
                   type="button"
                   onClick={() => onOpenUpgrade?.()}
-                  className="hidden items-center gap-1 rounded-full bg-[#BB4D4D] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D] sm:inline-flex"
+                  className="hidden min-h-[34px] items-center gap-1 whitespace-nowrap rounded-full bg-[#BB4D4D] px-2.5 py-1.5 text-[11.5px] font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D] sm:inline-flex 2xl:px-3 2xl:text-xs"
                 >
                   <Crown className="h-3.5 w-3.5" />
                   <span>
@@ -229,18 +252,18 @@ export function Header({
                 onClick={() => onLogout?.()}
                 title={lang === 'zh' ? '退出登录' : 'Sign out'}
                 aria-label={lang === 'zh' ? '退出登录' : 'Sign out'}
-                className="hidden h-8 w-8 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D] sm:inline-flex"
+                className="hidden h-8 w-8 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D] md:inline-flex"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
             </>
           )}
 
-          {/* Mobile Drawer Button */}
+          {/* Mobile & Compact Laptop Drawer Button */}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E7E1DD] bg-white text-[#211D1B] lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E7E1DD] bg-white text-[#211D1B] transition-colors hover:border-[#BB4D4D]/40 xl:hidden"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
           >
@@ -249,9 +272,9 @@ export function Header({
         </div>
       </div>
 
-      {/* Responsive Mobile Menu Drawer */}
+      {/* Responsive Mobile & Tablet/1024px Menu Drawer */}
       {mobileOpen && (
-        <div className="border-t border-[#E7E1DD] bg-[#F8F7F6] px-4 pb-5 pt-3 lg:hidden">
+        <div className="border-t border-[#E7E1DD] bg-[#F8F7F6] px-4 pb-5 pt-3 xl:hidden">
           <nav className="flex flex-col gap-1" aria-label="Mobile Navigation">
             <button
               type="button"
@@ -259,21 +282,33 @@ export function Header({
                 setMobileOpen(false);
                 onOpenFieldManual?.();
               }}
-              className="flex items-center gap-2 rounded-lg border border-[#BB4D4D]/25 bg-[#F9ECEC] px-3 py-2 text-left text-sm font-bold text-[#BB4D4D] transition-colors hover:bg-[#BB4D4D] hover:text-white"
+              className="flex min-h-[42px] items-center gap-2 rounded-lg border border-[#BB4D4D]/25 bg-[#F9ECEC] px-3 py-2 text-left text-sm font-bold text-[#BB4D4D] transition-colors hover:bg-[#BB4D4D] hover:text-white"
             >
               <BookOpen className="h-4 w-4" />
               <span>{lang === 'zh' ? '实践手册 (16 组速查卡)' : 'Field Manual (16 Cards)'}</span>
             </button>
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-3 py-2 text-sm font-medium text-[#211D1B] transition-colors hover:bg-white"
-              >
-                {lang === 'zh' ? item.zh : item.en}
-              </a>
-            ))}
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeHref === item.href;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => {
+                    setActiveHref(item.href);
+                    setMobileOpen(false);
+                  }}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={`flex min-h-[42px] items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors hover:bg-white ${
+                    isActive
+                      ? 'bg-white font-semibold text-[#BB4D4D]'
+                      : 'font-medium text-[#211D1B]'
+                  }`}
+                >
+                  <span>{lang === 'zh' ? item.zh : item.en}</span>
+                  {isActive && <span className="h-1.5 w-1.5 rounded-full bg-[#BB4D4D]" />}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="mt-3 space-y-2 border-t border-[#E7E1DD] pt-3">
@@ -285,14 +320,14 @@ export function Header({
                     setMobileOpen(false);
                     onOpenAuth?.('login');
                   }}
-                  className="flex w-full items-center justify-center rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-sm font-semibold text-[#211D1B] transition-colors hover:bg-[#F7F2EF]"
+                  className="flex min-h-[42px] w-full items-center justify-center rounded-full border border-[#E7E1DD] bg-white px-4 py-2 text-sm font-semibold text-[#211D1B] transition-colors hover:bg-[#F7F2EF]"
                 >
                   {lang === 'zh' ? '登录 / 注册' : 'Sign in'}
                 </button>
                 <button
                   type="button"
                   onClick={handleLaunch}
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+                  className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full bg-[#BB4D4D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
                 >
                   <Sparkles className="h-4 w-4" />
                   <span>{lang === 'zh' ? '立即进入动态工作室' : 'Launch Studio'}</span>
@@ -300,14 +335,14 @@ export function Header({
               </div>
             ) : (
               <div className="space-y-2">
-                <div className="flex items-center justify-between rounded-xl border border-[#E7E1DD] bg-white px-3.5 py-2.5">
+                <div className="flex min-h-[44px] items-center justify-between rounded-xl border border-[#E7E1DD] bg-white px-3.5 py-2">
                   <button
                     type="button"
                     onClick={() => {
                       setMobileOpen(false);
                       onOpenAccount?.();
                     }}
-                    className="flex min-w-0 items-center gap-2 text-left"
+                    className="flex min-h-[42px] min-w-0 items-center gap-2 text-left"
                   >
                     <span className="truncate text-sm font-semibold text-[#211D1B] underline decoration-[#E7E1DD] underline-offset-4">
                       {user.nickname}
@@ -325,7 +360,7 @@ export function Header({
                       onLogout?.();
                     }}
                     aria-label={lang === 'zh' ? '退出登录' : 'Sign out'}
-                    className="inline-flex items-center gap-1 rounded-full border border-[#E7E1DD] px-2.5 py-1 text-xs font-medium text-[#5E5853] hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
+                    className="inline-flex min-h-[42px] items-center gap-1 rounded-full border border-[#E7E1DD] px-3 py-1.5 text-xs font-medium text-[#5E5853] hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     <span>{lang === 'zh' ? '退出' : 'Sign out'}</span>
@@ -339,7 +374,7 @@ export function Header({
                       setMobileOpen(false);
                       onOpenAdmin?.();
                     }}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#211D1B] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#37312E]"
+                    className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-full bg-[#211D1B] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#37312E]"
                   >
                     <ShieldCheck className="h-4 w-4 text-[#C99A49]" />
                     <span>{lang === 'zh' ? 'Admin 后台' : 'Admin'}</span>
@@ -353,25 +388,25 @@ export function Header({
                       setMobileOpen(false);
                       onOpenUpgrade?.();
                     }}
-                    className="flex w-full items-center justify-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
+                    className="flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-full bg-[#BB4D4D] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D]"
                   >
                     <Crown className="h-4 w-4" />
                     <span>
-                    {androidNative
-                      ? lang === 'zh'
-                        ? '升级 Pro'
-                        : 'Upgrade Pro'
-                      : lang === 'zh'
-                        ? '升级 Pro ¥99'
-                        : 'Upgrade Pro'}
-                  </span>
+                      {androidNative
+                        ? lang === 'zh'
+                          ? '升级 Pro'
+                          : 'Upgrade Pro'
+                        : lang === 'zh'
+                          ? '升级 Pro ¥99'
+                          : 'Upgrade Pro'}
+                    </span>
                   </button>
                 )}
 
                 <button
                   type="button"
                   onClick={handleLaunch}
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-[#E7E1DD] bg-white px-4 py-2.5 text-sm font-semibold text-[#211D1B] transition-colors hover:bg-[#F7F2EF]"
+                  className="flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full border border-[#E7E1DD] bg-white px-4 py-2.5 text-sm font-semibold text-[#211D1B] transition-colors hover:bg-[#F7F2EF]"
                 >
                   <Sparkles className="h-4 w-4 text-[#BB4D4D]" />
                   <span>{lang === 'zh' ? '进入动态工作室' : 'Launch Studio'}</span>

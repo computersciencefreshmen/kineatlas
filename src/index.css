@@ -10,7 +10,7 @@
   --bg-dark: #1f1b18;
   --ink-primary: #211d1b;
   --ink-secondary: #5e5853;
-  --ink-muted: #8e8781;
+  --ink-muted: #6e6761;
   --border-hairline: #e7e1dd;
   --crimson: #bb4d4d;
   --crimson-hover: #a33d3d;
@@ -19,11 +19,24 @@
   --tendon-ochre: #c99a49;
 }
 
-html {
-  scroll-behavior: smooth;
-  font-family: 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
-  color: var(--ink-primary);
-  background-color: var(--bg-page);
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+    color: var(--ink-primary);
+    background-color: var(--bg-page);
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(187, 77, 77, 0.55);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .surface-elevated {
+    box-shadow: 0 1px 2px rgba(33, 29, 27, 0.04), 0 8px 24px rgba(33, 29, 27, 0.05);
+  }
 }
 
 .pt-safe {
@@ -40,6 +53,10 @@ body.native-app {
 }
 
 @media (pointer: coarse) {
+  .touch-target {
+    min-height: 40px;
+  }
+
   input[type='range'].kine-scrubber::-webkit-slider-thumb {
     height: 22px;
     width: 22px;

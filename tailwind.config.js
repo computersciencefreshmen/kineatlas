@@ -36,7 +36,7 @@ export default {
         ink: {
           primary: '#211D1B',
           secondary: '#5E5853',
-          muted: '#8E8781',
+          muted: '#6E6761',
         },
         paper: {
           DEFAULT: '#FFFFFF',

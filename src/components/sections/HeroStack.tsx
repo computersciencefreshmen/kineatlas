@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   ChevronLeft,
@@ -51,6 +51,27 @@ export function HeroStack({
   const phase = propPhase ?? localPhase;
   const androidNative = isAndroidNative();
   const [activeIndex, setActiveIndex] = useState(2);
+  const [cardSpread, setCardSpread] = useState<number>(() => {
+    if (typeof window === 'undefined') return 48;
+    const w = window.innerWidth;
+    if (w >= 1280) return 54;
+    if (w >= 1024) return 40;
+    if (w >= 640) return 48;
+    return 32;
+  });
+
+  useEffect(() => {
+    const updateSpread = () => {
+      const w = window.innerWidth;
+      if (w >= 1280) setCardSpread(54);
+      else if (w >= 1024) setCardSpread(40);
+      else if (w >= 640) setCardSpread(48);
+      else setCardSpread(32);
+    };
+    updateSpread();
+    window.addEventListener('resize', updateSpread, { passive: true });
+    return () => window.removeEventListener('resize', updateSpread);
+  }, []);
 
   const cycle = (delta: number) => {
     setActiveIndex((prev) => (prev + delta + STACK_IDS.length) % STACK_IDS.length);
@@ -63,10 +84,10 @@ export function HeroStack({
     <section
       ref={sectionRef}
       id="top"
-      className="blueprint-grid-subtle relative overflow-hidden border-b border-[#E7E1DD] bg-white pb-16 pt-10 sm:pb-20 sm:pt-14 lg:pb-24 lg:pt-16"
+      className="blueprint-grid-subtle relative overflow-hidden border-b border-[#E7E1DD] bg-white pb-10 pt-7 sm:pb-20 sm:pt-14 lg:pb-24 lg:pt-16"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
+        <div className="grid grid-cols-1 items-center gap-8 sm:gap-12 lg:grid-cols-12 lg:gap-10">
           {/* Editorial Copy */}
           <div className="lg:col-span-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-3 py-1">
@@ -78,7 +99,7 @@ export function HeroStack({
               </span>
             </div>
 
-            <h1 className="mt-5 text-[34px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[#211D1B] sm:text-[44px] lg:text-[50px]">
+            <h1 className="mt-4 text-[32px] font-extrabold leading-[1.12] tracking-[-0.025em] text-[#211D1B] sm:mt-5 sm:text-[44px] lg:text-[50px]">
               {lang === 'zh' ? (
                 <>
                   肌肉起于何处、止于何点，以及
@@ -96,14 +117,14 @@ export function HeroStack({
               )}
             </h1>
 
-            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-[#5E5853] sm:text-[17px]">
+            <p className="mt-3.5 max-w-xl text-[15px] leading-relaxed text-[#5E5853] sm:mt-5 sm:text-[17px]">
               {lang === 'zh'
                 ? '告别死记硬背的静态挂图。通过 6 层可交互解剖图层、实时收缩模式切换与 60fps 矢量轨迹，一眼看清每一束肌纤维、关节枢轴与肌腱的真实力学传导。'
                 : 'Leave static textbook plates behind. Inspect origin-to-insertion tension, scrub every degree of joint rotation at 60 FPS, and peel back 6 dissection layers across skeletal muscles, joints, tendons, organs, and sarcomeres.'}
             </p>
 
             {/* Dual CTAs */}
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3.5">
               <button
                 type="button"
                 onClick={() => onOpenStudio(activeId)}
@@ -148,7 +169,7 @@ export function HeroStack({
             </div>
 
             {/* Color Semantic Key */}
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#E7E1DD] pt-5 text-xs text-[#5E5853]">
+            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-[#E7E1DD] pt-4 text-xs text-[#5E5853] sm:mt-8 sm:pt-5">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#2E66B8]" />
                 {lang === 'zh' ? '起点 Origin' : 'Origin Anchor'}
@@ -170,7 +191,7 @@ export function HeroStack({
 
           {/* Interactive Fanned 5-Card Stack */}
           <div className="lg:col-span-6">
-            <div className="relative mx-auto flex h-[340px] w-full max-w-[540px] origin-center scale-[0.88] items-center justify-center sm:h-[430px] sm:scale-100">
+            <div className="relative mx-auto flex h-[310px] w-full max-w-[540px] items-center justify-center px-2 sm:h-[410px] lg:h-[400px] xl:h-[430px]">
               {STACK_IDS.map((id, idx) => {
                 let rel = idx - activeIndex;
                 if (rel > 2) rel -= STACK_IDS.length;
@@ -178,9 +199,9 @@ export function HeroStack({
 
                 const isFront = rel === 0;
                 const spec = TISSUE_MAP[id];
-                const translateX = rel * 58; // px offset scaled subtly so side badges stay clear
-                const translateY = Math.abs(rel) * 14;
-                const rotateDeg = rel * 6.5;
+                const translateX = rel * cardSpread;
+                const translateY = Math.abs(rel) * 12;
+                const rotateDeg = rel * (cardSpread <= 40 ? 5.2 : 6.5);
                 const scale = 1 - Math.abs(rel) * 0.075;
                 const zIndex = 30 - Math.abs(rel) * 8;
                 const opacity = isFront ? 1 : Math.abs(rel) === 1 ? 0.92 : 0.78;
@@ -210,7 +231,7 @@ export function HeroStack({
                       zIndex,
                       opacity,
                     }}
-                    className={`absolute w-[250px] origin-bottom rounded-2xl border bg-white p-3 transition-all duration-300 ease-out sm:w-[295px] sm:p-3.5 ${
+                    className={`absolute w-[225px] origin-bottom rounded-2xl border bg-white p-2.5 transition-all duration-300 ease-out sm:w-[260px] sm:p-3.5 lg:w-[245px] lg:p-3 xl:w-[290px] xl:p-3.5 ${
                       isFront
                         ? 'cursor-default border-[#BB4D4D]/45 shadow-[0_20px_48px_rgba(33,29,27,0.16)] ring-1 ring-[#BB4D4D]/15'
                         : 'cursor-pointer border-[#E7E1DD] shadow-[0_10px_28px_rgba(33,29,27,0.09)] hover:border-[#BB4D4D]/35'
@@ -231,7 +252,7 @@ export function HeroStack({
                       </span>
                       <div className="flex items-center gap-1.5">
                         {isFront && (
-                          <span className="font-mono text-[10px] tabular-nums text-[#8E8781]">
+                          <span className="font-mono text-[10px] tabular-nums text-[#6E6761]">
                             CH.{String(spec?.chapterId ?? idx + 1).padStart(2, '0')}
                           </span>
                         )}
@@ -267,7 +288,7 @@ export function HeroStack({
                         <p className="text-[13px] font-bold leading-snug text-[#211D1B]">
                           {spec?.name[lang] ?? id}
                         </p>
-                        <p className="truncate font-serif text-xs italic text-[#8E8781]">
+                        <p className="truncate font-serif text-xs italic text-[#6E6761]">
                           {spec?.latinName ?? ''}
                         </p>
                       </div>
@@ -279,7 +300,7 @@ export function HeroStack({
                             e.stopPropagation();
                             onOpenStudio(id);
                           }}
-                          className="shrink-0 rounded-full bg-[#BB4D4D] px-2.5 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#A33D3D]"
+                          className="inline-flex min-h-[34px] shrink-0 items-center justify-center rounded-full bg-[#BB4D4D] px-3 py-1.5 text-[11px] font-semibold text-white transition-colors hover:bg-[#A33D3D]"
                         >
                           {lang === 'zh' ? '进入工作室 →' : 'Open Studio →'}
                         </button>
@@ -291,18 +312,18 @@ export function HeroStack({
             </div>
 
             {/* Stack Controls & Active Indicator */}
-            <div className="mt-4 flex flex-col items-center gap-2">
+            <div className="mt-3 flex flex-col items-center gap-2 sm:mt-4">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => cycle(-1)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] transition-colors hover:border-[#211D1B]/30 hover:text-[#211D1B]"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] transition-colors hover:border-[#211D1B]/30 hover:text-[#211D1B]"
                   aria-label={lang === 'zh' ? '上一张标本' : 'Previous specimen'}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
 
-                <div className="flex items-center gap-1.5 rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-2.5 py-1">
+                <div className="flex items-center rounded-full border border-[#E7E1DD] bg-[#F8F7F6] px-1.5">
                   {STACK_IDS.map((id, idx) => {
                     const active = idx === activeIndex;
                     return (
@@ -310,11 +331,18 @@ export function HeroStack({
                         key={id}
                         type="button"
                         onClick={() => setActiveIndex(idx)}
-                        className={`h-2 rounded-full transition-all ${
-                          active ? 'w-5 bg-[#BB4D4D]' : 'w-2 bg-[#D2CBC6] hover:bg-[#8E8781]'
-                        }`}
+                        className="group inline-flex min-h-[36px] min-w-[24px] items-center justify-center rounded-full"
                         aria-label={TISSUE_MAP[id]?.name[lang] ?? id}
-                      />
+                        aria-pressed={active}
+                      >
+                        <span
+                          className={`h-2 rounded-full transition-all ${
+                            active
+                              ? 'w-5 bg-[#BB4D4D]'
+                              : 'w-2 bg-[#C8C0BA] group-hover:bg-[#6E6761]'
+                          }`}
+                        />
+                      </button>
                     );
                   })}
                 </div>
@@ -322,14 +350,14 @@ export function HeroStack({
                 <button
                   type="button"
                   onClick={() => cycle(1)}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] transition-colors hover:border-[#211D1B]/30 hover:text-[#211D1B]"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E7E1DD] bg-white text-[#5E5853] transition-colors hover:border-[#211D1B]/30 hover:text-[#211D1B]"
                   aria-label={lang === 'zh' ? '下一张标本' : 'Next specimen'}
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
 
-              <p className="text-center text-xs text-[#8E8781]">
+              <p className="text-center text-xs text-[#6E6761]">
                 {lang === 'zh'
                   ? `点击任意卡片切换置顶标本 · 当前：${activeSpec?.name.zh ?? activeId}`
                   : `Click any fanned plate to bring forward · Active: ${activeSpec?.name.en ?? activeId}`}

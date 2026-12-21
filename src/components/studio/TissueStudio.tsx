@@ -33,6 +33,7 @@ export interface TissueStudioProps {
   nativeMode?: boolean;
   onRequireUpgrade?: (reason: string) => void;
   onOpenFieldManual?: () => void;
+  onJumpChapter?: (chapterId: number) => void;
   searchQuery?: string;
   onSearchQueryChange?: (q: string) => void;
   regionFilter?: 'all' | JointRegion;
@@ -86,6 +87,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   nativeMode = false,
   onRequireUpgrade,
   onOpenFieldManual,
+  onJumpChapter,
   searchQuery: controlledSearchQuery,
   onSearchQueryChange,
   regionFilter: controlledRegionFilter,
@@ -342,6 +344,22 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
     setPhase((prev) => (((prev + delta / 60) % 1) + 1) % 1);
   }, []);
 
+  const handleStageKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLDivElement>) => {
+      if (isTissueLocked) return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        void triggerHaptic('selection');
+        handleStepFrame(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        void triggerHaptic('selection');
+        handleStepFrame(1);
+      }
+    },
+    [handleStepFrame, isTissueLocked],
+  );
+
   const handleToggleLayer = useCallback((key: keyof LayerState) => {
     setLayers((prev) => ({ ...prev, [key]: !prev[key] }));
   }, []);
@@ -451,9 +469,16 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
     showToast,
   ]);
 
-  const handleJumpChapter = useCallback(() => {
-    document.getElementById('chapters')?.scrollIntoView({ behavior: 'smooth' });
-  }, []);
+  const handleJumpChapter = useCallback(
+    (chapterId: number) => {
+      if (onJumpChapter) {
+        onJumpChapter(chapterId);
+        return;
+      }
+      document.getElementById('chapters')?.scrollIntoView({ behavior: 'smooth' });
+    },
+    [onJumpChapter],
+  );
 
   const phasePct = Math.round((((phase % 1) + 1) % 1) * 100);
   const modePillLabel = selectedTissue.supportsContractionModes
@@ -530,7 +555,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
               {/* Search Input */}
               <div className="flex items-center gap-2">
                 <div className="relative min-w-0 flex-1 sm:w-72 sm:flex-none">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E8781]" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6761]" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -541,14 +566,14 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                         ? '筛选解剖结构'
                         : 'Search muscles, bones, organs'
                     }
-                    className="h-9 w-full rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] pl-9 pr-8 text-xs text-[#211D1B] placeholder:text-[#8E8781] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
+                    className="h-9 w-full rounded-lg border border-[#E7E1DD] bg-[#F8F7F6] pl-9 pr-8 text-xs text-[#211D1B] placeholder:text-[#6E6761] focus:border-[#BB4D4D] focus:bg-white focus:outline-none"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
                       aria-label={lang === 'zh' ? '清除搜索' : 'Clear search'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8E8781] hover:text-[#211D1B]"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6E6761] hover:text-[#211D1B]"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -597,7 +622,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
 
             {/* Joint Region Filter Pills (composes via logical AND with categoryFilter) */}
             <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
-              <span className="mr-1 shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8E8781]">
+              <span className="mr-1 shrink-0 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6E6761]">
                 {lang === 'zh' ? '关节分区' : 'Region'}
               </span>
               {REGION_FILTER_IDS.map((regionId) => {
@@ -663,7 +688,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                         >
                           {item.name[lang]}
                         </span>
-                        <span className="font-mono text-[10px] text-[#8E8781]">
+                        <span className="font-mono text-[10px] text-[#6E6761]">
                           {String(item.chapterId).padStart(2, '0')}
                         </span>
                         {isItemProLocked && (
@@ -709,7 +734,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                 <div className="inline-flex items-center gap-2">
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      isPlaying && !isTissueLocked ? 'animate-pulse bg-[#BB4D4D]' : 'bg-[#8E8781]'
+                      isPlaying && !isTissueLocked ? 'animate-pulse bg-[#BB4D4D]' : 'bg-[#6E6761]'
                     }`}
                   />
                   <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#211D1B] tabular-nums">
@@ -761,14 +786,22 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                 </div>
               </div>
 
-              {/* Blueprint Grid Stage (Pointer/Touch Drag-to-Scrub Enabled) */}
+              {/* Blueprint Grid Stage (Pointer/Touch Drag-to-Scrub + Keyboard Arrow Scrub Enabled) */}
               <div
+                tabIndex={0}
+                role="region"
+                aria-label={
+                  lang === 'zh'
+                    ? `${selectedTissue.name.zh} 动态解剖画布，可用左右方向键逐帧微调`
+                    : `${selectedTissue.name.en} interactive anatomy canvas; use Left and Right arrow keys to scrub frames`
+                }
+                onKeyDown={handleStageKeyDown}
                 onPointerDown={handleStagePointerDown}
                 onPointerMove={handleStagePointerMove}
                 onPointerUp={handleStagePointerEnd}
                 onPointerCancel={handleStagePointerEnd}
                 style={{ touchAction: 'pan-y' }}
-                className={`blueprint-grid relative aspect-[5/4] w-full overflow-hidden bg-white select-none ${
+                className={`blueprint-grid relative aspect-[5/4] w-full overflow-hidden bg-white select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#BB4D4D]/60 ${
                   isTissueLocked
                     ? ''
                     : isDraggingStage
@@ -825,6 +858,24 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                       <div className="mt-3 flex flex-col gap-2">
                         <button
                           type="button"
+                          onClick={() => {
+                            if (onOpenFieldManual) {
+                              onOpenFieldManual();
+                            } else {
+                              document
+                                .getElementById('field-card')
+                                ?.scrollIntoView({ behavior: 'smooth' });
+                            }
+                          }}
+                          className="inline-flex min-h-[38px] w-full items-center justify-center gap-1.5 rounded-full border border-[#2E8B57]/35 bg-[#EAF6EF] px-4 py-2 text-xs font-bold text-[#1E6B4B] shadow-sm transition-colors hover:border-[#2E8B57]/55 hover:bg-[#DCF0E4] sm:text-sm"
+                        >
+                          <BookOpen className="h-3.5 w-3.5 shrink-0" />
+                          <span>
+                            {lang === 'zh' ? '查看免费实践卡' : 'Open Free Field Card'}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
                           onClick={() =>
                             onRequireUpgrade?.(
                               lang === 'zh'
@@ -832,7 +883,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                                 : `Unlock ${selectedTissue.name.en} and all 16 tissue rigs`,
                             )
                           }
-                          className="inline-flex w-full items-center justify-center rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D] sm:py-2.5 sm:text-sm"
+                          className="inline-flex min-h-[38px] w-full items-center justify-center rounded-full bg-[#BB4D4D] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#A33D3D] sm:py-2.5 sm:text-sm"
                         >
                           {lang === 'zh'
                             ? '立即解锁全部 16 组动画 →'
@@ -847,7 +898,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                                 : 'Enter a 7-day trial or redemption code',
                             )
                           }
-                          className="inline-flex w-full items-center justify-center rounded-full border border-[#E7E1DD] bg-white px-4 py-1.5 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F8F7F6] sm:py-2"
+                          className="inline-flex min-h-[36px] w-full items-center justify-center rounded-full border border-[#E7E1DD] bg-white px-4 py-1.5 text-xs font-semibold text-[#211D1B] transition-colors hover:border-[#211D1B]/30 hover:bg-[#F8F7F6] sm:py-2"
                         >
                           {lang === 'zh'
                             ? '输入 7天体验码 / 兑换码'
@@ -880,7 +931,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                   </span>
                 </div>
 
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#8E8781]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#6E6761]">
                   {lang === 'zh' ? '左右滑动拖拽相位 · 矢量可导出' : 'DRAG TO SCRUB · VECTOR READY'}
                 </span>
               </div>
