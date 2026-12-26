@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Activity,
   ArrowUpRight,
+  Check,
   Compass,
   Dumbbell,
+  Link2,
   Palette,
   Stethoscope,
   Zap,
@@ -12,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { ContractionMode, Lang, TissueSpec } from '../../types/anatomy';
 import { clamp } from '../../utils/kinematics';
+import { buildRoutePath } from '../../utils/routing';
 
 export interface AnatomyInspectorProps {
   tissue: TissueSpec;
@@ -45,6 +48,21 @@ const PERSPECTIVE_TABS: Array<{
   { id: 'medical', en: 'Medical Study', zh: '医学精要', icon: Stethoscope },
 ];
 
+const INSPECTOR_LENS_KEY = 'anatoflow_inspector_lens';
+
+function loadInspectorLens(): PerspectiveTab {
+  if (typeof window === 'undefined') return 'artist';
+  try {
+    const saved = window.localStorage.getItem(INSPECTOR_LENS_KEY);
+    if (saved === 'artist' || saved === 'sports' || saved === 'medical') {
+      return saved;
+    }
+  } catch {
+    // Ignore storage errors
+  }
+  return 'artist';
+}
+
 export const AnatomyInspector: React.FC<AnatomyInspectorProps> = ({
   tissue,
   phase,
@@ -52,8 +70,73 @@ export const AnatomyInspector: React.FC<AnatomyInspectorProps> = ({
   lang,
   onJumpChapter,
 }) => {
-  const [activeTab, setActiveTab] = useState<PerspectiveTab>('artist');
+  const [activeTab, setActiveTab] = useState<PerspectiveTab>(loadInspectorLens);
   const [mobileSection, setMobileSection] = useState<MobileSectionTab>('summary');
+  const [copiedLink, setCopiedLink] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      window.localStorage.setItem(INSPECTOR_LENS_KEY, activeTab);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    setCopiedLink(false);
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+  }, [tissue.id]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyLink = useCallback(async () => {
+    const shareUrl = `https://anatoflow.com${buildRoutePath(tissue.id, lang, true)}`;
+    let copied = false;
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        copied = true;
+      } catch {
+        copied = false;
+      }
+    }
+    if (!copied && typeof document !== 'undefined') {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = shareUrl;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
+    if (copied) {
+      setCopiedLink(true);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopiedLink(false);
+        copyTimerRef.current = null;
+      }, 1800);
+    }
+  }, [lang, tissue.id]);
 
   const metricValue = tissue.telemetry.metricValue(phase, mode);
   const stateLabel = tissue.telemetry.stateLabel(phase, mode)[lang];
@@ -71,20 +154,54 @@ export const AnatomyInspector: React.FC<AnatomyInspectorProps> = ({
             {tissue.tissueTypeLabel[lang]}
           </span>
 
-          {onJumpChapter ? (
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => onJumpChapter(tissue.chapterId)}
-              className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[#E7E1DD] bg-white px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#5E5853] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
+              onClick={() => {
+                void handleCopyLink();
+              }}
+              aria-label={
+                lang === 'zh'
+                  ? `复制「${tissue.name.zh}」分享链接`
+                  : `Copy share link for ${tissue.name.en}`
+              }
+              title={
+                lang === 'zh' ? '复制本标本直达链接' : 'Copy direct link to specimen'
+              }
+              className={`inline-flex min-h-[30px] items-center gap-1 rounded-md border px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                copiedLink
+                  ? 'border-[#2E8B57]/40 bg-[#EAF6EF] text-[#1E6B4B]'
+                  : 'border-[#E7E1DD] bg-white text-[#5E5853] hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]'
+              }`}
             >
-              <span>{chapterCode}</span>
-              <ArrowUpRight className="h-3 w-3" />
+              {copiedLink ? (
+                <>
+                  <Check className="h-3 w-3 shrink-0" />
+                  <span>{lang === 'zh' ? '已复制' : 'Copied'}</span>
+                </>
+              ) : (
+                <>
+                  <Link2 className="h-3 w-3 shrink-0" />
+                  <span>{lang === 'zh' ? '复制链接' : 'Copy Link'}</span>
+                </>
+              )}
             </button>
-          ) : (
-            <span className="rounded-md border border-[#E7E1DD] bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#5E5853]">
-              {chapterCode}
-            </span>
-          )}
+
+            {onJumpChapter ? (
+              <button
+                type="button"
+                onClick={() => onJumpChapter(tissue.chapterId)}
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-md border border-[#E7E1DD] bg-white px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#5E5853] transition-colors hover:border-[#BB4D4D]/40 hover:text-[#BB4D4D]"
+              >
+                <span>{chapterCode}</span>
+                <ArrowUpRight className="h-3 w-3" />
+              </button>
+            ) : (
+              <span className="rounded-md border border-[#E7E1DD] bg-white px-2 py-0.5 font-mono text-[11px] font-medium text-[#5E5853]">
+                {chapterCode}
+              </span>
+            )}
+          </div>
         </div>
 
         <h3 className="mt-2 text-xl font-bold tracking-tight text-[#211D1B] sm:mt-2.5 sm:text-2xl">

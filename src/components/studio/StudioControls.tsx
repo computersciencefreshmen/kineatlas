@@ -369,14 +369,19 @@ export const StudioControls: React.FC<StudioControlsProps> = ({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={onResetLayers}
-          className="inline-flex min-h-[38px] items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium text-[#5E5853] transition-colors hover:bg-white hover:text-[#211D1B]"
-        >
-          <RotateCcw className="h-3 w-3" />
-          <span>{lang === 'zh' ? '重置图层' : 'Reset'}</span>
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="hidden font-mono text-[10px] font-medium text-[#6E6761] lg:inline-flex">
+            {lang === 'zh' ? 'Space 播放/暂停 · ← → 逐帧' : 'Space Play · ← → Step'}
+          </span>
+          <button
+            type="button"
+            onClick={onResetLayers}
+            className="inline-flex min-h-[38px] items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-medium text-[#5E5853] transition-colors hover:bg-white hover:text-[#211D1B]"
+          >
+            <RotateCcw className="h-3 w-3" />
+            <span>{lang === 'zh' ? '重置图层' : 'Reset'}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -23,6 +23,50 @@ interface ExamQuizSectionProps {
   onOpenCheatSheet: () => void;
 }
 
+const QUIZ_STORAGE_KEY = 'anatoflow_exam_quiz_v1';
+
+interface StoredQuizState {
+  answers: Record<number, number>;
+  currentIdx: number;
+  finished: boolean;
+}
+
+function loadStoredQuizState(): StoredQuizState {
+  const fallback: StoredQuizState = { answers: {}, currentIdx: 0, finished: false };
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const raw = window.localStorage.getItem(QUIZ_STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<StoredQuizState>;
+    const validIds = new Set(QUIZ_QUESTIONS.map((q) => q.id));
+    const answers: Record<number, number> = {};
+    if (parsed.answers && typeof parsed.answers === 'object') {
+      for (const [k, v] of Object.entries(parsed.answers)) {
+        const qid = Number(k);
+        if (
+          Number.isInteger(qid) &&
+          validIds.has(qid) &&
+          typeof v === 'number' &&
+          Number.isInteger(v) &&
+          v >= 0 &&
+          v <= 3
+        ) {
+          answers[qid] = v;
+        }
+      }
+    }
+    const rawIdx =
+      typeof parsed.currentIdx === 'number' && Number.isFinite(parsed.currentIdx)
+        ? Math.floor(parsed.currentIdx)
+        : 0;
+    const currentIdx = Math.min(QUIZ_QUESTIONS.length - 1, Math.max(0, rawIdx));
+    const finished = Boolean(parsed.finished) && Object.keys(answers).length > 0;
+    return { answers, currentIdx, finished };
+  } catch {
+    return fallback;
+  }
+}
+
 export function ExamQuizSection({
   lang,
   nativeMode = false,
@@ -30,10 +74,21 @@ export function ExamQuizSection({
   onOpenCheatSheet,
 }: ExamQuizSectionProps) {
   const { user, openAuthModal } = useAuth();
-  const [currentIdx, setCurrentIdx] = useState(0);
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [finished, setFinished] = useState(false);
+  const [initialQuiz] = useState<StoredQuizState>(loadStoredQuizState);
+  const [currentIdx, setCurrentIdx] = useState(initialQuiz.currentIdx);
+  const [answers, setAnswers] = useState<Record<number, number>>(initialQuiz.answers);
+  const [finished, setFinished] = useState(initialQuiz.finished);
   const [showAllNav, setShowAllNav] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const payload: StoredQuizState = { answers, currentIdx, finished };
+      window.localStorage.setItem(QUIZ_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota or privacy-mode errors
+    }
+  }, [answers, currentIdx, finished]);
 
   const isZh = lang === 'zh';
   const androidNative = isAndroidNative();
@@ -64,10 +119,35 @@ export function ExamQuizSection({
     }
   };
 
+  const handleRetryMissed = () => {
+    if (wrongQuestions.length === 0) return;
+    const wrongIds = new Set(wrongQuestions.map((q) => q.id));
+    setAnswers((prev) => {
+      const next: Record<number, number> = {};
+      for (const [k, v] of Object.entries(prev)) {
+        const qid = Number(k);
+        if (!wrongIds.has(qid)) {
+          next[qid] = v;
+        }
+      }
+      return next;
+    });
+    const firstWrongIdx = QUIZ_QUESTIONS.findIndex((q) => wrongIds.has(q.id));
+    setCurrentIdx(firstWrongIdx >= 0 ? firstWrongIdx : 0);
+    setFinished(false);
+  };
+
   const handleRestart = () => {
     setAnswers({});
     setCurrentIdx(0);
     setFinished(false);
+    if (typeof window !== 'undefined') {
+      try {
+        window.localStorage.removeItem(QUIZ_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+    }
   };
 
   return (
@@ -393,6 +473,20 @@ export function ExamQuizSection({
                     >
                       <span>{isZh ? '继续作答' : 'Resume Quiz'}</span>
                       <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  {wrongQuestions.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleRetryMissed}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#BB4D4D]/40 bg-[#F9ECEC] px-4 py-2 text-xs font-bold text-[#BB4D4D] transition hover:bg-[#BB4D4D] hover:text-white"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      <span>
+                        {isZh
+                          ? `只重做错题（${wrongQuestions.length}题）`
+                          : `Retry Missed (${wrongQuestions.length})`}
+                      </span>
                     </button>
                   )}
                   <button

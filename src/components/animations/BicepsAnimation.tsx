@@ -34,12 +34,26 @@ function Callout({
   accent = '#BB4D4D',
 }: CalloutProps) {
   const title = lang === 'zh' ? zh : en;
-  const width = Math.max(106, title.length * (lang === 'zh' ? 12.5 : 6.7) + 18);
+  const titleWidth = title.length * (lang === 'zh' ? 12.5 : 6.7) + 18;
+  const latinWidth = latin ? latin.length * 4.9 + 16 : 0;
+  const width = Math.max(106, titleWidth, latinWidth);
   const height = latin ? 32 : 22;
   const rectX = align === 'right' ? box.x - width : box.x;
-  const anchorX = align === 'right' ? rectX + width : rectX;
-  const anchorY = box.y + height * 0.5;
-  const elbowX = align === 'right' ? anchorX + 10 : anchorX - 10;
+
+  let anchorX: number;
+  let anchorY = box.y + height * 0.5;
+  let elbowX: number;
+  if (target.x >= rectX + width) {
+    anchorX = rectX + width;
+    elbowX = anchorX + 10;
+  } else if (target.x <= rectX) {
+    anchorX = rectX;
+    elbowX = anchorX - 10;
+  } else {
+    anchorX = rectX + width * 0.5;
+    anchorY = target.y < box.y ? box.y : box.y + height;
+    elbowX = anchorX;
+  }
 
   return (
     <g pointerEvents="none">
@@ -348,12 +362,31 @@ export const BicepsAnimation = React.forwardRef<SVGSVGElement, TissueAnimationPr
         </defs>
 
         {/* Subtle angle badge */}
-        <g transform="translate(22, 22)">
-          <rect width={126} height={26} rx={13} fill="#FFFFFF" fillOpacity={0.88} stroke="#E4DDD6" />
-          <text x={12} y={17} fontSize={10.5} fontWeight={700} fill="#4A433E">
-            {lang === 'zh' ? `屈肘角度 ${elbowFlexionDeg}°` : `Flexion ${elbowFlexionDeg}°`}
-          </text>
-        </g>
+        {(() => {
+          const badgeWidth = lang === 'zh' ? 104 : 92;
+          return (
+            <g transform="translate(22, 22)">
+              <rect
+                width={badgeWidth}
+                height={26}
+                rx={13}
+                fill="#FFFFFF"
+                fillOpacity={0.88}
+                stroke="#E4DDD6"
+              />
+              <text
+                x={badgeWidth / 2}
+                y={17}
+                textAnchor="middle"
+                fontSize={10.5}
+                fontWeight={700}
+                fill="#4A433E"
+              >
+                {lang === 'zh' ? `屈肘角度 ${elbowFlexionDeg}°` : `Flexion ${elbowFlexionDeg}°`}
+              </text>
+            </g>
+          );
+        })()}
 
         {/* Onion Skin: Motion arc + 3 ghosted forearm poses */}
         {layers.onionSkin && (
@@ -817,7 +850,7 @@ export const BicepsAnimation = React.forwardRef<SVGSVGElement, TissueAnimationPr
           <g>
             <Callout
               target={supraglenoid}
-              box={{ x: 16, y: 66 }}
+              box={{ x: 22, y: 66 }}
               en="Long Head Origin"
               zh="长头起点 (盂上结节)"
               latin="Caput longum"
@@ -837,7 +870,7 @@ export const BicepsAnimation = React.forwardRef<SVGSVGElement, TissueAnimationPr
             />
             <Callout
               target={bicipitalGrooveTop}
-              box={{ x: 16, y: 124 }}
+              box={{ x: 22, y: 124 }}
               en="Bicipital Groove"
               zh="结节间沟"
               latin="Sulcus intertubercularis"
@@ -868,7 +901,7 @@ export const BicepsAnimation = React.forwardRef<SVGSVGElement, TissueAnimationPr
             {layers.deepLayer && (
               <Callout
                 target={lerpPoint(brachialisOrigin, brachialisInsertion, 0.45)}
-                box={{ x: 16, y: 214 }}
+                box={{ x: 22, y: 214 }}
                 en="Brachialis (Deep)"
                 zh="肱肌 (深层屈肘主力)"
                 latin="M. brachialis"

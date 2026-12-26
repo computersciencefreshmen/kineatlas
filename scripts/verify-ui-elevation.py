@@ -1002,6 +1002,140 @@ def run_suite(base_url: str) -> int:
 
             runner.check("FieldManualModal 0-match & Switch to first match", _check_manual_edge_cases)
 
+            # 19. prefers-reduced-motion starts TissueStudio paused at mid-contraction
+            def _check_reduced_motion():
+                ctx = browser.new_context(
+                    viewport={"width": 1440, "height": 900},
+                    locale="en-US",
+                    reduced_motion="reduce",
+                )
+                page = ctx.new_page()
+                page.set_default_timeout(5000)
+                install_api_mocks(page)
+                c_errs, p_errs = attach_error_listeners(page)
+                try:
+                    page.goto(f"{base_url}/", wait_until="networkidle")
+                    studio = page.locator("#studio")
+                    studio.scroll_into_view_if_needed()
+                    play_btn = studio.locator('button[aria-label="Play motion"]')
+                    assert play_btn.is_visible(), "Expected Studio to start paused under prefers-reduced-motion: reduce"
+                    assert not c_errs and not p_errs, f"Errors: {c_errs} {p_errs}"
+                    return "Studio starts paused under reduced-motion"
+                finally:
+                    ctx.close()
+
+            runner.check("prefers-reduced-motion starts Studio paused", _check_reduced_motion)
+
+            # 20. ExamQuizSection persists progress across reload & Retry Missed preserves correct answers
+            def _check_quiz_persistence_retry():
+                ctx, page, c_errs, p_errs = new_clean_page(browser, 1440, 900, locale="en-US")
+                try:
+                    page.goto(f"{base_url}/", wait_until="networkidle")
+                    quiz = page.locator("#exam-quiz")
+                    quiz.scroll_into_view_if_needed()
+                    # Answer Q1 (find correct vs wrong by inspecting result badge)
+                    opts = quiz.locator(".mt-4.grid button")
+                    opts.nth(0).click()
+                    page.wait_for_timeout(120)
+                    q1_right = "✓ Correct" in quiz.inner_text()
+                    # Go to Q2 and pick options until we have at least 1 wrong & 1 right (or finish after 4)
+                    wrong_seen = 0 if q1_right else 1
+                    right_seen = 1 if q1_right else 0
+                    for step in range(1, 10):
+                        quiz.locator("button", has_text="Next Question").click()
+                        page.wait_for_timeout(80)
+                        opts = quiz.locator(".mt-4.grid button")
+                        # Alternate option indices to reliably hit both correct and wrong quickly
+                        opts.nth(step % 4).click()
+                        page.wait_for_timeout(80)
+                        if "✓ Correct" in quiz.inner_text():
+                            right_seen += 1
+                        else:
+                            wrong_seen += 1
+                        if right_seen >= 1 and wrong_seen >= 1:
+                            break
+                    assert right_seen >= 1 and wrong_seen >= 1, f"Could not get mixed answers ({right_seen}/{wrong_seen})"
+                    answered_before = right_seen + wrong_seen
+
+                    # Reload and verify persistence
+                    page.reload(wait_until="networkidle")
+                    quiz = page.locator("#exam-quiz")
+                    quiz.scroll_into_view_if_needed()
+                    assert f"{right_seen}/{answered_before} right" in quiz.inner_text(), "Quiz progress did not persist across reload"
+
+                    # Finish & trigger Retry Missed
+                    quiz.locator("button", has_text="Finish & Review Score").click()
+                    page.wait_for_timeout(120)
+                    retry_btn = quiz.locator("button", has_text=f"Retry Missed ({wrong_seen})")
+                    assert retry_btn.is_visible(), f"Expected Retry Missed ({wrong_seen}) button"
+                    retry_btn.click()
+                    page.wait_for_timeout(120)
+                    assert f"{right_seen}/{right_seen} right" in quiz.inner_text(), "Retry Missed should preserve correct answers and clear missed ones"
+                    assert not c_errs and not p_errs, f"Errors: {c_errs} {p_errs}"
+                    return f"Persisted {answered_before} answers & Retry Missed cleared {wrong_seen} wrong while keeping {right_seen} right"
+                finally:
+                    ctx.close()
+
+            runner.check("ExamQuiz persistence & Retry Missed Only", _check_quiz_persistence_retry)
+
+            # 21. AnatomyInspector lens persistence & Copy Link button
+            def _check_inspector_persist_copy():
+                ctx, page, c_errs, p_errs = new_clean_page(browser, 1440, 900, locale="en-US")
+                try:
+                    page.goto(f"{base_url}/", wait_until="networkidle")
+                    aside = page.locator("#studio aside")
+                    aside.scroll_into_view_if_needed()
+                    aside.locator('[role="tab"]', has_text="Sports & Rehab").click()
+                    page.wait_for_timeout(100)
+                    copy_btn = aside.locator('button[aria-label*="Copy share link"]')
+                    assert copy_btn.is_visible(), "Copy share link button missing"
+                    copy_btn.click()
+                    page.wait_for_timeout(150)
+                    # Clipboard may succeed via execCommand fallback; verify no errors either way
+                    stored_lens = page.evaluate("() => window.localStorage.getItem('anatoflow_inspector_lens')")
+                    assert stored_lens == "sports", f"Expected persisted lens 'sports', got {stored_lens}"
+                    page.reload(wait_until="networkidle")
+                    aside = page.locator("#studio aside")
+                    sports_tab = aside.locator('[role="tab"]', has_text="Sports & Rehab")
+                    assert sports_tab.get_attribute("aria-selected") == "true", "Sports & Rehab lens did not persist after reload"
+                    assert not c_errs and not p_errs, f"Errors: {c_errs} {p_errs}"
+                    return "Copy Link visible + Sports & Rehab lens persisted across reload"
+                finally:
+                    ctx.close()
+
+            runner.check("AnatomyInspector lens persistence & Copy Link", _check_inspector_persist_copy)
+
+            # 22. BicepsAnimation callout leader lines stay inside left margin (>= 10)
+            def _check_biceps_callout_bounds():
+                ctx, page, c_errs, p_errs = new_clean_page(browser, 1440, 900, locale="en-US")
+                try:
+                    page.goto(f"{base_url}/", wait_until="networkidle")
+                    studio = page.locator("#studio")
+                    studio.scroll_into_view_if_needed()
+                    bad_points = page.evaluate(
+                        """() => {
+                            const svg = document.querySelector('#studio svg[viewBox="0 0 600 480"]');
+                            if (!svg) return ['missing svg'];
+                            const bad = [];
+                            for (const poly of svg.querySelectorAll('polyline')) {
+                                const pts = (poly.getAttribute('points') || '').trim().split(/\\s+/);
+                                for (const pair of pts) {
+                                    const [xs] = pair.split(',');
+                                    const x = parseFloat(xs);
+                                    if (!Number.isNaN(x) && x < 10) bad.push(pair);
+                                }
+                            }
+                            return bad;
+                        }"""
+                    )
+                    assert not bad_points, f"BicepsAnimation callout leader line extends past left margin: {bad_points}"
+                    assert not c_errs and not p_errs, f"Errors: {c_errs} {p_errs}"
+                    return "All BicepsAnimation callout leader lines >= 10px"
+                finally:
+                    ctx.close()
+
+            runner.check("BicepsAnimation callout left-margin bounds", _check_biceps_callout_bounds)
+
         finally:
             browser.close()
 

@@ -137,6 +137,48 @@ function prerenderPreviewRewritePlugin(): Plugin {
   };
 }
 
+const UPPER_RIG_FILES = [
+  'BicepsAnimation',
+  'CoreSpineAnimation',
+  'DeltoidShoulderAnimation',
+  'ForearmPronationAnimation',
+  'PectoralisAnimation',
+  'RotatorCuffAnimation',
+  'ScapulothoracicAnimation',
+  'DiaphragmAnimation',
+];
+
 export default defineConfig({
   plugins: [react(), pwaServiceWorkerPrecachePlugin(), prerenderPreviewRewritePlugin()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalized = id.replace(/\\/g, '/');
+          if (
+            normalized.includes('/node_modules/react/') ||
+            normalized.includes('/node_modules/react-dom/') ||
+            normalized.includes('/node_modules/scheduler/')
+          ) {
+            return 'react-vendor';
+          }
+          if (normalized.includes('/node_modules/lucide-react/')) {
+            return 'lucide-icons';
+          }
+          if (normalized.includes('/node_modules/qrcode/')) {
+            return 'qrcode-vendor';
+          }
+          if (
+            normalized.includes('/src/components/animations/') &&
+            !normalized.includes('/TissueStageRenderer')
+          ) {
+            return UPPER_RIG_FILES.some((name) => normalized.includes(`/${name}`))
+              ? 'rigs-upper'
+              : 'rigs-lower';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
 });

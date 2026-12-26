@@ -79,6 +79,13 @@ function createInitialLayers(isPro: boolean): LayerState {
   return next;
 }
 
+function getPrefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return false;
+  }
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 export const TissueStudio: React.FC<TissueStudioProps> = ({
   selectedTissueId,
   onSelectTissue,
@@ -97,8 +104,8 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   const [internalRegionFilter, setInternalRegionFilter] = useState<'all' | JointRegion>('all');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [filtersOpenMobile, setFiltersOpenMobile] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [phase, setPhase] = useState(0);
+  const [isPlaying, setIsPlaying] = useState<boolean>(() => !getPrefersReducedMotion());
+  const [phase, setPhase] = useState<number>(() => (getPrefersReducedMotion() ? 0.35 : 0));
   const [speed, setSpeed] = useState(1);
   const [mode, setMode] = useState<ContractionMode>('concentric');
   const [stageView, setStageView] = useState<StageViewMode>('primary');
@@ -347,7 +354,11 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
   const handleStageKeyDown = useCallback(
     (e: React.KeyboardEvent<HTMLDivElement>) => {
       if (isTissueLocked) return;
-      if (e.key === 'ArrowLeft') {
+      if (e.key === ' ' || e.code === 'Space') {
+        e.preventDefault();
+        void triggerHaptic('selection');
+        handleTogglePlay();
+      } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         void triggerHaptic('selection');
         handleStepFrame(-1);
@@ -357,7 +368,7 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
         handleStepFrame(1);
       }
     },
-    [handleStepFrame, isTissueLocked],
+    [handleStepFrame, handleTogglePlay, isTissueLocked],
   );
 
   const handleToggleLayer = useCallback((key: keyof LayerState) => {
@@ -792,8 +803,8 @@ export const TissueStudio: React.FC<TissueStudioProps> = ({
                 role="region"
                 aria-label={
                   lang === 'zh'
-                    ? `${selectedTissue.name.zh} 动态解剖画布，可用左右方向键逐帧微调`
-                    : `${selectedTissue.name.en} interactive anatomy canvas; use Left and Right arrow keys to scrub frames`
+                    ? `${selectedTissue.name.zh} 动态解剖画布，按空格键播放或暂停，左右方向键逐帧微调`
+                    : `${selectedTissue.name.en} interactive anatomy canvas; press Space to play or pause, Left and Right arrow keys to scrub frames`
                 }
                 onKeyDown={handleStageKeyDown}
                 onPointerDown={handleStagePointerDown}

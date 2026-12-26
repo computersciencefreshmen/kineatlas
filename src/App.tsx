@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { TISSUE_MAP } from './data/tissues';
 import type { JointRegion, Lang, TissueId } from './types/anatomy';
 import { buildRoutePath, getRouteMetadata, parseRoute, type ParsedRoute } from './utils/routing';
@@ -9,7 +9,6 @@ import { HeroStack } from './components/sections/HeroStack';
 import { ExamQuizSection } from './components/sections/ExamQuizSection';
 import { SplitCrossroads } from './components/sections/SplitCrossroads';
 import { TissueStudio } from './components/studio/TissueStudio';
-import { FieldManualModal } from './components/studio/FieldManualModal';
 import { MotionShowcase } from './components/sections/MotionShowcase';
 import { MechanicsToMotion } from './components/sections/MechanicsToMotion';
 import { LearningPath } from './components/sections/LearningPath';
@@ -18,16 +17,30 @@ import { CurriculumGrid } from './components/sections/CurriculumGrid';
 import { UseCasesAndPlans } from './components/sections/UseCasesAndPlans';
 import { FooterAndStickyBar } from './components/sections/FooterAndStickyBar';
 import { AuthModal } from './components/auth/AuthModal';
-import { AccountModal } from './components/auth/AccountModal';
-import { UpgradeModal } from './components/billing/UpgradeModal';
-import { AdminDashboardModal } from './components/admin/AdminDashboardModal';
-import { PartnerPlaybookPage } from './components/partner/PartnerPlaybookPage';
-import { StudyCheatSheetModal } from './components/study/StudyCheatSheetModal';
 import { TrialConversionBanner } from './components/growth/TrialConversionBanner';
 import { MobileBottomNav, type MobileTabId } from './components/mobile/MobileBottomNav';
 import { NativeAppBridge } from './components/mobile/NativeAppBridge';
 import { NativeAppShell } from './components/mobile/NativeAppShell';
 import { isNativeApp } from './utils/platform';
+
+const FieldManualModal = lazy(() =>
+  import('./components/studio/FieldManualModal').then((m) => ({ default: m.FieldManualModal })),
+);
+const StudyCheatSheetModal = lazy(() =>
+  import('./components/study/StudyCheatSheetModal').then((m) => ({ default: m.StudyCheatSheetModal })),
+);
+const AccountModal = lazy(() =>
+  import('./components/auth/AccountModal').then((m) => ({ default: m.AccountModal })),
+);
+const UpgradeModal = lazy(() =>
+  import('./components/billing/UpgradeModal').then((m) => ({ default: m.UpgradeModal })),
+);
+const AdminDashboardModal = lazy(() =>
+  import('./components/admin/AdminDashboardModal').then((m) => ({ default: m.AdminDashboardModal })),
+);
+const PartnerPlaybookPage = lazy(() =>
+  import('./components/partner/PartnerPlaybookPage').then((m) => ({ default: m.PartnerPlaybookPage })),
+);
 
 const NATIVE_LANG_KEY = 'anatoflow_lang';
 
@@ -331,15 +344,19 @@ function AppShell() {
           onRegionFilterChange={setRegionFilter}
           onOpenCheatSheet={() => setCheatSheetOpen(true)}
         />
-        <StudyCheatSheetModal
-          open={cheatSheetOpen}
-          onClose={() => setCheatSheetOpen(false)}
-          lang={lang}
-        />
         <AuthModal lang={lang} />
-        <AccountModal lang={lang} />
-        <UpgradeModal lang={lang} />
-        <AdminDashboardModal lang={lang} />
+        <Suspense fallback={null}>
+          {cheatSheetOpen && (
+            <StudyCheatSheetModal
+              open={cheatSheetOpen}
+              onClose={() => setCheatSheetOpen(false)}
+              lang={lang}
+            />
+          )}
+          {accountModalOpen && <AccountModal lang={lang} />}
+          {upgradeModalOpen && <UpgradeModal lang={lang} />}
+          {adminModalOpen && <AdminDashboardModal lang={lang} />}
+        </Suspense>
       </>
     );
   }
@@ -489,32 +506,38 @@ function AppShell() {
         onOpenStudio={handleOpenStudio}
       />
 
-      <FieldManualModal
-        open={fieldManualOpen}
-        onClose={() => setFieldManualOpen(false)}
-        lang={lang}
-        selectedTissueId={selectedTissueId}
-        onSelectTissue={handleSelectTissue}
-        onOpenInStudio={(id) => {
-          setFieldManualOpen(false);
-          handleOpenStudio(id);
-        }}
-        searchQuery={searchQuery}
-        onSearchQueryChange={setSearchQuery}
-        regionFilter={regionFilter}
-        onRegionFilterChange={setRegionFilter}
-        isPro={isPro}
-      />
-
-      <StudyCheatSheetModal
-        open={cheatSheetOpen}
-        onClose={() => setCheatSheetOpen(false)}
-        lang={lang}
-      />
       <AuthModal lang={lang} />
-      <AccountModal lang={lang} />
-      <UpgradeModal lang={lang} />
-      <AdminDashboardModal lang={lang} />
+      <Suspense fallback={null}>
+        {fieldManualOpen && (
+          <FieldManualModal
+            open={fieldManualOpen}
+            onClose={() => setFieldManualOpen(false)}
+            lang={lang}
+            selectedTissueId={selectedTissueId}
+            onSelectTissue={handleSelectTissue}
+            onOpenInStudio={(id) => {
+              setFieldManualOpen(false);
+              handleOpenStudio(id);
+            }}
+            searchQuery={searchQuery}
+            onSearchQueryChange={setSearchQuery}
+            regionFilter={regionFilter}
+            onRegionFilterChange={setRegionFilter}
+            isPro={isPro}
+          />
+        )}
+
+        {cheatSheetOpen && (
+          <StudyCheatSheetModal
+            open={cheatSheetOpen}
+            onClose={() => setCheatSheetOpen(false)}
+            lang={lang}
+          />
+        )}
+        {accountModalOpen && <AccountModal lang={lang} />}
+        {upgradeModalOpen && <UpgradeModal lang={lang} />}
+        {adminModalOpen && <AdminDashboardModal lang={lang} />}
+      </Suspense>
       <MobileBottomNav
         lang={lang}
         onJumpSection={handleJumpSection}
@@ -531,27 +554,34 @@ function PartnerRouteShell({
   slug: string;
   onExitPartner: () => void;
 }) {
+  const { upgradeModalOpen, adminModalOpen } = useAuth();
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const [cheatSheetRefCode, setCheatSheetRefCode] = useState(slug);
   return (
     <>
-      <PartnerPlaybookPage
-        slug={slug}
-        onExitPartner={onExitPartner}
-        onOpenCheatSheet={(channelRef) => {
-          setCheatSheetRefCode(channelRef || slug);
-          setCheatSheetOpen(true);
-        }}
-      />
-      <StudyCheatSheetModal
-        open={cheatSheetOpen}
-        onClose={() => setCheatSheetOpen(false)}
-        lang="zh"
-        overrideRefCode={cheatSheetRefCode}
-      />
+      <Suspense fallback={null}>
+        <PartnerPlaybookPage
+          slug={slug}
+          onExitPartner={onExitPartner}
+          onOpenCheatSheet={(channelRef) => {
+            setCheatSheetRefCode(channelRef || slug);
+            setCheatSheetOpen(true);
+          }}
+        />
+      </Suspense>
       <AuthModal lang="zh" />
-      <UpgradeModal lang="zh" />
-      <AdminDashboardModal lang="zh" />
+      <Suspense fallback={null}>
+        {cheatSheetOpen && (
+          <StudyCheatSheetModal
+            open={cheatSheetOpen}
+            onClose={() => setCheatSheetOpen(false)}
+            lang="zh"
+            overrideRefCode={cheatSheetRefCode}
+          />
+        )}
+        {upgradeModalOpen && <UpgradeModal lang="zh" />}
+        {adminModalOpen && <AdminDashboardModal lang="zh" />}
+      </Suspense>
     </>
   );
 }
