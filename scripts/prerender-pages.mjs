@@ -365,7 +365,7 @@ ${faqHtml}
     </div>`;
 }
 
-function buildTissueRootHtml({ tissue, lang, chapters, tissues, freeTissueIds, faqs }) {
+function buildTissueRootHtml({ tissue, lang, chapters, tissues, freeTissueIds, faqs, examGuides = [] }) {
   const isZh = lang === 'zh';
   const isFree = freeTissueIds.includes(tissue.id);
   const chapter = chapters.find((c) => c.id === tissue.chapterId);
@@ -396,6 +396,31 @@ function buildTissueRootHtml({ tissue, lang, chapters, tissues, freeTissueIds, f
           </article>`,
     )
     .join('\n');
+
+  const relatedGuides = isZh
+    ? examGuides.filter((g) => Array.isArray(g.recommendedTissues) && g.recommendedTissues.includes(tissue.id))
+    : [];
+  const relatedGuidesHtml = relatedGuides.length
+    ? `        <section aria-labelledby="related-guides-heading" class="rounded-2xl border border-[#E7E1DD] bg-[#F8F7F6] p-5 sm:p-6">
+          <h2 id="related-guides-heading" class="text-lg font-extrabold text-[#211D1B]">
+            涉及「${escapeHtml(tissue.name.zh)}」的期末/考研动作分析专题
+          </h2>
+          <p class="mt-1 text-xs text-[#5E5853]">直接背诵踩分答题模板、分阶段原动肌表格与易错代偿考点：</p>
+          <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+${relatedGuides
+  .map(
+    (g) => `            <a href="/zh/guides/${encodeURIComponent(g.slug)}" class="rounded-xl border border-[#E7E1DD] bg-white p-4 transition hover:border-[#BB4D4D]">
+              <div class="font-mono text-[11px] font-semibold text-[#BB4D4D]">${escapeHtml(g.badge)}</div>
+              <div class="mt-1 text-sm font-bold text-[#211D1B]">${escapeHtml(g.title.split('（')[0])} →</div>
+              <p class="mt-1.5 text-xs leading-relaxed text-[#5E5853]">${escapeHtml(g.examFormula)}</p>
+            </a>`,
+  )
+  .join('\n')}
+          </div>
+        </section>
+
+`
+    : '';
 
   const siblingLinks = tissues
     .filter((t) => t.id !== tissue.id)
@@ -524,7 +549,7 @@ ${faqHtml}
           </div>
         </section>
 
-        <nav aria-label="${isZh ? '其他 15 组肌群与关节导航' : 'Other 15 Anatomical Rigs'}" class="border-t border-[#E7E1DD] pt-6">
+${relatedGuidesHtml}        <nav aria-label="${isZh ? '其他 15 组肌群与关节导航' : 'Other 15 Anatomical Rigs'}" class="border-t border-[#E7E1DD] pt-6">
           <h2 class="text-sm font-bold uppercase tracking-wider text-[#5E5853]">
             ${isZh ? '探索全部 16 组肌群与关节模型' : 'Explore All 16 Anatomical Rigs'}
           </h2>
@@ -980,11 +1005,11 @@ async function main() {
     const isZh = lang === 'zh';
     const canonicalUrl = isZh ? `${SITE_URL}/zh` : `${SITE_URL}/`;
     const title = isZh
-      ? 'AnatoFlow · 肌动流 — 实时人体解剖与生物力学图谱'
-      : 'AnatoFlow — Living Human Anatomy & Tissue Motion Atlas';
+      ? 'AnatoFlow 肌动流 — 运动解剖学 60fps 动态图谱·肌肉起止点与50题自测'
+      : 'AnatoFlow — 60 FPS Interactive Human Anatomy & Biomechanics Atlas';
     const description = isZh
-      ? '16 组实时参数化肌群与关节模型、15 章图谱、60 FPS 运动学推演与 16 份免费康复现场卡：起止点锚点、神经血供、体表触诊与 1 分钟筛查测试。'
-      : 'Real-time living human anatomy & biomechanics atlas with 16 parametric 60 FPS SVG rigs, 15 curriculum chapters, origin-to-insertion vectors, and 16 open Training & Rehab Field Cards.';
+      ? '16 组实时参数化肌群与关节 60fps 动态模型、15 章图谱、50 题期末自测与 16 份免费康复现场卡：拖一下看清起止点锚点、向心/离心力线与 1 分钟筛查测试。'
+      : 'Interactive 60 FPS human anatomy & biomechanics atlas with 16 parametric SVG rigs, 15 chapters, origin-to-insertion vectors, and 16 open Training & Rehab Field Cards.';
     const faqs = getHomepageFaqs(lang, TISSUES, FREE_TISSUE_IDS, PLAN_PRICING);
 
     const jsonLdObj = {
@@ -1069,11 +1094,11 @@ async function main() {
       const isZh = lang === 'zh';
       const canonicalUrl = isZh ? zhUrl : enUrl;
       const title = isZh
-        ? `${tissue.name.zh}（${tissue.latinName}）起止点、功能、1分钟筛查与康复处方 | AnatoFlow 肌动流`
-        : `${tissue.name.en} (${tissue.latinName}) — Origin, Insertion, Screening & Rehab | AnatoFlow`;
+        ? `${tissue.name.zh}起止点、功能与神经支配（附60fps动图）| AnatoFlow 肌动流`
+        : `${tissue.name.en}: Origin, Insertion, Innervation & 60 FPS Motion | AnatoFlow`;
       const description = isZh
-        ? `${tissue.name.zh}（${tissue.latinName}，第${chCode}章）：${tissue.tagline.zh}。含起点、止点、神经血供、体表触诊、${tissue.fieldCard.screeningTest.name.zh}与3步训练处方。`
-        : `${tissue.name.en} (${tissue.latinName}, Ch.${chCode}): ${tissue.tagline.en}. Includes origin, insertion, innervation, palpation, ${tissue.fieldCard.screeningTest.name.en}, and 3 rehab prescriptions.`;
+        ? `${tissue.name.zh}（${tissue.latinName}，第${chCode}章）：${tissue.tagline.zh}。含起止点、${tissue.innervation.zh}神经支配、60fps 向心/离心动图、${tissue.fieldCard.screeningTest.name.zh}与3步处方。`
+        : `Interactive 60 FPS ${tissue.name.en} (${tissue.latinName}, Ch.${chCode}) atlas: origin, insertion, ${tissue.innervation.en}, actions, ${tissue.fieldCard.screeningTest.name.en} & 3 rehab cues.`;
 
       const faqs = getTissueFaqs(tissue, lang);
       const structureType = tissue.category === 'skeletal' ? 'Muscle' : 'AnatomicalStructure';
@@ -1161,6 +1186,7 @@ async function main() {
         tissues: TISSUES,
         freeTissueIds: FREE_TISSUE_IDS,
         faqs,
+        examGuides: EXAM_GUIDES,
       });
 
       const finalHtml = renderTemplate(templateHtml, { lang, headMetaHtml, rootHtml });
@@ -1209,6 +1235,29 @@ async function main() {
               text: item.a,
             },
           })),
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'AnatoFlow 肌动流首页',
+              item: `${SITE_URL}/zh`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: '运动解剖期末专题',
+              item: `${SITE_URL}/zh/guides/sports-anatomy-exam-cheatsheet`,
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: guide.h1,
+              item: canonicalUrl,
+            },
+          ],
         },
       ],
     };
