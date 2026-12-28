@@ -4,6 +4,8 @@
  * (notifying Bing, ChatGPT Search / OAI upstream index, Yandex, Naver, Seznam).
  */
 
+import { proxyFetch } from './lib/proxy-fetch.mjs';
+
 const HOST = 'anatoflow.com';
 const SITE_URL = `https://${HOST}`;
 const INDEXNOW_KEY = process.env.INDEXNOW_KEY || 'a4f8c2e19b7d4035a6e1f9c08d2b73e4';
@@ -11,7 +13,7 @@ const KEY_LOCATION = `${SITE_URL}/${INDEXNOW_KEY}.txt`;
 
 async function main() {
   // 1. Verify live IndexNow key file
-  const keyRes = await fetch(KEY_LOCATION);
+  const keyRes = await proxyFetch(KEY_LOCATION);
   if (keyRes.status !== 200) {
     throw new Error(`Key file ${KEY_LOCATION} returned HTTP ${keyRes.status}`);
   }
@@ -21,7 +23,7 @@ async function main() {
   }
 
   // 2. Fetch live sitemap.xml and extract all <loc> URLs
-  const sitemapRes = await fetch(`${SITE_URL}/sitemap.xml`);
+  const sitemapRes = await proxyFetch(`${SITE_URL}/sitemap.xml`);
   if (sitemapRes.status !== 200) {
     throw new Error(`Sitemap ${SITE_URL}/sitemap.xml returned HTTP ${sitemapRes.status}`);
   }
@@ -39,7 +41,7 @@ async function main() {
     urlList,
   };
 
-  const res = await fetch('https://api.indexnow.org/indexnow', {
+  const res = await proxyFetch('https://api.indexnow.org/indexnow', {
     method: 'POST',
     headers: { 'content-type': 'application/json; charset=utf-8' },
     body: JSON.stringify(payload),

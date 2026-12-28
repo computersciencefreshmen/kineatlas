@@ -8,6 +8,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { proxyFetch } from './lib/proxy-fetch.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,9 +20,9 @@ const GITHUB_REPO = 'computersciencefreshmen/anatoflow-kinesiology-reference';
 
 async function fetchWithTimeout(url, options = {}) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(() => controller.abort(), 30000);
   try {
-    return await fetch(url, { ...options, signal: controller.signal, redirect: 'follow' });
+    return await proxyFetch(url, { ...options, signal: controller.signal, redirect: 'follow' });
   } finally {
     clearTimeout(timer);
   }
@@ -41,12 +42,14 @@ async function checkEndpoint(urlPath) {
 async function checkGitHubRepo() {
   const apiUrl = `https://api.github.com/repos/${GITHUB_REPO}`;
   try {
-    const res = await fetchWithTimeout(apiUrl, {
-      headers: {
-        Accept: 'application/vnd.github+json',
-        'User-Agent': 'anatoflow-seo-report/1.0',
-      },
-    });
+    const ghHeaders = {
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'anatoflow-seo-report/1.0',
+    };
+    if (process.env.GITHUB_TOKEN) {
+      ghHeaders.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+    }
+    const res = await fetchWithTimeout(apiUrl, { headers: ghHeaders });
     if (!res.ok) {
       return { ok: false, status: res.status, error: `GitHub API HTTP ${res.status}` };
     }

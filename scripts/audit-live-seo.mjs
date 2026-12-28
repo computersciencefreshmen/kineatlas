@@ -6,6 +6,8 @@
  * zero external Google Fonts links, and strict 404 handling for missing routes.
  */
 
+import { getDetectedProxyUrl, proxyFetch } from './lib/proxy-fetch.mjs';
+
 const SITE_URL = (process.env.SITE_URL || 'https://anatoflow.com').replace(/\/+$/, '');
 const INDEXNOW_KEY = process.env.INDEXNOW_KEY || 'a4f8c2e19b7d4035a6e1f9c08d2b73e4';
 
@@ -37,9 +39,9 @@ function check(condition, label, detail = '') {
 
 async function fetchUrl(url, options = {}) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+  const timer = setTimeout(() => controller.abort(), 30000);
   try {
-    return await fetch(url, { ...options, signal: controller.signal, redirect: 'follow' });
+    return await proxyFetch(url, { ...options, signal: controller.signal, redirect: 'follow' });
   } finally {
     clearTimeout(timer);
   }
@@ -89,7 +91,10 @@ async function auditPage(url) {
 }
 
 async function main() {
-  console.log(`Auditing live SEO & GEO endpoints on ${SITE_URL} ...`);
+  const detectedProxy = getDetectedProxyUrl(SITE_URL);
+  console.log(
+    `Auditing live SEO & GEO endpoints on ${SITE_URL}${detectedProxy ? ` (via proxy ${detectedProxy})` : ''} ...`,
+  );
 
   // 1. robots.txt
   const robotsRes = await fetchUrl(`${SITE_URL}/robots.txt`);
@@ -145,8 +150,8 @@ async function main() {
   const keyBody = (await keyRes.text()).trim();
   check(keyBody === INDEXNOW_KEY, `/${INDEXNOW_KEY}.txt matches expected IndexNow key`);
 
-  // 6. All sitemap URLs in batches of 6
-  const BATCH_SIZE = 6;
+  // 6. All sitemap URLs in batches of 4
+  const BATCH_SIZE = 4;
   for (let i = 0; i < targetUrls.length; i += BATCH_SIZE) {
     const batch = targetUrls.slice(i, i + BATCH_SIZE);
     await Promise.all(batch.map((url) => auditPage(url)));
